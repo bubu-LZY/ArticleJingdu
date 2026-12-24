@@ -1,0 +1,35 @@
+/* 文章精读 · 设计令牌（由 ui-ux-pro-max 设计系统落地）
+   用法：与 article.source.html 内 :root 保持一致；需要换肤时只改这里与页面 :root。 */
+:root{
+  --bg:#f4f1ea; --surface:#fffdf9; --surface-2:#faf7f1; --surface-3:#efeae0;
+  --ink:#1f1d19; --ink-2:#3d3830; --muted:#6b6457; --muted-2:#7d7566;
+  --line:#e3ddd1; --line-2:#cfc7b8;
+  --accent:#a8412c; --accent-hover:#8d3523; --accent-soft:#f7e9e3; --on-accent:#ffffff;
+  --ring:#a8412c;
+  --ok:#1f6b2c; --ok-bg:#edf7ea; --ok-line:#9fd3a8;
+  --warn:#8a5a00; --warn-bg:#fdf1d8;
+  --danger:#a3140b; --danger-bg:#ffe9e6; --danger-line:#f0aaa4;
+  --sel:#b8f0b0; --sel-ink:#0d1f12; --sel-line:#2f9e44;
+  --tag-rec-bg:#ffe58a; --tag-rec-ink:#6b4e00; --tag-rec-line:#e6b800;
+  --tag-write-bg:#ffb3aa; --tag-write-ink:#5c0f09; --tag-write-line:#d92d20;
+
+  --font-ui:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --font-read:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+
+  --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-lg:16px; --fs-xl:20px;
+  --lh-tight:1.35; --lh:1.6; --lh-read:1.9;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px;
+
+  --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
+
+  --sh-1:0 1px 2px rgba(40,30,20,.05), 0 1px 3px rgba(40,30,20,.06);
+  --sh-2:0 4px 10px rgba(40,30,20,.08), 0 12px 28px rgba(40,30,20,.12);
+  --sh-3:0 10px 24px rgba(40,30,20,.12), 0 28px 64px rgba(40,30,20,.22);
+  --sh-4:-12px 0 32px rgba(40,30,20,.12);
+
+  --dur-1:120ms; --dur-2:180ms; --dur-3:240ms;
+  --ease:cubic-bezier(.2,.8,.2,1);
+
+  --h-header:64px; --w-aside:344px; --w-ai:404px;
+}
