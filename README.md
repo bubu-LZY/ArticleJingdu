@@ -6,6 +6,20 @@
 >
 > **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.1.9.exe`（安装版）、`ArticleJingdu-Portable-1.1.9.exe`（便携版）与 `article-jingdu-1.1.9-source.zip`（完整源码）。
 
+## 界面预览
+
+| 主界面：左输入右精读 + 文章备注 | 框选查词 / 整句：顶部置顶译文 + 左目录右详情 |
+| --- | --- |
+| ![主界面](docs/screenshots/01-main.png) | ![框选整句弹窗](docs/screenshots/02-popup.png) |
+
+| 生词积累：会看 / 会写 + 日期复习 | 快速复习：人工判定 + 正确答案卡（英美发音） |
+| --- | --- |
+| ![生词积累](docs/screenshots/03-vocab.png) | ![快速复习](docs/screenshots/04-quick-review.png) |
+
+| 临时翻译模式：左原文 / 中语言栏 / 右译文（微软官方免费接口） |
+| --- |
+| ![临时翻译模式](docs/screenshots/05-temp-translate.png) |
+
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、退出前若生词未导出会提醒并可一键导出备份。
 
 v1.1.0 在 1.0.0 之上新增：**长期化（历史文章 / 复习排期 / 已完成表 / Webhook 提醒）**、**大模型接入与右侧 AI 智能体侧边栏**、**生词批量添加（一行一个：单词原文,词性,翻译）**，并按 `ui-ux-pro-max` 设计规范整体重做了界面。
