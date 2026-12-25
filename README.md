@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.1.9）
+# 文章精读 · 点击查词（v1.2.0）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.1.9.exe`（安装版）、`ArticleJingdu-Portable-1.1.9.exe`（便携版）与 `article-jingdu-1.1.9-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.0.exe`（安装版）、`ArticleJingdu-Portable-1.2.0.exe`（便携版）与 `article-jingdu-1.2.0-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -19,6 +19,10 @@
 | 临时翻译模式：左原文 / 中语言栏 / 右译文（微软官方免费接口） |
 | --- |
 | ![临时翻译模式](docs/screenshots/05-temp-translate.png) |
+
+| 生词表例句：AI 生成高质量例句 + 中文译文 + 生词高亮 |
+| --- |
+| ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、退出前若生词未导出会提醒并可一键导出备份。
 
@@ -46,12 +50,16 @@ v1.1.8 调整：**复习判定改为人工判定（不再机械比对）**——
 
 v1.1.9 调整：**公开发布整理**——移除页面里的第三方统计脚本；构建脚本改为相对路径（不写本机路径）；文档中的示例内网地址与模型网关信息脱敏；新增 GitHub Pages 在线版与本软件介绍页（在线版数据仅保存在当前浏览器本地）。
 
+v1.2.0 新增：**生词表「例句」列 AI 生成 + 生词高亮**——配置大模型后，生词积累的例句列出现「AI 生成」（已有例句时为「AI 重新生成」）按钮；AI 按单词 / 短语生成 2~3 条 12~26 词的高质量地道英文例句，每条下方带简体中文译文并写回该词条（仍可点击行内修改）；例句中当前生词及其常见变形（含不规则变形）自动主色高亮，短语按词组匹配并允许首尾实词变形（如 engage in → engaged in）。未配置大模型时不显示该按钮；生成失败时行内显示真实错误原因并可重试。
+
 ## 目录结构
 
 ```
-article-jingdu-1.1.9/
+article-jingdu-1.2.0/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.1.9 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.0 变更说明
+├─ LICENSE                      MIT 许可
+├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
 │  ├─ main.js                   主进程：窗口 / 托盘 / 退出前提醒 / 导出备份 / 清空生词 / Webhook 代发
 │  ├─ mcp.js                    本机 MCP 服务（Streamable HTTP · JSON-RPC 2.0 · Bearer Token · 组网访问门禁与地址列表）
@@ -84,8 +92,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.1.9.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.1.9.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.0.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.0.exe
 npm run dist              # 两个一起打
 ```
 
@@ -145,11 +153,12 @@ AI 智能体同样支持这种格式：工具 `add_vocab` 新增 `lines` 参数�
 
 解析共用同一个 `parseVocabBatch()`；有格式错误的行会在工具结果里回报「格式有误 N 行」。
 
-## 生词表编辑与例句（v1.1.1）
+## 生词表编辑与例句（v1.1.1，v1.2.0 新增 AI 生成）
 
 - 行内编辑：生词表里点任意**译文**即可直接改（Enter 保存、Esc 取消、Shift+Enter 换行），点已有**例句**也能直接改；空例句行提供「＋ 添加例句」按钮。
 - 原文回填：打开生词表 / 解析新文章后，会自动用当前（或历史）文章中包含该词 / 短语的原句 + 中文译文补上还空着的例句；原句已翻译直接带上译文，没译文时后台用在线翻译补。
 - 批量添加可混合分类：每行行首加 `[会看]` / `[会写]`（例：`[会写] hesitate,v.,犹豫；踌躇`），也可以点「从原文补例句」手动触发。
+- **AI 生成例句（v1.2.0）**：配置大模型后，例句列出现 **「AI 生成」**（已有例句时为 **「AI 重新生成」**）按钮；AI 根据单词 / 短语生成 2~3 条（整句 1~2 条）12~26 词的高质量地道英文例句，每条下方带简体中文译文并写回该词条（英文例句 + 中文译文各占一行，多条目空行分隔），仍可点击行内修改；程序侧校验例句必须真实包含该词或其常见变形，剔除非 JSON / 无译文 / 重复项。例句中当前生词及常见变形（规则与常见不规则变形）自动用主色高亮，短语按完整词组匹配并允许首尾实词变形（如 `engage in` → `engaged in` / `engages in`）。未配置大模型时不显示该按钮；生成中按钮禁用并显示「生成中…」，失败时在按钮旁以红色显示真实错误原因，可再次点击重试。
 
 ## 大模型与 AI 智能体（v1.1.0）
 
@@ -348,9 +357,10 @@ curl -s -X POST "$URL" -H "Content-Type: application/json" -H "Authorization: Be
 
 页面内查词/翻译/发音为公开免费接口（有道 suggest 词典、MyMemory、FreeDictionaryAPI.com 维基英汉词典；临时翻译模式的微软 Edge 翻译接口；有道/百度发音，以及已配置的 AI 大模型），需要联网；接口不可用时自动回退或在卡片上显示真实失败原因与一键切换按钮。B站翻译与 Google 翻译源已下线。
 
-## GitHub Pages 在线版（v1.1.9）
+## GitHub Pages 在线版（v1.1.9，v1.2.0 同步更新）
 
 - 地址：<https://bubu-lzy.github.io/ArticleJingdu/>（仓库根目录 `index.html`，与本项目的 `article.html` 完全一致，纯静态单文件，含离线词典）。
 - **数据只留在你自己的浏览器**：历史文章、文章备注、生词积累、复习进度、易错记录、AI 配置、对话记录全部保存在当前浏览器的 `localStorage`（并有 `IndexedDB` 镜像兜底），不经过任何自有服务器、不上传、不跨设备同步；没有账号体系，也不加载第三方统计脚本。换浏览器 / 换设备 / 清理站点数据后数据不会跟随，请用页面内的「导出备份」JSON 迁移。
 - 仅在你主动查词、翻译或启用 AI 时，浏览器才会直接向对应公开接口 / 你填写的 OpenAI 兼容接口发起请求；API Key 只保存在本机浏览器，不发往本项目任何服务器。
 - 与桌面版的差异：在线版不含 Electron 托盘、本机 MCP 服务（8790）、内置 Web 界面服务（8791）与 Webhook 代发；其余阅读、查词、临时翻译、生词、复习、快速复习、易错管理、AI 精读与 AI 助手功能均可直接使用。
+- v1.2.0 同步更新在线版页面（含生词表「AI 生成例句」+ 生词高亮）：AI 请求由浏览器直接发往你自己配置的 OpenAI 兼容接口，API Key 只保存在本机浏览器。

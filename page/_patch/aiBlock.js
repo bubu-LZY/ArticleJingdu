@@ -662,6 +662,67 @@ function aiExText(ex){
   if(typeof ex==="object"&&ex.en)return String(ex.en).trim()+(ex.zh?"\n"+String(ex.zh).trim():"");
   return String(ex);
 }
+/* ===== 生词表「AI 生成例句」：按词条生成 2~3 条高质量英文例句 + 中文译文，写入 v.ex ===== */
+async function aiGenExamples(key){
+  const v=findByKey(key);
+  if(!v)return;
+  if(!aiReady()){toast("请先在「AI 助手 → 模型设置」里配置大模型");return;}
+  if(exAiBusy[key])return;
+  exAiBusy[key]=true;delete exAiErr[key];
+  const refresh=()=>{try{if(typeof vTab!=="undefined"&&vTab==="list"&&$("#vocabPanel")&&$("#vocabPanel").classList.contains("open"))renderVocab();}catch(e){}};
+  refresh();
+  const head=String(v.head||"").replace(/\s+/g," ").trim();
+  const kind=v.kind==="sentence"?"sentence":(v.kind==="phrase"?"phrase":"word");
+  const mean=String(v.mean||"").trim(),pos=posOf(v)||"";
+  const unit=kind==="sentence"?"句子":kind==="phrase"?"短语":"单词";
+  const sys="你是资深的英语写作与考研英语老师，擅长为单词、短语编写高质量、地道、可直接积累复用的英文例句。请只输出一个 JSON 对象（不要 Markdown 代码块，不要任何多余解释），结构为："
+    +'{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
+    +"要求：1）"+(kind==="sentence"?"给出 1~2 条与原句意思相近、表达更地道的同义改写例句":"给出 2~3 条例句")+"；"
+    +(kind==="sentence"?"":"2）每条例句必须真实、连续地包含该"+unit+"本身或其常见变形（时态、单复数、比较级、副词形式），不得用其他词替换；")
+    +"3）每条例句 12~26 个单词，语境具体、信息完整、自然地道，体现真实用法；不同例句尽量覆盖不同义项或不同搭配，不要重复同一句型；"
+    +"4）每条英文例句配准确、通顺的简体中文译文，译文只翻译例句本身，不要解释或标注；"
+    +"5）英文例句用常规大小写与标点，不要编号、不要加引号。";
+  const user="请为下面这个英文"+unit+"生成高质量例句：\n"+head+(kind!=="sentence"&&pos?"（"+pos+"）":"")+(kind!=="sentence"&&mean?"\n中文释义："+mean:"");
+  let r=null;
+  try{r=await aiAskJson(sys,user,{temperature:0.7,maxTokens:1600,timeout:90000},c=>aiJsonParse(c,["examples"]));}
+  catch(e){r={error:String((e&&e.message)||e)};}
+  delete exAiBusy[key];
+  if(!r||r.error){
+    exAiErr[key]=String((r&&r.error)||"AI 请求失败").slice(0,160);
+    refresh();toast("AI 生成例句失败："+exAiErr[key]);
+    return;
+  }
+  const arr=r.data&&Array.isArray(r.data.examples)?r.data.examples:[];
+  const re=kind==="sentence"?null:exMatchRe(head,kind);
+  const items=[],loose=[],seen={};
+  arr.forEach(x=>{
+    if(!x||typeof x!=="object")return;
+    let en=String(x.en||x.eg||x.sentence||x.text||"").replace(/\s+/g," ").trim();
+    const zh=String(x.zh||x.cn||x.translation||x.mean||"").replace(/\s+/g," ").trim();
+    en=en.replace(/^[\s"'\u201c\u201d]+|[\s"'\u201c\u201d]+$/g,"").trim();
+    if(!en||!/[A-Za-z]/.test(en)||en.length>320)return;
+    if(!zh||!/[\u4e00-\u9fa5]/.test(zh))return;
+    if(seen[en.toLowerCase()])return;
+    seen[en.toLowerCase()]=1;
+    let hit=true;
+    if(re){re.lastIndex=0;hit=re.test(en);}
+    (hit?items:loose).push({en,zh});
+  });
+  if(!items.length&&loose.length)loose.slice(0,2).forEach(x=>items.push(x));
+  if(!items.length){
+    exAiErr[key]=(kind==="sentence"||!re)?"AI 没有返回可用例句，请重试":"AI 返回的例句没有包含「"+head+"」或缺少中文译文，请重试";
+    refresh();toast(exAiErr[key]);
+    return;
+  }
+  const v2=findByKey(key)||v;
+  v2.ex=items.slice(0,3).map(x=>x.en+"\n"+x.zh).join("\n\n").slice(0,4000);
+  v2.u=Date.now();
+  saveVocab();refresh();
+  toast("AI 已生成 "+Math.min(items.length,3)+" 条例句");
+}
+function aiRefreshVocabPanel(){
+  try{if(typeof vTab!=="undefined"&&vTab==="list"&&$("#vocabPanel")&&$("#vocabPanel").classList.contains("open")&&typeof renderVocab==="function")renderVocab();}catch(e){}
+}
 function aiNormKind(k,head){
   if(k==="sentence"||k==="phrase"||k==="word")return k;
   const s=String(head||""),tk=s.split(/\s+/).filter(Boolean);
@@ -1513,7 +1574,7 @@ function aiBindUi(){
       if(!aiCfgFromUi())return;
       if(!aiCfgState.model){aiCfgMsg("请填写「对话模型」名称，例如 gpt-4o-mini / deepseek-chat / qwen-plus","bad");return;}
       if(!/^https?:\/\//i.test(aiCfgState.baseUrl)){aiCfgMsg("API Base URL 需以 http:// 或 https:// 开头","bad");return;}
-      saveAiCfg();closeAiCfg();aiUpdateHead();aiRender();toast(`大模型设置已保存（思考模式：${aiCfgState.thinking?"开启":"关闭"} · ${aiThinkDesc()}）`);
+      saveAiCfg();closeAiCfg();aiUpdateHead();aiRender();aiRefreshVocabPanel();toast(`大模型设置已保存（思考模式：${aiCfgState.thinking?"开启":"关闭"} · ${aiThinkDesc()}）`);
     };
     const test=$("#acTest");if(test)test.onclick=()=>{
       if(!aiCfgFromUi())return;
@@ -1522,7 +1583,7 @@ function aiBindUi(){
       aiCfgMsg("正在测试连接（约 1~30 秒）…","");
       const t0=Date.now();
       aiReq([{role:"user",content:"请只回复：OK"}],{maxTokens:16,temperature:0,noTools:true,timeout:30000}).then(r=>{
-        if(r.ok){aiCfgMsg("✓ 连接成功 · 模型 "+aiModelName()+" · "+(Date.now()-t0)+" ms · 回复「"+String(r.content||"").trim().slice(0,20)+"」 · 思考模式："+(aiCfgState.thinking?"开启":"关闭")+"（"+aiThinkDesc()+"）","ok");saveAiCfg();aiUpdateHead();aiRender();}
+        if(r.ok){aiCfgMsg("✓ 连接成功 · 模型 "+aiModelName()+" · "+(Date.now()-t0)+" ms · 回复「"+String(r.content||"").trim().slice(0,20)+"」 · 思考模式："+(aiCfgState.thinking?"开启":"关闭")+"（"+aiThinkDesc()+"）","ok");saveAiCfg();aiUpdateHead();aiRender();aiRefreshVocabPanel();}
         else aiCfgMsg("✗ "+(r.error||"连接失败"),"bad");
       });
     };
@@ -1779,6 +1840,7 @@ window.__artRemoteSync=function(k){
         if(aiCfgHasContent(aiCfgState))IDB.set(KV_AI_BAK,aiCfgState);
       }
       try{aiUpdateHead();aiRender();}catch(e){}
+      aiRefreshVocabPanel();
     }
     if(K===KV_ART||K==="*"){try{loadArticle();}catch(e){}}
     if(K===OL_CACHE_KEY||K==="*"){try{const o=JSON.parse(localStorage.getItem(OL_CACHE_KEY)||"{}");if(o&&typeof o==="object")Object.keys(o).forEach(kk=>{olCache[kk]=o[kk];});}catch(e){}}

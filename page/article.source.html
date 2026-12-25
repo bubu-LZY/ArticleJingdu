@@ -405,6 +405,13 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .vocab-ex.empty .ex-none{font-size:var(--fs-xs);color:var(--muted)}
 .ex-add{display:inline-flex;align-items:center;min-height:24px;border:1px dashed var(--line-2);background:transparent;border-radius:6px;padding:0 8px;font-size:var(--fs-xs);font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;line-height:1.4;white-space:nowrap;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
 .ex-add:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.vocab-ex .ex-hl{color:var(--accent);background:var(--accent-soft);font-weight:700;border-radius:4px;padding:0 3px}
+.ex-ops{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+.vocab-ex.empty .ex-ops{margin-top:0}
+.ex-ai{display:inline-flex;align-items:center;min-height:24px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:0 8px;font-size:var(--fs-xs);font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;line-height:1.4;white-space:nowrap;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+.ex-ai:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff}
+.ex-ai:disabled{opacity:.65;cursor:progress}
+.ex-ai-err{font-size:var(--fs-xs);color:var(--danger);line-height:1.4;white-space:normal;word-break:break-word}
 .vocab-rev{font-size:var(--fs-xs);line-height:1.55;color:var(--muted);min-width:0}
 .vocab-rev .rv-l1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
 .vocab-rev .rv-next{font-weight:700;color:var(--ink-2)}
@@ -1639,19 +1646,96 @@ function vocabInlineEdit(wrap,v,field){
   });
   ta.addEventListener("blur",()=>{if(!done)save();});
 }
+/* 生词表例句：把当前生词（含常见变形 / 短语）高亮；记录 AI 生成例句的进行中与失败状态 */
+const exAiBusy={},exAiErr={};
+const EX_IRREG={be:["am","is","are","was","were","been"],become:["became"],begin:["began","begun","beginning"],break:["broke","broken"],bring:["brought"],build:["built"],buy:["bought"],catch:["caught"],choose:["chose","chosen"],come:["came"],cost:["cost"],cut:["cutting"],deal:["dealt"],do:["did","done"],draw:["drew","drawn"],drink:["drank","drunk"],drive:["drove","driven"],eat:["ate","eaten"],fall:["fell","fallen"],feed:["fed"],feel:["felt"],fight:["fought"],find:["found"],fly:["flew","flown"],forget:["forgot","forgotten","forgetting"],get:["got","gotten","getting"],give:["gave","given","giving"],go:["went","gone"],grow:["grew","grown"],have:["has","had"],hear:["heard"],hold:["held"],keep:["kept"],know:["knew","known"],lead:["led"],leave:["left"],lend:["lent"],let:["letting"],lie:["lay","lain","lying"],lose:["lost"],make:["made"],mean:["meant"],meet:["met"],pay:["paid"],put:["putting"],ride:["rode","ridden"],ring:["rang","rung"],rise:["rose","risen"],run:["ran","running"],say:["said"],see:["saw","seen"],sell:["sold"],send:["sent"],set:["setting"],shake:["shook","shaken"],shine:["shone"],shoot:["shot"],show:["showed","shown"],shut:["shutting"],sing:["sang","sung"],sit:["sat","sitting"],sleep:["slept"],speak:["spoke","spoken"],spend:["spent"],stand:["stood"],steal:["stole","stolen"],stick:["stuck"],strike:["struck"],swim:["swam","swum"],take:["took","taken"],teach:["taught"],tear:["tore","torn"],tell:["told"],think:["thought"],throw:["threw","thrown"],understand:["understood"],wake:["woke","woken"],wear:["wore","worn"],win:["won"],write:["wrote","written"]};
+function exWordForms(w){
+  const s=String(w||"").toLowerCase(),out=new Set();
+  if(!s||!/^[a-z][a-z'\-]*$/.test(s))return out;
+  out.add(s);
+  if(EX_IRREG[s])EX_IRREG[s].forEach(f=>out.add(f));
+  if(/[^aeiou]y$/.test(s)){
+    out.add(s+"s");out.add(s+"ing");
+    out.add(s.slice(0,-1)+"ies");out.add(s.slice(0,-1)+"ied");out.add(s.slice(0,-1)+"ier");out.add(s.slice(0,-1)+"iest");out.add(s.slice(0,-1)+"ily");
+    return out;
+  }
+  out.add(s+"s");out.add(s+"es");out.add(s+"ed");out.add(s+"ing");out.add(s+"er");out.add(s+"est");out.add(s+"ly");
+  if(/e$/.test(s)){out.add(s+"d");out.add(s+"r");out.add(s+"st");out.add(s.slice(0,-1)+"ing");}
+  if(/[^aeiou][aeiou][^aeiouwxy]$/.test(s)){const d=s+s.slice(-1);out.add(d+"ed");out.add(d+"ing");out.add(d+"er");out.add(d+"est");}
+  return out;
+}
+function exMatchRe(head,kind){
+  const h=String(head||"").replace(/\s+/g," ").trim();
+  if(!h||kind==="sentence")return null;
+  let forms=[h];
+  if(/\s/.test(h)){
+    /* 短语：原样匹配，并允许首尾实词的常见变形（engage in → engaged in / engages in） */
+    const stop=/^(to|in|on|of|at|by|for|with|up|out|off|from|into|and|or|a|an|the)$/;
+    const tk=h.split(" "),idxs=tk.length>1?[0,tk.length-1]:[0],seen=new Set([h.toLowerCase()]);
+    idxs.forEach(i=>{
+      const w=tk[i];
+      if(stop.test(w.toLowerCase()))return;
+      exWordForms(w).forEach(f=>{
+        const v=tk.slice();v[i]=f;
+        const s=v.join(" ");
+        if(!seen.has(s.toLowerCase())){seen.add(s.toLowerCase());forms.push(s);}
+      });
+    });
+  }else{
+    forms=Array.from(exWordForms(h));
+  }
+  if(!forms.length)return null;
+  const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  try{return new RegExp("\\b(?:"+forms.map(escRe).join("|")+")\\b","gi");}catch(e){return null;}
+}
+function exHlHtml(text,head,kind){
+  const raw=String(text||"");
+  const re=exMatchRe(head,kind);
+  if(!re)return esc(raw);
+  let out="",last=0,m;
+  re.lastIndex=0;
+  while((m=re.exec(raw))){
+    if(!m[0]){re.lastIndex++;continue;}
+    out+=esc(raw.slice(last,m.index))+`<span class="ex-hl">${esc(m[0])}</span>`;
+    last=m.index+m[0].length;
+  }
+  return out+esc(raw.slice(last));
+}
 function exHtmlOf(v){
+  const aiOn=typeof aiReady==="function"&&aiReady();
+  const busy=!!exAiBusy[v.key],err=exAiErr[v.key]||"";
   const d=document.createElement("div");d.className="vocab-ex"+(v.ex?"":" empty");
+  const mkAi=()=>{
+    const b=document.createElement("button");b.type="button";b.className="ex-ai";
+    b.textContent=busy?"生成中…":(v.ex?"AI 重新生成":"AI 生成");
+    b.disabled=busy;
+    b.title=v.ex?"让 AI 根据这个单词 / 短语重新生成高质量例句（英文例句 + 中文译文）":"让 AI 根据这个单词 / 短语生成高质量例句（英文例句 + 中文译文）";
+    b.onclick=ev=>{ev.stopPropagation();if(typeof aiGenExamples==="function")aiGenExamples(v.key);else toast("当前版本不支持 AI 生成例句");};
+    return b;
+  };
+  const mkErr=()=>{const e=document.createElement("span");e.className="ex-ai-err";e.textContent=err;return e;};
   if(v.ex){
-    d.innerHTML=`<span class="ex-lab">例句</span>${esc(v.ex)}`;
+    d.innerHTML=`<span class="ex-lab">例句</span>${exHlHtml(v.ex,v.head,v.kind)}`;
     d.title="点击修改例句（英文例句 + 中文翻译）";d.tabIndex=0;d.setAttribute("role","button");
     d.onclick=ev=>{ev.stopPropagation();vocabInlineEdit(d,v,"ex");};
-    d.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.stopPropagation();vocabInlineEdit(d,v,"ex");}};
+    d.onkeydown=ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target===d){ev.preventDefault();ev.stopPropagation();vocabInlineEdit(d,v,"ex");}};
+    if(aiOn){
+      const ops=document.createElement("div");ops.className="ex-ops";
+      ops.onclick=ev=>ev.stopPropagation();
+      ops.appendChild(mkAi());
+      if(err)ops.appendChild(mkErr());
+      d.appendChild(ops);
+    }
   }
   else{
+    const ops=document.createElement("div");ops.className="ex-ops";
     const b=document.createElement("button");b.type="button";b.className="ex-add";b.textContent="＋ 添加例句";
     b.title="手动填写例句（英文例句 + 中文翻译，各占一行），或点「编辑」修改译文";
     b.onclick=ev=>{ev.stopPropagation();openVEdit("edit",v);setTimeout(()=>{const t=$("#veEx");if(t){try{t.focus();t.scrollIntoView({block:"nearest"});}catch(e){}}},70);};
-    d.appendChild(b);
+    ops.appendChild(b);
+    if(aiOn)ops.appendChild(mkAi());
+    d.appendChild(ops);
+    if(err)d.appendChild(mkErr());
   }
   return d;
 }
@@ -7062,6 +7146,67 @@ function aiExText(ex){
   if(typeof ex==="object"&&ex.en)return String(ex.en).trim()+(ex.zh?"\n"+String(ex.zh).trim():"");
   return String(ex);
 }
+/* ===== 生词表「AI 生成例句」：按词条生成 2~3 条高质量英文例句 + 中文译文，写入 v.ex ===== */
+async function aiGenExamples(key){
+  const v=findByKey(key);
+  if(!v)return;
+  if(!aiReady()){toast("请先在「AI 助手 → 模型设置」里配置大模型");return;}
+  if(exAiBusy[key])return;
+  exAiBusy[key]=true;delete exAiErr[key];
+  const refresh=()=>{try{if(typeof vTab!=="undefined"&&vTab==="list"&&$("#vocabPanel")&&$("#vocabPanel").classList.contains("open"))renderVocab();}catch(e){}};
+  refresh();
+  const head=String(v.head||"").replace(/\s+/g," ").trim();
+  const kind=v.kind==="sentence"?"sentence":(v.kind==="phrase"?"phrase":"word");
+  const mean=String(v.mean||"").trim(),pos=posOf(v)||"";
+  const unit=kind==="sentence"?"句子":kind==="phrase"?"短语":"单词";
+  const sys="你是资深的英语写作与考研英语老师，擅长为单词、短语编写高质量、地道、可直接积累复用的英文例句。请只输出一个 JSON 对象（不要 Markdown 代码块，不要任何多余解释），结构为："
+    +'{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
+    +"要求：1）"+(kind==="sentence"?"给出 1~2 条与原句意思相近、表达更地道的同义改写例句":"给出 2~3 条例句")+"；"
+    +(kind==="sentence"?"":"2）每条例句必须真实、连续地包含该"+unit+"本身或其常见变形（时态、单复数、比较级、副词形式），不得用其他词替换；")
+    +"3）每条例句 12~26 个单词，语境具体、信息完整、自然地道，体现真实用法；不同例句尽量覆盖不同义项或不同搭配，不要重复同一句型；"
+    +"4）每条英文例句配准确、通顺的简体中文译文，译文只翻译例句本身，不要解释或标注；"
+    +"5）英文例句用常规大小写与标点，不要编号、不要加引号。";
+  const user="请为下面这个英文"+unit+"生成高质量例句：\n"+head+(kind!=="sentence"&&pos?"（"+pos+"）":"")+(kind!=="sentence"&&mean?"\n中文释义："+mean:"");
+  let r=null;
+  try{r=await aiAskJson(sys,user,{temperature:0.7,maxTokens:1600,timeout:90000},c=>aiJsonParse(c,["examples"]));}
+  catch(e){r={error:String((e&&e.message)||e)};}
+  delete exAiBusy[key];
+  if(!r||r.error){
+    exAiErr[key]=String((r&&r.error)||"AI 请求失败").slice(0,160);
+    refresh();toast("AI 生成例句失败："+exAiErr[key]);
+    return;
+  }
+  const arr=r.data&&Array.isArray(r.data.examples)?r.data.examples:[];
+  const re=kind==="sentence"?null:exMatchRe(head,kind);
+  const items=[],loose=[],seen={};
+  arr.forEach(x=>{
+    if(!x||typeof x!=="object")return;
+    let en=String(x.en||x.eg||x.sentence||x.text||"").replace(/\s+/g," ").trim();
+    const zh=String(x.zh||x.cn||x.translation||x.mean||"").replace(/\s+/g," ").trim();
+    en=en.replace(/^[\s"'\u201c\u201d]+|[\s"'\u201c\u201d]+$/g,"").trim();
+    if(!en||!/[A-Za-z]/.test(en)||en.length>320)return;
+    if(!zh||!/[\u4e00-\u9fa5]/.test(zh))return;
+    if(seen[en.toLowerCase()])return;
+    seen[en.toLowerCase()]=1;
+    let hit=true;
+    if(re){re.lastIndex=0;hit=re.test(en);}
+    (hit?items:loose).push({en,zh});
+  });
+  if(!items.length&&loose.length)loose.slice(0,2).forEach(x=>items.push(x));
+  if(!items.length){
+    exAiErr[key]=(kind==="sentence"||!re)?"AI 没有返回可用例句，请重试":"AI 返回的例句没有包含「"+head+"」或缺少中文译文，请重试";
+    refresh();toast(exAiErr[key]);
+    return;
+  }
+  const v2=findByKey(key)||v;
+  v2.ex=items.slice(0,3).map(x=>x.en+"\n"+x.zh).join("\n\n").slice(0,4000);
+  v2.u=Date.now();
+  saveVocab();refresh();
+  toast("AI 已生成 "+Math.min(items.length,3)+" 条例句");
+}
+function aiRefreshVocabPanel(){
+  try{if(typeof vTab!=="undefined"&&vTab==="list"&&$("#vocabPanel")&&$("#vocabPanel").classList.contains("open")&&typeof renderVocab==="function")renderVocab();}catch(e){}
+}
 function aiNormKind(k,head){
   if(k==="sentence"||k==="phrase"||k==="word")return k;
   const s=String(head||""),tk=s.split(/\s+/).filter(Boolean);
@@ -7913,7 +8058,7 @@ function aiBindUi(){
       if(!aiCfgFromUi())return;
       if(!aiCfgState.model){aiCfgMsg("请填写「对话模型」名称，例如 gpt-4o-mini / deepseek-chat / qwen-plus","bad");return;}
       if(!/^https?:\/\//i.test(aiCfgState.baseUrl)){aiCfgMsg("API Base URL 需以 http:// 或 https:// 开头","bad");return;}
-      saveAiCfg();closeAiCfg();aiUpdateHead();aiRender();toast(`大模型设置已保存（思考模式：${aiCfgState.thinking?"开启":"关闭"} · ${aiThinkDesc()}）`);
+      saveAiCfg();closeAiCfg();aiUpdateHead();aiRender();aiRefreshVocabPanel();toast(`大模型设置已保存（思考模式：${aiCfgState.thinking?"开启":"关闭"} · ${aiThinkDesc()}）`);
     };
     const test=$("#acTest");if(test)test.onclick=()=>{
       if(!aiCfgFromUi())return;
@@ -7922,7 +8067,7 @@ function aiBindUi(){
       aiCfgMsg("正在测试连接（约 1~30 秒）…","");
       const t0=Date.now();
       aiReq([{role:"user",content:"请只回复：OK"}],{maxTokens:16,temperature:0,noTools:true,timeout:30000}).then(r=>{
-        if(r.ok){aiCfgMsg("✓ 连接成功 · 模型 "+aiModelName()+" · "+(Date.now()-t0)+" ms · 回复「"+String(r.content||"").trim().slice(0,20)+"」 · 思考模式："+(aiCfgState.thinking?"开启":"关闭")+"（"+aiThinkDesc()+"）","ok");saveAiCfg();aiUpdateHead();aiRender();}
+        if(r.ok){aiCfgMsg("✓ 连接成功 · 模型 "+aiModelName()+" · "+(Date.now()-t0)+" ms · 回复「"+String(r.content||"").trim().slice(0,20)+"」 · 思考模式："+(aiCfgState.thinking?"开启":"关闭")+"（"+aiThinkDesc()+"）","ok");saveAiCfg();aiUpdateHead();aiRender();aiRefreshVocabPanel();}
         else aiCfgMsg("✗ "+(r.error||"连接失败"),"bad");
       });
     };
@@ -8179,6 +8324,7 @@ window.__artRemoteSync=function(k){
         if(aiCfgHasContent(aiCfgState))IDB.set(KV_AI_BAK,aiCfgState);
       }
       try{aiUpdateHead();aiRender();}catch(e){}
+      aiRefreshVocabPanel();
     }
     if(K===KV_ART||K==="*"){try{loadArticle();}catch(e){}}
     if(K===OL_CACHE_KEY||K==="*"){try{const o=JSON.parse(localStorage.getItem(OL_CACHE_KEY)||"{}");if(o&&typeof o==="object")Object.keys(o).forEach(kk=>{olCache[kk]=o[kk];});}catch(e){}}
