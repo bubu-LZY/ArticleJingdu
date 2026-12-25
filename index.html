@@ -5812,7 +5812,7 @@ function olFill(pop,text,o){
       }
     });
   }
-  const ckey=src+"::only::"+kind+"::"+String(text||"").toLowerCase();
+  const ckey=src+"::only::"+kind+"::"+String(olClean(text)||"").toLowerCase();
   onlineLookup(text,{src:src,only:true,onPart:part=>{
     if(!part||part.type!=="detail"||pop._olTok!==tok)return;
     /* 解释 / 意群 / 例句独立返回：译文已出就直接增量显示，未出则暂存待合并 */
