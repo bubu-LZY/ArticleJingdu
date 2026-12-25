@@ -492,14 +492,19 @@ function aiLookupTrans(raw,kind){
   const sys="你是英汉翻译助手。把用户给出的"+lab+"译成准确、自然、地道的简体中文，只输出严格 JSON（不要代码块、不要任何解释、不要例句）："
     +'{"head":"'+(kd==="sent"?"留空":"单词给原形，短语原样")+'","phonetic":"'+(kd==="sent"?"留空":"音标，没有就留空")+'","pos":"'+(kd==="sent"?"留空":"词性，如 n. / v. / adj.，短语可留空")+'","mean":"中文释义：单词给简明释义（多个义项用；分隔）；短语给中文意思；句子给准确自然的中文翻译"}';
   return aiAskJson(sys,raw,{temperature:0.2,maxTokens:800,timeout:45000},c=>{
-    const j=aiJsonParse(c,["head","phonetic","pos","mean"])||{};
+    /* 注意：head/phonetic/pos/mean 都是字符串字段，必须用 aiJsonExtract 取原始对象；
+       aiJsonParse 只用于「数组 + 对象」结构（如 insight 的 collocations/phrases/grammar），
+       把标量字段当数组处理会得到空数组，导致永远提示「AI 大模型没有返回中文释义」 */
+    const j=aiJsonExtract(c,["head","phonetic","pos","mean"])||{};
+    const mean=String(j.mean||"").replace(/\s+/g," ").trim();
+    if(!mean)return null;
     return {
       head:String(j.head||"").trim(),
       phonetic:String(j.phonetic||"").trim().replace(/^\/|\/$/g,"").slice(0,40),
       pos:String(j.pos||"").trim(),
-      mean:String(j.mean||"").replace(/\s+/g," ").trim()
+      mean
     };
-  });
+  }).then(r=>(r&&r.data)?r.data:null);
 }
 function aiLookupDetail(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
@@ -517,7 +522,7 @@ function aiLookupDetail(raw,kind){
     const j=aiJsonExtract(c,["usage","chunks","examples","base","forms"])||{};
     const parsed=aiLookupParse(JSON.stringify(Object.assign({},j,{head:"",mean:"",phonetic:"",pos:""})));
     return parsed?{usage:parsed.usage||"",chunks:parsed.chunks||[],examples:parsed.examples||[],base:parsed.base||"",formNote:parsed.formNote||"",forms:parsed.forms||[]}:{usage:"",chunks:[],examples:[],base:"",formNote:"",forms:[]};
-  });
+  }).then(r=>(r&&r.data)?r.data:null);
 }
 function aiLookupAsk(raw,kind,onPart){
   if(!aiReady()){aiLookLastErr="AI 未配置";return Promise.resolve(null);}

@@ -1,7 +1,7 @@
 {
   "name": "article-jingdu",
   "productName": "文章精读",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "文章精读 · 点击查词与生词积累（Windows 桌面版：便携 exe / 安装程序；长期保存历史文章、生词、复习排期与 Webhook 提醒；内置 MCP 服务与 Web 界面服务）",
   "author": "article-jingdu",
   "license": "MIT",
