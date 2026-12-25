@@ -1255,6 +1255,27 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
   .vp-tabs{flex-wrap:wrap}
   .vocab-line{flex-wrap:wrap}
 }
+
+/* ===== 译文对照模式：左侧英文原文 · 右侧中文译文（按段 / 按句一一对应） ===== */
+.dual-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+body.temp-mode #dualBtn{display:none}
+.box-grid>.cell.trans{display:none}
+body.dual-mode .box-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.dual-mode .box-grid>.cell.orig{border-right:1px solid var(--line)}
+body.dual-mode .box-grid>.cell.trans{display:block;min-width:0;border-bottom:0;padding:var(--sp-4) var(--sp-5);background:#fbf9f5;color:#3d3830;font-family:var(--font-read);font-size:15.5px;line-height:1.95;word-break:break-word}
+body.dual-mode .cell.trans .u{cursor:pointer;border-radius:3px;padding:0 1px}
+body.dual-mode .cell.trans .u:hover{background:#eaf7e7}
+body.dual-mode .cell.trans .u.dualcur{background:var(--sel);color:var(--sel-ink);box-shadow:0 0 0 1.5px var(--sel-line)}
+body.dual-mode .cell.orig .u.dualcur{background:#fff3d6;box-shadow:0 0 0 2px #e6b800}
+body.dual-mode .cell.trans .u.pend{color:var(--muted-2)}
+body.dual-mode .cell.trans .u.fail{color:var(--warn);text-decoration:underline dotted;cursor:pointer}
+body.dual-mode .cell.trans .dual-load{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);line-height:1.8;padding:2px 0}
+body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:9px;border:1.5px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:olspin .8s linear infinite}
+@media(max-width:1000px){
+  body.dual-mode .box-grid{display:block}
+  body.dual-mode .box-grid>.cell.orig{border-right:0;border-bottom:1px solid var(--line)}
+  body.dual-mode .box-grid>.cell.trans{padding-top:10px;padding-bottom:14px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1276,6 +1297,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
   <div class="head-tools">
     <button class="head-btn" id="toggleInput" title="收起 / 展开左侧文章输入栏（窄屏抽屉）" aria-label="收起或展开输入栏" style="display:none">收起输入</button>
     <button class="head-btn temp-btn" id="tempModeBtn" type="button" aria-pressed="false" title="临时翻译模式：左侧输入原文，中间选择目标语言，右侧显示译文；内容不保存到历史文章，生词与 AI 仍可正常使用"><span id="tempModeLab">临时翻译</span></button>
+    <button class="head-btn dual-btn" id="dualBtn" type="button" aria-pressed="false" title="译文对照：点击打开（左侧英文原文、右侧中文译文，按句对齐），再点关闭">译文对照</button>
     <button class="head-btn" id="vocabBtn" title="生词积累 / 每日复习（长期保存）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.8h11a1 1 0 0 1 1 1v15.4l-6.5-4-6.5 4V4.8a1 1 0 0 1 1-1z"/></svg>生词积累<span class="badge" id="vocabCount">0</span><span class="badge rv zero" id="revCount" title="今天待复习">0</span></button>
     <button class="head-btn ai-btn" id="aiBtn" title="AI 助手（右侧侧边栏）：对话、翻译、AI 精读、识图并显示到主界面、操作生词 / 复习 / 提醒" aria-label="打开或关闭 AI 助手" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4-4.4-1.7 4.4-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI 助手</button>
   </div>
@@ -3845,6 +3867,14 @@ function applyPrefs(){
   document.body.classList.toggle("input-collapsed",!!prefs.inputCollapsed);
   document.body.classList.toggle("note-open",!!prefs.noteOpen);
   const nt=$("#noteToggle");if(nt)nt.setAttribute("aria-pressed",String(!!prefs.noteOpen));
+  const dualOn=!tempMode&&!!prefs.dualMode;
+  document.body.classList.toggle("dual-mode",dualOn);
+  const db=$("#dualBtn");
+  if(db){
+    db.setAttribute("aria-pressed",String(dualOn));
+    db.title=dualOn?"译文对照已打开：左侧原文、右侧译文按句对齐 · 点击关闭":"译文对照：点击打开（左侧原文，右侧译文按句对齐）";
+  }
+  if(dualOn){try{dualApplyAll();dualScheduleFill();}catch(e){}}
   const narrow=isNarrow(),openNarrow=narrow&&document.body.classList.contains("input-mobile-open");
   const txt=narrow?(openNarrow?"收起输入":"展开输入"):(prefs.inputCollapsed?"展开输入":"收起输入");
   const exp=String(narrow?openNarrow:!prefs.inputCollapsed);
@@ -3892,12 +3922,12 @@ function toggleNote(force){
   prefs.noteOpen=force!=null?!!force:!prefs.noteOpen;
   savePrefs();applyPrefs();syncNotePanel();syncLayoutAutoCollapse();
 }
-/* AI 助手 + 文章备注同时打开时自动收起左侧输入栏；两者关掉其中一个后恢复，避免三栏挤在一起 */
+/* AI 对话框打开时自动收起最左侧输入栏（备注栏 / 译文对照同时打开时同样生效）；AI 关闭后恢复原先自动收起的状态 */
 function syncLayoutAutoCollapse(){
-  const bothOpen=!tempMode&&!!aiOpen&&!!(prefs&&prefs.noteOpen);
-  if(bothOpen&&!isNarrow()&&!prefs.inputCollapsed){
+  const needCollapse=!tempMode&&!!aiOpen&&!isNarrow();
+  if(needCollapse&&!prefs.inputCollapsed){
     prefs.inputCollapsed=true;autoHiddenInput=true;savePrefs();applyPrefs();
-  }else if(!bothOpen&&autoHiddenInput){
+  }else if(!needCollapse&&autoHiddenInput){
     autoHiddenInput=false;
     if(prefs.inputCollapsed){prefs.inputCollapsed=false;savePrefs();applyPrefs();}
   }
@@ -4337,7 +4367,8 @@ function splitSentences(text){
   return res;
 }
 function buildUnits(){unitsById.clear();if(art)art.sents.forEach(s=>unitsById.set(s.id,s));}
-/* 一段一个格子：左原文整段连续显示（按句切成 .u 以便单击查词 / 框选查句），不预先翻译、不显示译文列 */
+/* 一段一个格子：左原文整段连续显示（按句切成 .u 以便单击查词 / 框选查句）；
+   打开「译文对照」时同一段右侧显示对应译文列（.cell.trans，按句 .tu 对齐原文 .u），关闭时仅隐藏译文列 */
 function renderArt(){
   const box=$("#content");box.innerHTML="";
   try{syncNotePanel(true);}catch(e){}
@@ -4349,25 +4380,157 @@ function renderArt(){
     updateInfo();applyVocabMarks();return;
   }
   const sheet=document.createElement("div");sheet.className="sheet";
-  let curPi=-1,cell=null;
+  let curPi=-1,cell=null,transCell=null;
   art.sents.forEach(s=>{
     if(s.pi!==curPi){
       curPi=s.pi;
       const bx=document.createElement("div");bx.className="box";
       const grid=document.createElement("div");grid.className="box-grid";
       cell=document.createElement("div");cell.className="cell orig";cell.dataset.pi=String(s.pi);
-      grid.appendChild(cell);bx.appendChild(grid);sheet.appendChild(bx);
+      grid.appendChild(cell);
+      transCell=null;
+      if(!tempMode){
+        /* 译文列始终渲染（关闭译文对照时由 CSS 隐藏），打开对照即可直接显示、无需重建 DOM */
+        transCell=document.createElement("div");transCell.className="cell trans";transCell.dataset.pi=String(s.pi);
+        grid.appendChild(transCell);
+      }
+      bx.appendChild(grid);sheet.appendChild(bx);
     }else{
       /* 中日文句子之间不加空格；英文等用空格分隔 */
       const last=cell.lastChild,lastTxt=(last&&last.textContent)||"";
       if(!/[。！？；，、：」』）】]$/.test(lastTxt))cell.appendChild(document.createTextNode(" "));
     }
     const os=document.createElement("span");os.className="u";os.dataset.id=s.id;os.textContent=s.en;cell.appendChild(os);
+    if(transCell){
+      const ts=document.createElement("span");ts.className="u tu";ts.dataset.id=s.id;ts.textContent=s.zh||"";
+      ts.classList.add(s.zh?"ok":(s.st==="fail"?"fail":"pend"));
+      ts.title=s.zh?((s.src?"译文来自 "+s.src+" · ":"")+"点击高亮对应原文"):"正在等待译文";
+      ts.onclick=ev=>{
+        ev.stopPropagation();ev.preventDefault();
+        if(ts.classList.contains("fail")){
+          const u=unitById(s.id);if(u){u.st="pending";u.zh="";dualSetSent(u);dualScheduleFill();}
+          return;
+        }
+        dualPairHi(ts.classList.contains("dualcur")?"":s.id,"tu");
+      };
+      transCell.appendChild(ts);
+    }
   });
   box.appendChild(sheet);
   applyVocabMarks();updateInfo();
+  try{dualApplyAll();if(!tempMode&&prefs.dualMode)dualScheduleFill();}catch(e){}
   scheduleVocabBackfill();
 }
+/* ===== 译文对照 =====
+   · 开关保存在 prefs.dualMode：打开后每段右侧显示对应译文，点击译文可高亮对应原文句子（原文高亮时译文也会联动）
+   · 还没译过的句子批量送微软免费翻译接口，译完写入该句缓存（saveArt）并同步到译文列；失败时若已配置 AI 则用 AI 兜底
+   · 失败句子可点击「翻译失败，点击重试」单独重试 */
+let dualFillTimer=null,dualFilling=false;
+function dualPairHi(id,from){
+  document.querySelectorAll("#content .dualcur").forEach(el=>el.classList.remove("dualcur"));
+  if(!id)return;
+  document.querySelectorAll(`#content .u[data-id="${id}"]`).forEach(el=>el.classList.add("dualcur"));
+  if(from==="tu"){
+    const o=document.querySelector(`#content .cell.orig .u[data-id="${id}"]`);
+    if(o){try{o.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}}
+  }
+}
+function dualSyncCell(cell){
+  if(!cell)return;
+  const left=cell.querySelectorAll(".u.tu.pend").length;
+  let ld=cell.querySelector(".dual-load");
+  if(left&&!ld){ld=document.createElement("div");ld.className="dual-load";ld.innerHTML='<span class="ld"></span>正在翻译…';cell.appendChild(ld);}
+  if(!left&&ld)ld.remove();
+}
+function dualSetSent(s){
+  if(!s||!s.id)return;
+  const fail=!s.zh&&s.st==="fail";
+  document.querySelectorAll(`#content .cell.trans .u.tu[data-id="${s.id}"]`).forEach(el=>{
+    el.classList.toggle("pend",!s.zh&&!fail);
+    el.classList.toggle("fail",fail);
+    const txt=s.zh||(fail?"翻译失败，点击重试":"");
+    if(el.textContent!==txt)el.textContent=txt;
+    el.title=s.zh?((s.src?"译文来自 "+s.src+" · ":"")+"点击高亮对应原文"):(fail?"点击重试翻译这句":"正在等待译文");
+    dualSyncCell(el.closest(".cell.trans"));
+  });
+}
+function dualApplyAll(){
+  document.querySelectorAll("#content .cell.trans").forEach(cell=>{
+    cell.querySelectorAll(".u.tu").forEach(el=>{
+      const u=unitById(el.dataset.id);if(!u)return;
+      const fail=!u.zh&&u.st==="fail";
+      el.classList.toggle("pend",!u.zh&&!fail);
+      el.classList.toggle("fail",fail);
+      const txt=u.zh||(fail?"翻译失败，点击重试":"");
+      if(el.textContent!==txt)el.textContent=txt;
+      el.title=u.zh?((u.src?"译文来自 "+u.src+" · ":"")+"点击高亮对应原文"):(fail?"点击重试翻译这句":"正在等待译文");
+    });
+    dualSyncCell(cell);
+  });
+}
+function dualScheduleFill(){
+  if(dualFillTimer)clearTimeout(dualFillTimer);
+  dualFillTimer=setTimeout(()=>{dualFillTimer=null;dualFill();},140);
+}
+function dualFill(){
+  if(tempMode||!prefs.dualMode||!art||!art.sents.length)return;
+  if(dualFilling){dualScheduleFill();return;}
+  const pending=art.sents.filter(s=>!s.zh&&s.st!=="fail");
+  if(!pending.length){dualApplyAll();return;}
+  dualFilling=true;
+  const finish=()=>{
+    dualFilling=false;
+    try{saveArt();}catch(e){}
+    if(art&&prefs.dualMode&&!tempMode&&art.sents.some(s=>!s.zh&&s.st!=="fail"))dualScheduleFill();
+  };
+  const batches=[];
+  for(let i=0;i<pending.length;i+=40)batches.push(pending.slice(i,i+40));
+  let bi=0;
+  const runBatch=()=>{
+    if(bi>=batches.length)return finish();
+    if(tempMode||!prefs.dualMode)return finish();
+    const batch=batches[bi++];
+    tempMsTranslate(batch.map(s=>s.en),"zh-Hans").then(r=>{
+      const paras=(r&&r.paras)||[];
+      if(paras.length!==batch.length)throw new Error("数量不一致");
+      batch.forEach((s,k)=>{
+        const z=String(paras[k]||"").trim();
+        s.zh=z;s.st=z?"ok":"fail";s.src=z?"微软翻译":"";s.fb="";
+        dualSetSent(s);
+      });
+      runBatch();
+    }).catch(()=>{
+      const aiOk=typeof aiReady==="function"&&aiReady()&&typeof aiLookupTrans==="function";
+      if(!aiOk){batch.forEach(s=>{s.st="fail";dualSetSent(s);});return runBatch();}
+      let k=0,doneN=0;
+      const one=()=>{
+        if(k>=batch.length)return runBatch();
+        const s=batch[k++];
+        aiLookupTrans(s.en,"sent").then(t=>{
+          if(t&&t.mean){s.zh=t.mean;s.st="ok";s.src="AI 大模型";s.fb="";}else{s.st="fail";}
+        }).catch(()=>{s.st="fail";}).then(()=>{
+          dualSetSent(s);doneN++;
+          if(doneN>=batch.length)runBatch();else one();
+        });
+      };
+      one();
+    });
+  };
+  runBatch();
+}
+function toggleDual(force){
+  if(tempMode){toast("临时翻译模式不显示译文对照，请先退出临时翻译");return;}
+  prefs.dualMode=force!=null?!!force:!prefs.dualMode;
+  savePrefs();applyPrefs();
+  if(prefs.dualMode){
+    if(art){dualApplyAll();dualScheduleFill();}
+    toast("已打开译文对照：左侧原文，右侧译文，按句对齐");
+  }else{
+    document.querySelectorAll("#content .dualcur").forEach(el=>el.classList.remove("dualcur"));
+    toast("已关闭译文对照");
+  }
+}
+(function(){const b=$("#dualBtn");if(b)b.onclick=()=>toggleDual();})();
 function artStats(){
   if(!art)return {paras:0,sents:0,words:0};
   const ss=art.sents;
@@ -6119,6 +6282,7 @@ function sentBoxApply(pop,u,res,srcLabel){
   const srcEl=pop.querySelector(`[data-ssrc="${u.id}"]`);
   if(res&&res.mean){
     u.zh=res.mean;u.st="ok";u.src=res.src||"";u.fb=res.fb||"";saveArt();
+    try{dualSetSent(u);}catch(e){}
     box.textContent=res.mean;
     if(srcEl)srcEl.innerHTML=`译文来自 ${esc(res.src)}（在线接口）`+olFbHtml(res);
     return true;
@@ -6581,6 +6745,7 @@ function editTranslation(units){
   const v=prompt("修改译文：\n\n"+u.en,u.zh||"");if(v===null)return;
   u.zh=v.trim();u.st="ok";u.src="手动修改";
   saveArt();
+  try{dualSetSent(u);}catch(e){}
   const box=document.querySelector(`#pop [data-sbox="${u.id}"]`);
   if(box){box.textContent=u.zh;const src=document.querySelector(`#pop [data-ssrc="${u.id}"]`);if(src)src.textContent="";}
   toast("译文已修改并保存在本地");
