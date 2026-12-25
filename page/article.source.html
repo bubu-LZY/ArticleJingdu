@@ -3072,7 +3072,7 @@ function renderErrManage(){
   const pane=$("#errPane");if(!pane)return;
   const q=($("#vocabFilter").value||"").trim().toLowerCase();
   const all=errVocabList();
-  const list=all.filter(v=>matchTagFilter(v)&&(!q||(v.head+" "+(v.mean||"")+" "+(v.pos||"")+" "+(v.ex||"")).toLowerCase().includes(q)));
+  const list=all.filter(v=>matchTagFilter(v)&&(!q||(v.head+" "+(v.mean||"")+" "+(v.pos||"")+" "+(v.ex||"")+" "+(v.ctxEn||"")+" "+(v.ctxZh||"")).toLowerCase().includes(q)));
   const actN=all.filter(v=>!revDone(v)).length;
   pane.innerHTML=`<div class="rv-top"><div class="rv-sum">易错单词 <b>${all.length}</b> 个${all.length?`（进行中 ${actN} · 已完成 ${all.length-actN}）`:""}${q?` · 筛选出 ${list.length} 个`:""}</div>
     <div class="dp-tools"><span class="cnt">统一管理所有被标为「易错」的单词 / 短语 / 句子：点「移出易错」撤销该词的易错标记；进行中的词若当前轮次因错被顺延 1 天，会同时恢复为原计划日期，不再进入易错的后续复习。</span>
@@ -3087,11 +3087,22 @@ function renderErrManage(){
   list.forEach(v=>{
     const r=document.createElement("div");r.className="done-row err-row";r.dataset.key=v.key;
     const w=document.createElement("div");w.className="vocab-w";
-    const wt=document.createElement("span");wt.className="vocab-word";wt.style.cursor="default";wt.innerHTML=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
+    const wt=document.createElement("span");wt.className="vocab-word";wt.style.cursor="pointer";wt.title="点击弹出释义卡片（含例句与短语搭配）";wt.innerHTML=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
+    wt.onclick=ev=>{ev.stopPropagation();openVocabItemCard(v,wt);};
     const tg=document.createElement("span");tg.className="vtag "+vTagClass(v);tg.style.cursor="default";tg.textContent=VTAG_LABEL[vTagOf(v)];
     w.append(wt,tg);
     const ps=document.createElement("div");ps.className="vocab-pos";ps.textContent=posOf(v)||"—";
     const mm=document.createElement("div");const m=document.createElement("div");m.className="vocab-m";m.textContent=v.mean||"（未收录释义）";mm.appendChild(m);
+    /* 原文所在句（可点击弹出整句卡片）+ 例句，方便在易错管理里直接回忆语境 */
+    if(v.ctxEn){
+      const ctx=document.createElement("div");ctx.className="vocab-ctx";ctx.title="点击弹出整句卡片（含原文位置与语境）";
+      const cen=document.createElement("div");cen.className="vocab-ctx-en";cen.innerHTML=`<span class="ex-lab">原文</span>${esc(v.ctxEn)}`;
+      ctx.appendChild(cen);
+      if(v.ctxZh){const czh=document.createElement("div");czh.className="vocab-ctx-zh";czh.textContent=v.ctxZh;ctx.appendChild(czh);}
+      ctx.onclick=ev=>{ev.stopPropagation();openVocabSentCard(v,ctx);};
+      mm.appendChild(ctx);
+    }
+    if(v.ex){const ex=document.createElement("div");ex.className="vocab-ex";ex.style.marginTop="4px";ex.innerHTML=`<span class="ex-lab">例句</span>${esc(v.ex)}`;mm.appendChild(ex);}
     const cur=curNode(v);
     const errSteps=(v.revs||[]).filter(x=>x&&x.err).map(x=>REV_STAGE_NAME[x.d]||x.d);
     const dn=document.createElement("div");dn.className="vocab-rev";
@@ -5633,7 +5644,25 @@ function onlineLookup(text,opts){
   const sel=(opts.src&&OL_SOURCES[opts.src])?opts.src:curTransSrc();
   const only=!!opts.only; /* 卡片内 tab：只请求所选源，失败不跨源回退，由卡片提示切换 */
   const ckey=sel+"::"+(only?"only::":"")+kind+"::"+raw.toLowerCase();
-  if(olCache[ckey]&&olCache[ckey].mean){if(only)setSrcStatus(sel,true);return Promise.resolve(olCache[ckey]);}
+  if(olCache[ckey]&&olCache[ckey].mean){
+    if(only)setSrcStatus(sel,true);
+    const cached=olCache[ckey];
+    /* 缓存里可能只有主源译文（上次微软先返回、AI 详情晚到没写回），此时若 AI 可用，
+       在后台补发一次 AI 详情请求（原形词形 / 意群搭配 / 例句），到达后通过 onPart 增量补全并写回缓存 */
+    const aiMeta0=OL_SOURCES.ai;
+    const hasAiDetail=!!(cached.ai&&((cached.ai.examples&&cached.ai.examples.length)||(cached.ai.chunks&&cached.ai.chunks.length)||(cached.ai.forms&&cached.ai.forms.length)||cached.ai.base||cached.ai.usage));
+    if(only&&sel!=="ai"&&!hasAiDetail&&typeof opts.onPart==="function"&&aiMeta0&&aiMeta0[kind]&&(!aiMeta0.exp||(prefs&&prefs.olExpSrc))&&typeof aiReady==="function"&&aiReady()){
+      try{
+        olAskSource("ai",raw,kind,opts.onPart).then(r=>{
+          if(!r||!r.ai)return;
+          const base=olCache[ckey]||cached;
+          olCache[ckey]=Object.assign({},base,{ai:Object.assign({pos:"",phonetic:"",usage:"",examples:[],chunks:[]},base.ai||{},r.ai)});
+          olDirty=true;olSaveCache();
+        }).catch(()=>{});
+      }catch(e){}
+    }
+    return Promise.resolve(cached);
+  }
   if(olPending.has(ckey))return olPending.get(ckey);
   const order=[];
   const add=(id,auto)=>{
