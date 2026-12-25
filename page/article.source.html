@@ -264,7 +264,14 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 #pop .tb-btn.tb-rec.on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
 #pop .tb-btn.tb-write.on{background:#f2625f;border-color:var(--tag-write-line);color:#fff;font-weight:700}
 #pop .sent-chip-mean{display:inline;color:var(--ink-2);font-weight:600}
-#pop .ai-look-ph-it{display:block;margin-top:3px;padding-left:6px;border-left:2px solid var(--line-2)}
+/* 条目尾部固定的「会看 / 会写」双按钮：文字在左自适应换行，按钮固定在最右不换行 */
+#pop .tail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+#pop .tail-row>.tail-main{flex:1;min-width:0}
+#pop .tail-row>.sent-chip-mean{flex:1;min-width:0}
+#pop .tail-row>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
+#pop .ai-look-ph-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:3px;padding-left:6px;border-left:2px solid var(--line-2)}
+#pop .ai-look-ph-it>.ph-t{flex:1;min-width:0;line-height:1.55;word-break:break-word}
+#pop .ai-look-ph-it>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
 #pop .say-inline{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:1px}
 #pop .say-inline button{display:inline-flex;align-items:center;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:5px;padding:0 5px;min-height:19px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}
 #pop .say-inline button:hover{background:#e0f1dc;border-color:#7cc98a;color:#175a24}
@@ -429,7 +436,9 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .vm-edit-box{min-width:0}
 .vm-edit{width:100%;min-height:56px;border:1px solid var(--accent);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:var(--surface);resize:vertical;outline:none;box-shadow:0 0 0 3px rgba(168,65,44,.14);white-space:pre-wrap}
 .vm-edit-tip{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
-.vocab-ctx{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.55;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;word-break:break-word}
+.vocab-ctx{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.55;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;word-break:break-word;cursor:pointer;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.vocab-ctx:hover{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px #ecd3c8}
+.vocab-ctx:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
 .ctx-lab,.nt-lab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-3);border-radius:4px;padding:0 5px;margin-right:5px;line-height:1.6}
 .vocab-ctx-en{color:var(--ink)}
 .vocab-ctx-zh{color:var(--muted);margin-top:1px}
@@ -508,8 +517,8 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .rv-date.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
 .rv-date.on .d{color:var(--accent)}
 .rv-empty{padding:52px 16px;text-align:center;color:var(--muted);font-size:var(--fs-md);line-height:2}
-.rv-day-h{font-size:var(--fs-xs);color:var(--muted);margin:14px 2px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rv-day-h b{color:var(--ink);font-size:13.5px}
+.rv-day-h{position:sticky;top:0;z-index:8;font-size:var(--fs-xs);color:var(--muted);margin:10px 0;padding:9px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--line-2);border-left:5px solid #d92d20;border-radius:10px;box-shadow:0 3px 12px rgba(28,24,18,.10)}
+.rv-day-h b{color:var(--ink);font-size:14px}
 .rv-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);margin-bottom:var(--sp-3);padding:12px 16px 14px;box-shadow:var(--sh-1)}
 .rv-card.ok{border-color:var(--ok-line);background:#f6fcf5}
 .rv-card.bad{border-color:var(--danger-line);background:#fff7f6}
@@ -856,8 +865,9 @@ body.note-open #notePanel{display:flex}
 #pop .ai-ins-all:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-ins-all[data-aiins-tag="write"]{color:var(--tag-write-ink);border-color:var(--tag-write-line)}
 #pop .ai-ins-all[data-aiins-tag="write"]:hover{background:var(--tag-write-bg,var(--tag-write-line))}
-#pop .ai-chip{flex-wrap:wrap;gap:3px 5px;cursor:default;padding:4px 8px}
-#pop .ai-chip .tag-btns{margin-top:0}
+#pop .ai-chip{display:flex;width:100%;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;cursor:default;padding:4px 8px}
+#pop .ai-chip>.ai-chip-t{flex:1;min-width:0;line-height:1.6;word-break:break-word}
+#pop .ai-chip .tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
 #pop .ai-ins-gram .ai-ins-ul{margin:2px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
 #pop .ai-ins-ul li{margin:3px 0}
 #pop .ai-ins-ul b{color:var(--ink)}
@@ -866,6 +876,23 @@ body.note-open #notePanel{display:flex}
 #pop .ai-pos{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px;line-height:1.55;vertical-align:1px}
 #pop .ai-look{margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
 #pop .ai-look-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12px;color:var(--muted);line-height:1.6}
+/* AI 原形 / 其他词性词形表（单词 / 短语卡片） */
+#pop .ai-word-info{margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#pop .ai-word-h{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
+#pop .ai-base{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;font-size:12.5px;line-height:1.55;margin-bottom:4px}
+#pop .ai-base-lab{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px}
+#pop .ai-base b{color:var(--ink);font-size:13.5px;font-weight:700}
+#pop .ai-base-note{font-size:11.5px;color:var(--muted)}
+#pop .ai-forms-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.5}
+#pop .ai-forms-tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);padding:2px 4px;border-bottom:1px solid var(--line-2);letter-spacing:.02em}
+#pop .ai-forms-tbl th:first-child{width:30%}
+#pop .ai-forms-tbl th:nth-child(2){width:20%}
+#pop .ai-forms-tbl td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+#pop .ai-forms-tbl tr:last-child td{border-bottom:0}
+#pop .ai-forms-tbl .fw{font-weight:700;color:var(--ink)}
+#pop .ai-forms-tbl .fp{color:var(--accent);font-weight:600;font-size:11.5px}
+#pop .ai-forms-tbl .fm{color:var(--ink-2)}
+#pop .ai-forms-tbl .fnote{display:block;font-size:11px;color:var(--muted);margin-top:1px}
 #pop .ai-look-meta .ph{font-size:12px;color:var(--muted)}
 #pop .ai-look-usage{color:var(--ink-2)}
 #pop .ai-look-exs{margin-top:6px}
@@ -876,7 +903,9 @@ body.note-open #notePanel{display:flex}
 #pop .ai-look-say{border:0;background:none;color:var(--accent);font-size:11px;cursor:pointer;padding:0 3px;margin-left:3px;font-family:inherit}
 #pop .ai-look-say:hover{color:var(--accent-hover)}
 #pop .ai-look-zh{font-size:12.5px;color:var(--ink-2);line-height:1.6;margin-top:1px}
-#pop .ai-look-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:5px}
+#pop .ai-look-act{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;margin-top:5px}
+#pop .ai-look-act>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
+#pop .ai-look-chips{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;margin:0}
 #pop .ai-look-add{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:24px;font-size:var(--fs-xs);font-weight:600;padding:0 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .ai-look-add:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-look-add.tg-rec{background:#fff3c4;border-color:var(--tag-rec-line);color:var(--ink)}
@@ -1073,7 +1102,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #pop .psec{margin-top:10px}
 #pop .psec:first-child{margin-top:0}
 /* 意群 / 词块：每条同时提供「会看」「会写」按钮 */
-#pop .chk-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+#pop .chk-acts{flex:none;display:flex;flex-wrap:nowrap;gap:3px;margin:0 0 0 auto;align-self:flex-start}
 #pop .ai-chunk .chk-acts .chk-add{align-self:auto;margin-top:0;background:var(--surface);border-color:var(--line);color:var(--accent)}
 #pop .ai-chunk .chk-acts .chk-add:hover{background:var(--accent-soft);border-color:var(--accent)}
 #pop .ai-chunk .chk-acts .chk-add[data-chk-tag="rec"].on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
@@ -1140,7 +1169,10 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-sum-btn{min-height:40px;padding:0 24px;font-size:14px;flex:none;display:inline-flex;width:auto}
 .vocab-tools .qr-entry{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .vocab-tools .qr-entry:hover{background:var(--accent);color:var(--on-accent)}
-.rv-quick-btn{flex:none;min-height:26px;padding:0 10px;font-size:12px;margin-left:auto}
+.rv-day-h .rv-quick-btn{flex:none;margin-left:auto;min-height:42px;padding:0 22px;border:2.5px solid #991b1b;border-radius:11px;background:#d92d20;color:#fff;font-size:14.5px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 3px 0 #7f1d1d,0 6px 16px rgba(217,45,32,.32);transition:background var(--dur-1) var(--ease),transform var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.rv-day-h .rv-quick-btn:hover{background:#b91c1c;border-color:#7f1d1d;color:#fff}
+.rv-day-h .rv-quick-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7f1d1d}
+.rv-day-h .rv-quick-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .rv-day-h .rv-hint{color:var(--muted-2);font-size:12px}
 #quickRevBtn,#rvTopModes{display:none!important}
 @media(max-width:600px){
@@ -1233,7 +1265,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
     <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8.4 4.2 5.5 4.2H3.6v13.6h2.2c2.6 0 4.6.7 6.2 2.1 1.6-1.4 3.6-2.1 6.2-2.1h2.2V4.2h-1.9c-2.9 0-5 .8-6.5 2.3z"/><path d="M12 6.5v13.4"/></svg></span>
     <div class="b-txt"><b>文章精读 · 点击查词</b><span id="stat">粘贴英文文章开始</span></div>
   </div>
-  <div class="qk" id="qk" title="快速查询：输入单词、短语或句子，回车 / 点「查」立即用公开免费接口返回释义或翻译（单词 / 短语优先有道词典，整句走 MyMemory；在文章里点词 / 框选句子后，可在弹出卡片顶部切换翻译源）">
+  <div class="qk" id="qk" title="快速查询：输入单词、短语或句子，回车 / 点「查」立即用公开免费接口返回释义或翻译（默认微软翻译，其次有道词典、AI 大模型；在文章里点词 / 框选句子后，可在弹出卡片顶部切换翻译源）">
     <svg class="qk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
     <span class="qk-lab">快速查询</span>
     <input id="qkInput" placeholder="查单词 / 短语 / 句子（免费 + AI）" title="输入单词、短语或句子，回车立即查询：公开免费接口 + 已配置的 AI 大模型（翻译、释义与例句示例）" autocomplete="off" spellcheck="false" aria-label="快速查询：输入单词、短语或句子">
@@ -1396,7 +1428,6 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
         <label class="ac-chk"><input type="checkbox" id="acThink"><span>开启思考模式（<b>默认关闭</b>；开启后模型先推理再回答、更慢但更深入。仅对支持思考的模型生效：OpenAI 推理模型 / 通义 Qwen / DeepSeek / GLM / Kimi / 豆包 / Ollama 等，会按供应商自动带对应开关参数）</span></label>
       </div>
       <div class="ac-row"><label for="acSys">自定义系统提示词（可选）</label><textarea id="acSys" rows="3" placeholder="补充你的偏好，例如「解释尽量简短，多给自考高频搭配」"></textarea></div>
-      <div class="ac-row"><label for="acMmEmail">MyMemory 邮箱（可选，提升免费额度）</label><input id="acMmEmail" type="email" placeholder="you@example.com" autocomplete="off" spellcheck="false"><div class="ac-hint">MyMemory 免费匿名额度约 5000 字符/天，容易触发 HTTP 429；填写邮箱后以 <code>de</code> 参数请求可提升到约 50000 字符/天。邮箱仅作为该参数发送给 MyMemory，本应用不会上传到其它地方。</div></div>
       <div class="ac-row"><label>实验性翻译源（默认关闭）</label><label class="ac-chk"><input type="checkbox" id="acExpSrc"><span>在查词卡片显示维基词典（FreeDictionaryAPI，国外免费源，部分网络环境可能连不上，开启后可能出现请求失败）</span></label></div>
       <div class="ac-msg" id="acMsg" role="status" aria-live="polite"></div>
     </div>
@@ -1467,7 +1498,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
       </div>
       <div class="ve-row"><label>分类</label><div class="ve-f"><div class="vp-seg" id="veTag"><button type="button" data-v="rec" class="seg-rec on">会看（仅识别）</button><button type="button" data-v="write" class="seg-write">会写</button></div><span class="ve-hint">会看=黄色高亮，认识即可；会写=红色高亮，复习时需拼写出英文</span></div></div>
       <div class="ve-single" id="veSingle">
-        <div class="ve-row"><label for="veHead">单词 / 短语 <span class="req">*</span></label><div class="ve-f"><input id="veHead" placeholder="如 hesitate 或 look forward to" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="veLookup" title="调用公开词典 / 翻译接口自动查词义（有道词典 → MyMemory → AI 大模型 依次回退）">自动查词</button></div><div class="ve-st" id="veHeadSt"></div></div>
+        <div class="ve-row"><label for="veHead">单词 / 短语 <span class="req">*</span></label><div class="ve-f"><input id="veHead" placeholder="如 hesitate 或 look forward to" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="veLookup" title="调用公开词典 / 翻译接口自动查词义（微软翻译 → 有道词典 → AI 大模型 依次回退）">自动查词</button></div><div class="ve-st" id="veHeadSt"></div></div>
         <div class="ve-grid">
           <div class="ve-row"><label for="vePh">音标</label><div class="ve-f"><input id="vePh" placeholder="自动查词会填，可修改（不带 / /）" autocomplete="off"></div></div>
           <div class="ve-row"><label for="vePos">词性</label><div class="ve-f"><input id="vePos" placeholder="如 n. / v. / adj. / 短语，可留空自动识别" autocomplete="off"></div></div>
@@ -1689,6 +1720,10 @@ function revColHtml(v){
 function connOf(v){
   if(!v.ctxEn&&!v.ctxZh)return null;
   const c=document.createElement("div");c.className="vocab-ctx";
+  c.title="点击弹出整句翻译小卡片";
+  c.tabIndex=0;c.setAttribute("role","button");
+  c.onclick=ev=>{ev.stopPropagation();openVocabSentCard(v,c);};
+  c.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.stopPropagation();openVocabSentCard(v,c);}};
   const lab=document.createElement("span");lab.className="ctx-lab";lab.textContent="原文";
   const en=document.createElement("div");en.className="vocab-ctx-en";en.textContent=v.ctxEn||"";
   const zh=document.createElement("div");zh.className="vocab-ctx-zh";zh.textContent=v.ctxZh||"";
@@ -1853,9 +1888,9 @@ function renderVocab(){
       const tip=document.createElement("span");tip.className="vcol-tip";tip.textContent="英文已隐藏 · 点此显示";tip.title="点击显示英文列";
       tip.onclick=()=>toggleCol("en");w.appendChild(tip);
     }else{
-      const wt=document.createElement("span");wt.className="vocab-word";wt.title="点击回到原文对应位置";
+      const wt=document.createElement("span");wt.className="vocab-word";wt.title="点击弹出释义小卡片（单词 / 短语 / 整句）";
       wt.innerHTML=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
-      wt.onclick=()=>gotoVocab(v);
+      wt.onclick=ev=>{ev.stopPropagation();openVocabItemCard(v,wt);};
       w.appendChild(wt);
       const tg=document.createElement("button");tg.className="vtag "+vTagClass(v);
       tg.textContent=VTAG_LABEL[vTagOf(v)];
@@ -1987,6 +2022,38 @@ function locateVocab(v){
     for(let i=0;i<hist.length;i++){const id=locateIn(hist[i],v,false);if(id)return {aid:hist[i].id,id};}
   }
   return null;
+}
+/* 生词积累内的词条 / 原句：弹出与主界面一致的小卡片（单词 / 短语 / 整句），不再跳转原文 */
+function vocabCardUnit(v){
+  const en=String(v&&v.ctxEn||"").replace(/\s+/g," ").trim();
+  if(!en)return null;
+  const zh=String(v&&v.ctxZh||"").trim();
+  return {id:"",en:en,zh:zh,st:zh?"ok":"",src:"",fb:""};
+}
+function vocabCardRect(el){
+  try{const r=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;if(r&&(r.width||r.height))return r;}catch(e){}
+  return {left:innerWidth/2-1,top:innerHeight/2-1,width:2,height:2,bottom:innerHeight/2+1,right:innerWidth/2+1};
+}
+function openVocabItemCard(v,el){
+  if(!v)return;
+  const unit=vocabCardUnit(v),units=unit?[unit]:[];
+  const head=String(v.head||"").replace(/\s+/g," ").trim();
+  if(!head)return;
+  const rect=vocabCardRect(el);
+  if(v.kind==="sentence"){
+    showPopSentence(head,units,rect,{collocs:collocationsOf(head),hards:hardWordsOf(head)});
+    return;
+  }
+  const kind=(v.kind==="phrase"||/\s/.test(head))?"phrase":"word";
+  const hit={type:kind,head:head,phonetic:v.phonetic||"",mean:v.mean||"",note:v.note||"",pos:posOf(v)||""};
+  showPopClick(head,hit,unit,rect);
+}
+function openVocabSentCard(v,el){
+  if(!v)return;
+  const text=String(v.ctxEn||"").replace(/\s+/g," ").trim();
+  if(!text)return;
+  const unit=vocabCardUnit(v);
+  showPopSentence(text,unit?[unit]:[],vocabCardRect(el),{collocs:collocationsOf(text),hards:hardWordsOf(text)});
 }
 function gotoVocab(v){
   if(revDone(v)){toast("这个词已完成复习，不再关联原文位置");return;}
@@ -2305,9 +2372,9 @@ function revTableBuild(items,title,showQuick){
     const v=it.v;
     const r=document.createElement("div");r.className="vocab-row "+vTagClass(v);r.dataset.key=v.key;
     const w=document.createElement("div");w.className="vocab-w";
-    const wt=document.createElement("span");wt.className="vocab-word";wt.title="点击回到原文对应位置";
+    const wt=document.createElement("span");wt.className="vocab-word";wt.title="点击弹出释义小卡片（单词 / 短语 / 整句）";
     wt.textContent=v.head+(v.phonetic?` /${v.phonetic}/`:"");
-    wt.onclick=()=>gotoVocab(v);
+    wt.onclick=ev=>{ev.stopPropagation();openVocabItemCard(v,wt);};
     const tg=document.createElement("button");tg.className="vtag "+vTagClass(v);
     tg.textContent=VTAG_LABEL[vTagOf(v)];
     tg.title="点击切换「会看 / 会写」";
@@ -2405,16 +2472,18 @@ function checkAnswer(card,inp){
   showRevJudge(card,v,node);
 }
 
-/* ===== 快速复习（卡片式：先看英文写中文，再看中文写英文；人工判定对错，不自动判） =====
+/* ===== 快速复习（卡片式：先整轮英译中，再整轮中译英；人工判定对错，不自动判） =====
    规则：
-   · 每条数据（单词 / 短语 / 整句）一张卡，同一张卡先英译中、再中译英；两步都判定答对才算通过（按正常达标流程进入下一轮）。
+   · 先完成全部词条的「看英文写中文」，整轮结束后再统一进入「看中文写英文」；
+     两轮都判定答对才算通过（按正常达标流程进入下一轮）。
    · 输入后按 Enter / 点「核对答案」只显示参考答案（你的答案 + 正确答案 + 词性 + 英美发音），
      由用户自己点「✓ 我答对了」或「✗ 我答错了」判定；输入过程中不做任何自动判定。
    · 点「忘记了」等同自己声明答错；答错按原有「易错」流程处理（标易错 + 本次顺延 1 天），
-     并把卡片排到本轮最后重来。第一次判错后可在当场点「不需要加入易错（改为答对）」撤销易错与延后。
-   · 同一张卡在一轮里错一次或多次，只执行一次易错流程（延期 / 易错 / 统计都只算一次）；重来仅用于当场巩固，不再改排期。
-   · 全部卡片（含重来的错题）通过后结束；中途 Esc / × 退出，已判定结果保留。 */
-let qrOpen=false,qrLocked=false,qrDeck=[],qrIdx=0,qrPhaseIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrLastSection="";
+     并把卡片排到当前这一轮最后的错题队列重来。第一次判错后可在当场点「不需要加入易错（改为答对）」撤销易错与延后。
+   · 同一张卡在一次快速复习里错一次或多次，只执行一次易错流程（延期 / 易错 / 统计都只算一次）；重来仅用于当场巩固，不再改排期。
+   · 全部卡片（含重来的错题）两轮都通过后结束；中途 Esc / × 退出，已判定结果保留。 */
+let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrLastSection="";
+const QR_ROUNDS=["看英文写中文","看中文写英文"];
 const QR_SECTIONS={rec:"第一段 · 会认（会看）",write:"第二段 · 会写",err:"第三段 · 易错巩固",retry:"错题重来 · 最后巩固"};
 function qrShuffle(arr){
   const a=arr.slice();
@@ -2422,8 +2491,15 @@ function qrShuffle(arr){
   return a;
 }
 function qrMeanOf(v){return String((v&&v.mean)||"").trim();}
-function qrPhasesFor(v){return qrMeanOf(v)?["en2zh","zh2en"]:["zh2en"];}
-function qrCurPhase(){const cur=qrDeck[qrIdx];if(!cur)return "";const ps=qrPhasesFor(cur.v);return ps[qrPhaseIdx]||ps[0]||"";}
+function qrRoundPhase(){return qrRound===0?"en2zh":"zh2en";}
+function qrRoundOk(v,r){
+  /* 没有释义的词条直接跳过第一轮（看英文写中文），只在第二轮考拼写 */
+  return (r===1)||!!qrMeanOf(v);
+}
+function qrEntriesForRound(r){
+  return qrAll.filter(x=>qrRoundOk(x.v,r)).map(x=>({v:x.v,node:x.node,isRetry:false,section:x.section}));
+}
+function qrCurPhase(){return qrRoundPhase();}
 function qrFb(msg,cls){
   const el=$("#qrFb");if(!el)return;
   if(!msg){el.className="qr-feedback";el.innerHTML="";return;}
@@ -2471,21 +2547,83 @@ function qrBuildDeck(scopeSel){
   });
   return {items:[...qrShuffle(rec),...qrShuffle(write),...qrShuffle(err)],label,emptyMsg};
 }
+/* 快速复习会话持久化：中途关闭（Esc / × / 刷新 / 重启）后再点「快速复习」接着上次的进度继续，
+   最后总结仍按「今天全部」的词条统计，而不是只按重新打开后的剩余词条统计。 */
+const QR_SESS_KEY="art_quickrev_sess_v1";
+function qrSaveSession(){
+  if(!qrOpen||!qrAll.length)return;
+  try{
+    const enc=e=>({key:e.v.key,section:e.section||"rec",isRetry:!!e.isRetry,ni:Math.max(0,(e.v.revs||[]).indexOf(e.node))});
+    const data={
+      v:1,date:todayStr(),scope:qrScope,label:qrScopeLabel,
+      all:qrAll.map(enc),round:qrRound,deck:qrDeck.map(enc),idx:qrIdx,
+      retry:qrRetryDeck.map(enc),err:[...qrErrSet],stats:qrStats,
+      lastSection:qrLastSection,finished:!!qrFinished
+    };
+    localStorage.setItem(QR_SESS_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function qrClearSession(){try{localStorage.removeItem(QR_SESS_KEY);}catch(e){}}
+function qrLoadSession(scopeSel){
+  try{
+    const raw=localStorage.getItem(QR_SESS_KEY);if(!raw)return null;
+    const d=JSON.parse(raw);
+    if(!d||d.v!==1||d.finished)return null;
+    if(d.date!==todayStr())return null;
+    if((d.scope||"today")!==(scopeSel||"today"))return null;
+    const dec=e=>{
+      const v=vocab.find(x=>x.key===e.key);if(!v)return null;
+      const revs=v.revs||[];
+      let node=revs[e.ni|0];
+      if(!node)node=curNode(v);
+      if(!node)return null;
+      return {v:v,node:node,section:e.section||"rec",isRetry:!!e.isRetry};
+    };
+    const all=(d.all||[]).map(dec).filter(Boolean);
+    const deck=(d.deck||[]).map(dec).filter(Boolean);
+    if(!all.length||!deck.length)return null;
+    const retry=(d.retry||[]).map(dec).filter(Boolean);
+    const idx=Math.max(0,Math.min(d.idx|0,deck.length-1));
+    return {all:all,deck:deck,retry:retry,idx:idx,round:d.round|0,err:Array.isArray(d.err)?d.err:[],
+      stats:Object.assign({total:all.length,ok:0,bad:0,retryOk:0},d.stats||{}),
+      label:d.label||"",lastSection:d.lastSection||""};
+  }catch(e){return null;}
+}
 function openQuickRev(scopeSel){
-  const built=qrBuildDeck(scopeSel||"today");
+  const scope=scopeSel||"today";
+  /* 若当天同一范围有未完成的会话（中途退出 / 刷新 / 重启），优先接着上次的进度继续 */
+  const saved=qrLoadSession(scope);
+  if(saved){
+    if(qrTimer){clearTimeout(qrTimer);qrTimer=null;qrAfter=null;}
+    qrOpen=true;qrLocked=false;qrFinished=false;
+    qrScope=scope;qrScopeLabel=saved.label||"今天要复习";
+    qrAll=saved.all;qrDeck=saved.deck;qrRetryDeck=saved.retry;qrIdx=saved.idx;qrRound=saved.round;
+    qrErrSet=new Set(saved.err);qrStats=saved.stats;qrLastSection=saved.lastSection||"";
+    qrDirty=false;qrUndo=null;
+    const el=$("#quickRev");if(el)el.classList.add("open");
+    qrRenderCard();
+    toast("已接着上次的进度继续：第 "+(qrRound+1)+"/2 轮 · 第 "+Math.min(qrIdx+1,qrDeck.length)+"/"+qrDeck.length+" 题（本次共 "+qrStats.total+" 张）");
+    return;
+  }
+  const built=qrBuildDeck(scope);
   if(!built.items.length){toast(built.emptyMsg||"当前没有需要快速复习的内容");return;}
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;qrAfter=null;}
-  qrOpen=true;qrLocked=false;
-  qrDeck=built.items.map(x=>({v:x.v,node:x.node,isRetry:false,section:x.section}));
-  qrIdx=0;qrPhaseIdx=0;qrErrSet=new Set();qrRetryDeck=[];qrLastSection="";
-  qrStats={total:qrDeck.length,ok:0,bad:0,retryOk:0};
-  qrScopeLabel=built.label;qrDirty=false;
+  qrOpen=true;qrLocked=false;qrFinished=false;
+  qrAll=built.items.map(x=>({v:x.v,node:x.node,section:x.section}));
+  /* 先整轮看英文写中文，整轮完成后再整轮看中文写英文 */
+  qrRound=0;qrDeck=qrEntriesForRound(0);
+  if(!qrDeck.length){qrRound=1;qrDeck=qrEntriesForRound(1);}
+  qrIdx=0;qrErrSet=new Set();qrRetryDeck=[];qrLastSection="";
+  qrStats={total:qrAll.length,ok:0,bad:0,retryOk:0};
+  qrScope=scope;qrScopeLabel=built.label;qrDirty=false;
   const el=$("#quickRev");if(el)el.classList.add("open");
+  qrSaveSession();
   qrRenderCard();
 }
 function closeQuickRev(){
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;qrAfter=null;}
-  qrOpen=false;qrLocked=true;qrUndo=null;
+  if(qrOpen&&!qrFinished)qrSaveSession();
+  qrOpen=false;qrLocked=true;qrJudging=false;qrUndo=null;
   const el=$("#quickRev");if(el)el.classList.remove("open");
   const stage=$("#qrStage");if(stage)stage.innerHTML="";
   const foot=$("#qrFoot");if(foot)foot.style.display="";
@@ -2505,11 +2643,11 @@ function qrRefreshPanel(){
   }
 }
 function qrHeader(){
-  const total=qrDeck.length+qrRetryDeck.length;
-  const cur=Math.min(qrIdx+1,total);
+  const cur=Math.min(qrIdx+1,Math.max(1,qrDeck.length));
   const cnt=$("#qrCount");
-  if(cnt)cnt.textContent=`第 ${cur} / ${total} 张 · ✓ ${qrStats.ok} · ✗ ${qrStats.bad}`;
-  const bar=$("#qrBar");if(bar)bar.style.width=Math.round(qrIdx/Math.max(1,total)*100)+"%";
+  if(cnt)cnt.textContent=`第 ${cur} / ${qrDeck.length} 题 · ${QR_ROUNDS[qrRound]} · ✓ ${qrStats.ok} · ✗ ${qrStats.bad}`;
+  const bar=$("#qrBar");
+  if(bar)bar.style.width=Math.round(((qrRound===0?0:0.5)+(qrIdx/Math.max(1,qrDeck.length))*0.5)*100)+"%";
   const sub=$("#qrSub");if(sub)sub.textContent=`${qrScopeLabel} · 共 ${qrStats.total} 条${qrErrSet.size?` · 易错 ${qrStats.bad}`:""}`;
 }
 function qrRenderCard(){
@@ -2518,9 +2656,7 @@ function qrRenderCard(){
   const cur=qrDeck[qrIdx];
   if(!cur){qrShowSummary();return;}
   const v=cur.v;
-  const phases=qrPhasesFor(v);
-  if(qrPhaseIdx>=phases.length)qrPhaseIdx=0;
-  const phase=phases[qrPhaseIdx];
+  const phase=qrCurPhase();
   const mean=qrMeanOf(v);
   const pos=posOf(v);
   const headHtml=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
@@ -2529,11 +2665,14 @@ function qrRenderCard(){
     : `<div class="qr-prompt-lab">中文</div><div class="qr-mean">${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   const sec=cur.section||(cur.isRetry?"retry":"rec");
-  const banner=`<div class="qr-sec-banner">${esc(QR_SECTIONS[sec]||"快速复习")}</div>`;
-  if(sec!==qrLastSection){qrLastSection=sec;if(qrIdx>0)toast(QR_SECTIONS[sec]||"快速复习");}
+  const roundLab=QR_ROUNDS[qrRound];
+  const secLab=cur.isRetry?"错题重来":(QR_SECTIONS[sec]||"");
+  const banner=`<div class="qr-sec-banner">${esc(roundLab)}${secLab?" · "+esc(secLab):""}</div>`;
+  const bannerKey=qrRound+"::"+sec;
+  if(bannerKey!==qrLastSection){qrLastSection=bannerKey;if(qrIdx>0)toast(roundLab+(secLab?" · "+secLab:""));}
   stage.innerHTML=`${banner}<div class="qr-card" data-qr-key="${esc(v.key)}">
     <div class="qr-card-top">
-      <span class="qr-phase">第 ${qrPhaseIdx+1}/${phases.length} 步 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"}</span>
+      <span class="qr-phase">第 ${qrRound+1}/2 轮 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"}</span>
       ${cur.isRetry?'<span class="qr-retry-tag">错题重来</span>':""}
       <span class="vtag ${vTagClass(v)}">${VTAG_LABEL[vTagOf(v)]}</span>${kindTag}
     </div>
@@ -2544,13 +2683,13 @@ function qrRenderCard(){
     </div>
     <div class="qr-feedback" id="qrFb" role="status" aria-live="polite"></div>
   </div>`;
-  qrLocked=false;qrAfter=null;qrUndo=null;
+  qrLocked=false;qrJudging=false;qrAfter=null;qrUndo=null;
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
   const foot=$("#qrFoot");if(foot)foot.style.display="";
   const peek=$("#qrPeek"),subB=$("#qrSubmit"),note=$("#qrNote");
   if(peek){peek.disabled=false;peek.style.display="";peek.textContent="忘记了";}
   if(subB){subB.disabled=false;subB.style.display="";subB.textContent="核对答案（Enter）";}
-  if(note)note.textContent=phase==="en2zh"?"看英文写出中文意思；写好后按 Enter / 点「核对答案」显示参考答案，再由你点「我答对了 / 我答错了」判定（不自动判对错）；不会可点「忘记了」。":"看中文写出英文拼写 / 句子；写好后按 Enter / 点「核对答案」显示参考答案，再由你点「我答对了 / 我答错了」判定（不自动判对错）；不会可点「忘记了」。";
+  if(note)note.textContent=phase==="en2zh"?"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对、Ctrl+X 视为答错（不会可点「忘记了」）。":"看中文写出英文拼写 / 句子；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对、Ctrl+X 视为答错（不会可点「忘记了」）。";
   qrHeader();
   const inp=$("#qrInput");
   if(inp){
@@ -2566,19 +2705,19 @@ function qrAskJudge(){
   if(!qrOpen||qrLocked)return;
   const cur=qrDeck[qrIdx];if(!cur)return;
   const v=cur.v,node=cur.node,phase=qrCurPhase();
-  const phases=qrPhasesFor(v);
   const inp=$("#qrInput");
   const typed=inp?String(inp.value||"").trim():"";
-  qrLocked=true;qrAfter=null;qrUndo=null;
+  qrLocked=true;qrJudging=true;qrAfter=null;qrUndo=null;
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
+  /* 核对答案后：再按一次 Enter（或点 ✓）视为答对进入下一题；Ctrl+X 视为答错 */
+  qrAfter=()=>{if(!qrOpen)return;qrLocked=false;qrJudging=false;qrOnCorrect();};
   const pos=posOf(v)||"词";
   const mean=qrMeanOf(v)||"（未收录释义）";
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
-  const last=qrPhaseIdx>=phases.length-1;
   const stage=$("#qrStage");
   if(stage)stage.innerHTML=`<div class="qr-card" data-qr-key="${esc(v.key)}" data-qr-judge-card="1">
     <div class="qr-card-top">
-      <span class="qr-phase">第 ${qrPhaseIdx+1}/${phases.length} 步 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"} · 核对答案</span>
+      <span class="qr-phase">第 ${qrRound+1}/2 轮 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"} · 核对答案</span>
       ${cur.isRetry?'<span class="qr-retry-tag">错题重来</span>':""}
       <span class="vtag ${vTagClass(v)}">${VTAG_LABEL[vTagOf(v)]}</span>${kindTag}
     </div>
@@ -2597,15 +2736,15 @@ function qrAskJudge(){
       </div>
     </div>
     <div class="qr-judge-row">
-      <button type="button" class="qr-judge-btn ok" data-qr-judge="1" title="我答对了：进入${last?"下一张":"下一步"}">✓ 我答对了</button>
+      <button type="button" class="qr-judge-btn ok" data-qr-judge="1" title="我答对了：进入下一题">✓ 我答对了</button>
       <button type="button" class="qr-judge-btn bad" data-qr-judge="0" title="我答错了：标记易错并排到本轮最后重来">✗ 我答错了</button>
     </div>
-    <div class="qr-feedback show info" id="qrFb" role="status" aria-live="polite">请对照参考答案，自己判定这一题答对还是答错（系统不自动判对错）。</div>
+    <div class="qr-feedback show info" id="qrFb" role="status" aria-live="polite">请对照参考答案：按 <b>Enter</b> / 点「✓ 我答对了」判对并进入下一题；按 <b>Ctrl+X</b> / 点「✗ 我答错了」判错（系统不自动判对错）。</div>
   </div>`;
   const subB=$("#qrSubmit"),peek=$("#qrPeek"),note=$("#qrNote");
   if(subB){subB.disabled=true;subB.textContent="请先判定对错";}
   if(peek)peek.disabled=true;
-  if(note)note.textContent="请对照正确答案，自己点「✓ 我答对了」或「✗ 我答错了」；判错会按易错流程处理并排到本轮最后重来，误判可在下一屏当场撤销。";
+  if(note)note.textContent="请对照正确答案：按 Enter（或点「✓ 我答对了」）判对并进入下一题；按 Ctrl+X（或点「✗ 我答错了」）判错；误判时也可在下面点「不需要加入易错」当场改判。";
   qrHeader();
 }
 function qrCheck(){
@@ -2618,35 +2757,43 @@ function qrCheck(){
 }
 function qrOnCorrect(){
   if(!qrOpen||qrLocked)return;
+  qrJudging=false;qrAfter=null;
   const cur=qrDeck[qrIdx];if(!cur)return;
-  const v=cur.v,phases=qrPhasesFor(v),phase=qrCurPhase();
+  const v=cur.v,phase=qrCurPhase();
   qrLocked=true;
   const inp=$("#qrInput"),chk=$("#qrCheck"),card=document.querySelector("#qrStage .qr-card");
   if(inp){inp.classList.add("ok");inp.disabled=true;}
   if(chk)chk.disabled=true;
   if(card)card.classList.add("ok");
-  const last=qrPhaseIdx>=phases.length-1;
   const subB=$("#qrSubmit");
-  if(subB){subB.textContent=last?"下一张（Enter）":"下一步（Enter）";subB.focus();}
+  if(subB){subB.textContent="下一题（Enter）";subB.focus();}
   const peek=$("#qrPeek");if(peek)peek.disabled=true;
-  if(!last){
-    qrFb("✓ 已判定答对！接着看中文写英文…","ok");
-    qrSchedule(()=>{if(!qrOpen)return;qrPhaseIdx++;qrRenderCard();},450);
+  if(qrRound===0){
+    /* 第一轮只考「看英文写中文」：本轮所有词条完成后，才统一进入第二轮 */
+    if(cur.isRetry)qrFb("✓ 已判定答对，重来通过（本轮结束后还会进入「看中文写英文」）","ok");
+    else qrFb("✓ 已判定答对！本轮全部完成后，再进入下一轮「看中文写英文」","ok");
+    qrSaveSession();
+    qrSchedule(()=>{if(!qrOpen)return;qrNextCard();},550);
     return;
   }
+  /* 第二轮「看中文写英文」：答对即完成本张（是否记为通过 / 之前是否已按易错处理，看本轮之前的状态） */
   if(cur.isRetry){
     qrStats.retryOk++;
     qrFb("✓ 已判定答对，重来通过（本张之前已按易错流程顺延 1 天，不再重复改排期）","ok");
+  }else if(qrErrSet.has(v.key)){
+    qrFb("✓ 已判定答对，本张完成（此前答错已按易错流程顺延 1 天，不再重复改排期）","ok");
   }else{
     try{gradeNode(v,cur.node,true,false);}catch(e){}
     qrStats.ok++;qrDirty=true;
     try{updateVocabBadge();}catch(e){}
     qrFb("✓ 已判定答对，本张通过（已按计划进入下一轮复习）","ok");
   }
+  qrSaveSession();
   qrSchedule(()=>{if(!qrOpen)return;qrNextCard();},650);
 }
 function qrOnWrong(reason){
   if(!qrOpen||qrLocked)return;
+  qrJudging=false;qrAfter=null;
   const cur=qrDeck[qrIdx];if(!cur)return;
   const v=cur.v,node=cur.node,phase=qrCurPhase();
   qrLocked=true;qrAfter=null;
@@ -2659,18 +2806,33 @@ function qrOnWrong(reason){
     qrDirty=true;
     try{updateVocabBadge();}catch(e){}
   }
-  /* 错的卡片自动排到本轮最后的错题队列并单独打乱；同一张多次答错也只按一次易错流程处理 */
+  /* 错的卡片自动排到本轮最后的错题队列并单独打乱；同一张多次答错也只按一次易错流程处理。
+     已经是「错题重来」的卡片又答错时不再重复入队（避免无限循环），直接进入下一题/下一张。 */
+  const alreadyRetry=!!cur.isRetry;
   const retryEntry={v:v,node:node,isRetry:true,section:"retry"};
-  qrRetryDeck.push(retryEntry);qrRetryDeck=qrShuffle(qrRetryDeck);
-  qrUndo=first?{v:v,node:node,snap:snap,entry:retryEntry}:null;
+  if(!alreadyRetry){qrRetryDeck.push(retryEntry);qrRetryDeck=qrShuffle(qrRetryDeck);}
+  if(reason!=="peek"){
+    /* 点「我答错了」：不展示提醒页，直接跳到下一题（不弹悬浮提示）；已判定结果立即落盘，等切换下一张时再保存进度。
+       点「忘记了」仍走下面的答案展示流程，方便查看正确答案 */
+    qrLocked=true;qrUndo=null;
+    qrHeader();
+    qrSaveSession();
+    qrNextCard();
+    return;
+  }
+  qrUndo=(first&&!alreadyRetry)?{v:v,node:node,snap:snap,entry:retryEntry}:null;
   const pos=posOf(v)||"词";
   const mean=qrMeanOf(v)||"（未收录释义）";
   let msg;
   if(reason==="peek")msg=`忘记了 · 正确答案已展示`;
   else msg=`✗ 已判定答错 · 正确答案已展示`;
   msg+=first
-    ?" · 已记为<b>易错</b>，本次复习顺延 1 天；卡片已排到本轮最后的错题队列，稍后单独打乱重来。"
-    :" · 卡片已排到本轮最后的错题队列，稍后重来（同一张多次答错不重复延期，只按一次易错流程处理）。";
+    ?(alreadyRetry
+      ?" · 本次错题重来仍答错：不再重复排到末尾（避免反复循环），已按易错流程顺延 1 天，继续下一题。"
+      :" · 已记为<b>易错</b>，本次复习顺延 1 天；卡片已排到本轮最后的错题队列，稍后单独打乱重来。")
+    :(alreadyRetry
+      ?" · 本次错题重来仍答错：不再重复排到末尾（避免反复循环），继续下一题。"
+      :" · 卡片已排到本轮最后的错题队列，稍后重来（同一张多次答错不重复延期，只按一次易错流程处理）。");
   const stage=$("#qrStage");
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   if(stage){
@@ -2701,6 +2863,7 @@ function qrOnWrong(reason){
   const peek=$("#qrPeek");if(peek)peek.disabled=true;
   const note=$("#qrNote");if(note)note.textContent=first?"看完正确答案后，点「下一个」或按 Enter 进入下一张；若是误判，可点「不需要加入易错」当场改判为答对（撤销易错与延后）。":"看完正确答案后，点「下一个」或按 Enter 进入下一张卡片（错题已排到本轮最后重来）。";
   qrHeader();
+  qrSaveSession();
   /* 展示正确答案时不自动跳过：等用户点「下一个」/ 按 Enter */
   qrAfter=()=>{if(qrOpen)qrNextCard();};
 }
@@ -2711,7 +2874,8 @@ function qrUndoError(){
   const cur=qrDeck[qrIdx];
   if(!cur||cur.v.key!==u.v.key||cur.node!==u.node)return;
   const v=cur.v,node=cur.node;
-  const i=qrDeck.indexOf(u.entry);if(i>=0)qrDeck.splice(i,1);
+  const i=qrDeck.indexOf(u.entry);
+  if(i>=0){qrDeck.splice(i,1);if(i<=qrIdx)qrIdx--;}
   const ri=qrRetryDeck.indexOf(u.entry);if(ri>=0)qrRetryDeck.splice(ri,1);
   Object.keys(node).forEach(k=>delete node[k]);
   Object.assign(node,u.snap.node);
@@ -2723,31 +2887,30 @@ function qrUndoError(){
   qrStats.bad=Math.max(0,qrStats.bad-1);
   qrDirty=true;
   try{updateVocabBadge();}catch(e){}
-  const phases=qrPhasesFor(v),last=qrPhaseIdx>=phases.length-1;
-  if(!last){
-    qrLocked=false;qrPhaseIdx++;qrRenderCard();
-    toast("已撤销易错：不加入易错、不延后，继续下一步");
-    return;
-  }
-  try{gradeNode(v,node,true,false);}catch(e){}
-  qrStats.ok++;
   qrLocked=false;
   qrNextCard();
-  toast("已撤销易错：不加入易错、不延后，本张按答对通过");
+  qrSaveSession();
+  toast("已撤销易错：不加入易错、不延后，本题按答对处理");
 }
 function qrNextCard(){
-  qrIdx++;qrPhaseIdx=0;qrLocked=false;
+  qrIdx++;qrLocked=false;
   if(qrIdx>=qrDeck.length){
     if(qrRetryDeck.length){
       qrDeck=qrDeck.concat(qrShuffle(qrRetryDeck));
       qrRetryDeck=[];
+    }else if(qrRound===0){
+      /* 第一轮「看英文写中文」整轮完成（含错题重来）后，统一进入第二轮「看中文写英文」 */
+      qrRound=1;
+      qrDeck=qrEntriesForRound(1);
+      qrIdx=0;qrLastSection="";
+      if(qrDeck.length)toast("第一轮「看英文写中文」完成，进入第二轮「看中文写英文」");
     }
   }
   if(qrIdx>=qrDeck.length)qrShowSummary();
-  else qrRenderCard();
+  else{qrRenderCard();qrSaveSession();}
 }
 function qrShowSummary(){
-  qrLocked=true;
+  qrLocked=true;qrFinished=true;qrClearSession();
   const total=qrStats.total,ok=qrStats.ok,bad=qrStats.bad,retryOk=qrStats.retryOk;
   const bar=$("#qrBar");if(bar)bar.style.width="100%";
   const cnt=$("#qrCount");if(cnt)cnt.textContent=`${total} / ${total} 张 · ✓ ${ok} · ✗ ${bad}`;
@@ -2757,7 +2920,7 @@ function qrShowSummary(){
   if(stage)stage.innerHTML=`<div class="qr-summary">
     <div class="qr-big">${bad?"本轮快速复习完成":"🎉 全部一次通过！"}</div>
     <div class="qr-sum-line">共 <b>${total}</b> 张 · 一次通过 <b class="g">${ok}</b> 张 · 易错 <b class="r">${bad}</b> 张${bad?`（已延后重来通过 ${retryOk} 张）`:""}${total?` · 一次通过率 ${Math.round(ok/total*100)}%`:""}</div>
-    <div class="qr-sum-tip">${ok?"第一次就通过的词条已按计划进入下一轮复习。":""}${bad?"答错 / 忘记了的词条已标记为易错，本次复习顺延 1 天（同一张无论错几次都只按一次易错流程处理）；重来仅用于当场巩固，不重复改排期。":""}<br>可以关闭回到日期复习，或切换到其它日期再点「快速复习」。</div>
+    <div class="qr-sum-tip">${ok?"第一次就通过的词条已按计划进入下一轮复习。":""}${bad?"答错 / 忘记了的词条已标记为易错，本次复习顺延 1 天（同一张无论错几次都只按一次易错流程处理）；重来仅用于当场巩固，不重复改排期。":""}<br>统计覆盖本次复习的全部 ${total} 张（中途退出后继续复习也会累计到同一份统计里）。可以关闭回到日期复习，或切换到其它日期再点「快速复习」。</div>
     <button type="button" class="primary-btn qr-sum-btn" id="qrSummaryDone">完成（Esc）</button>
   </div>`;
   qrRefreshPanel();
@@ -2791,6 +2954,24 @@ function qrShowSummary(){
     if(e.key==="Enter"&&!e.isComposing){
       const t=e.target;
       if(t&&(t.id==="qrInput"||t.tagName==="BUTTON"))return; /* 输入框 / 按钮各自处理，交给原生 click，避免重复触发 */
+      e.preventDefault();
+      if(qrLocked)qrAdvanceNow();else qrCheck();
+    }
+  });
+  /* 全局快捷键：核对后按 Enter = 答对进入下一题；Ctrl+X = 答错（不需要等到点按钮） */
+  document.addEventListener("keydown",e=>{
+    if(!qrOpen||e.defaultPrevented)return;
+    if((e.ctrlKey||e.metaKey)&&String(e.key||"").toLowerCase()==="x"){
+      e.preventDefault();e.stopPropagation();
+      if(qrLocked&&!qrJudging)return; /* 已经判定、正在切换下一题时忽略 */
+      if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
+      qrAfter=null;qrUndo=null;qrLocked=false;
+      qrOnWrong("no");
+      return;
+    }
+    if(e.key==="Enter"&&!e.isComposing){
+      const t=e.target;
+      if(t&&(t.id==="qrInput"||t.tagName==="BUTTON"||t.tagName==="TEXTAREA"))return;
       e.preventDefault();
       if(qrLocked)qrAdvanceNow();else qrCheck();
     }
@@ -5145,35 +5326,29 @@ const headSayBtnsHtml=text=>{
   return `<span class="say-inline"><button data-act="say" data-acc="us" data-say="${esc(t)}" title="播放「${esc(t)}」的美式发音">▶ 美</button><button data-act="say" data-acc="uk" data-say="${esc(t)}" title="播放「${esc(t)}」的英式发音">▶ 英</button></span>`;
 };
 /* ===== 在线官方词典 / 在线翻译（多个公开免费数据源，卡片内 tab 可切换） =====
-   · 单词、短语：优先有道词典 suggest 接口（dict.youdao.com，JSONP 跨域，官方词典释义，最准）；
-     有道查不到时自动改用当前选中的翻译数据源。
-   · 整句（及长短语）：使用卡片 tab 选中的数据源（默认 MyMemory），依次尝试 所选数据源 → 其余可用数据源；
-     全部失败才回退本地离线结果。
+   · 单词、短语、整句统一默认使用微软免费翻译接口（Edge 浏览器内置翻译接口，免密钥，国内可直连，桌面版可走本机代理）；
+     查不到时再回退有道词典 / AI 大模型等其它可用数据源，全部失败才回退本地离线结果。
    · 内置免费数据源：
-     - MyMemory（官方公开 API，匿名 5000 字符/天；填邮箱 de 参数可提到 50000 字符/天，国内直连、CORS 开放）
-     - 微软免费翻译接口（Edge 浏览器内置翻译接口，免密钥，单词 / 短语 / 整句均可，桌面版可走本机代理）
+     - 微软免费翻译接口（默认：单词 / 短语 / 整句均可）
      - 有道词典（只提供单词 / 短语释义，JSONP 跨域，国内直连）
      - AI 大模型（自定义 OpenAI 兼容模型，需配置）
      - FreeDictionaryAPI.com / Wiktionary（国外免费英汉词典，实验性、默认关闭，需英文网络）
-     B站翻译与 Google 翻译因可用性差已下线；自动回退链保持国内优先、不盲目请求国外接口。 */
+     B站翻译与 Google 翻译因可用性差已下线。 */
 const OL_SOURCES={
-  mymemory:{name:"MyMemory 在线翻译",short:"MyMemory",dict:1,sent:1},
   ms:{name:"微软免费翻译接口",short:"微软翻译",dict:1,sent:1},
   youdao:{name:"有道词典",short:"有道词典",dict:1,sent:0},
   ai:{name:"AI 大模型翻译",short:"AI 大模型",dict:1,sent:1},
   freedict:{name:"FreeDictionaryAPI（维基英汉词典·实验性）",short:"维基词典",dict:1,sent:0,foreign:1,exp:1}
 };
 /* 自动回退链保持国内优先、不盲目请求国外接口；国外源与桌面专属源只在用户手动选中时调用 */
-const OL_FALLBACK={dict:["youdao","mymemory","ms","ai"],sent:["mymemory","ms","ai"]};
+const OL_FALLBACK={dict:["ms","youdao","ai"],sent:["ms","ai"]};
 const OL_STATUS={};
 /* 每个翻译源最近一次失败的真实原因（不持久化）：供卡片 / 所在句译文直接说明原因，而不是笼统的「接口暂不可用」 */
 const OL_ERR={};
-/* MyMemory 免费接口限流较严（同一网络有频率与每日额度限制）：被 429 / 额度用尽后进入短暂冷却（不持久化），
-   冷却期内不再发请求、直接提示稍候重试；同时所有 MyMemory 请求排队串行、间隔发送，避免连续点击越试越被限流 */
+/* 每个翻译源被限流 / 额度用尽后的短暂冷却（不持久化），冷却期内直接提示稍候重试 */
 const OL_COOL={};
 const OL_COOL_CODE={};
 const OL_COOL_MS=20000;
-let olMmGap=320,olMmLast=0,olMmChain=Promise.resolve(),olMmRetrying=false;
 function olErr(code,detail,status){const e=new Error(detail||code);e.code=code;if(detail&&typeof detail==="string")e.detail=detail;if(status!=null)e.status=status;return e;}
 function olCoolLeft(sid){const left=(OL_COOL[sid]||0)-Date.now();return left>0?Math.ceil(left/1000):0;}
 function olErrReason(sid,err){
@@ -5199,10 +5374,10 @@ function olErrReason(sid,err){
   if(code==="no-sent")return `${short}只提供单词 / 短语释义，不翻译整句`;
   return "";
 }
-const curTransSrc=()=>{const s=prefs.transSrc,m=s&&OL_SOURCES[s];return m&&(!m.desktop||olDesktop())&&(!m.exp||prefs.olExpSrc)?s:"mymemory";};
+const curTransSrc=()=>{const s=prefs.transSrc,m=s&&OL_SOURCES[s];return m&&(!m.desktop||olDesktop())&&(!m.exp||prefs.olExpSrc)?s:"ms";};
 /* 翻译数据源切换已从顶栏移到「查词 / 查句」弹出卡片内的 tab：
    - 卡片内按查询类型记住上次选用的数据源（prefs.olSrcByKind：dict=单词/短语，sent=整句）
-   - 单词 / 短语默认用有道词典（词典释义最准），整句默认沿用上次选择或 MyMemory
+   - 单词 / 短语 / 整句默认都用微软翻译，整句与单词 / 短语各自记住上次选择
    - 卡片里选中的源同步写入 prefs.transSrc，作为快速查询 / AI 工具 / 生词补译的默认源
    - 卡片内只展示所选单个数据源的译/释义，不再把多个源的结果或回退文案一次性全部写出来 */
 function olKindOf(text){
@@ -5218,9 +5393,7 @@ function olDefaultSrc(kind){
   const m=(prefs&&prefs.olSrcByKind)||{};
   const s=m[kind];
   if(s&&usable(s))return s;
-  if(kind==="dict")return "youdao";
-  const d=curTransSrc();
-  return usable(d)?d:"mymemory";
+  return "ms";
 }
 function olDesktop(){return !!(window.artDesktop&&typeof window.artDesktop.postJson==="function");}
 function olSrcUsable(id,kind){
@@ -5228,7 +5401,7 @@ function olSrcUsable(id,kind){
   return !!(m&&m[kind]&&(!m.desktop||olDesktop())&&(!m.exp||(prefs&&prefs.olExpSrc))&&(id!=="ai"||(typeof aiReady==="function"&&aiReady())));
 }
 /* 快捷切换按钮：优先国内可靠的源，最多 4 个，避免卡片过宽 */
-const OL_ALT_ORDER=["youdao","ms","mymemory","ai","freedict"];
+const OL_ALT_ORDER=["ms","youdao","ai","freedict"];
 function olAltHtml(src,kind){
   /* 被限流 / 额度用尽时，给出可直接切换的其它可用数据源按钮（桌面专属 / 未配置 AI 不显示） */
   const alts=OL_ALT_ORDER.filter(id=>id!==src&&olSrcUsable(id,kind)).slice(0,4);
@@ -5245,7 +5418,6 @@ function olSrcTabsHtml(cur,kind){
       const tip={
         ai:"（自定义大模型，需先在「AI 助手 → 模型设置」里配置，会给词性 / 释义 / 参考例句）",
         youdao:"（国内有道官方词典，只提供单词 / 短语释义，不翻译整句）",
-        mymemory:"（免费公开接口，国内直连；填邮箱可把每日额度从 5000 提到 50000 字符）",
         ms:"（微软 Edge 免费翻译接口，免密钥，单词 / 短语 / 整句均可）",
         freedict:"（实验性·国外免费维基英汉词典，1000 次/小时，只查单词 / 短语，需英文网络）"
       }[id]||m.name;
@@ -5276,7 +5448,7 @@ function setTransSrc(id){
     return;
   }
   const tip={
-    youdao:`翻译数据源已切换为「${s.short}」（它只查词/短语，整句会自动改用 MyMemory）`,
+    youdao:`翻译数据源已切换为「${s.short}」（它只查词/短语，整句会自动改用 微软翻译）`,
     freedict:`翻译数据源已切换为「${s.short}」（国外免费维基英汉词典，只查词/短语，需英文网络）`
   }[id];
   toast(tip||`翻译数据源已切换为「${s.short}」，之后查的句子走这个接口`);
@@ -5361,64 +5533,6 @@ function olFetchJson(url,ms){
     throw olErr("network",String(e&&e.message||e));
   }).then(v=>{clear();return v;},e=>{clear();throw e;});
 }
-function olMmWait(ms){return new Promise(r=>setTimeout(r,ms));}
-/* MyMemory 请求排队：同一时间只发一个请求，且相邻两次至少间隔 olMmGap 毫秒 */
-function olMmSlot(fn){
-  const run=olMmChain.then(()=>{
-    const w=olMmGap-(Date.now()-olMmLast);
-    return w>0?olMmWait(w):null;
-  }).then(()=>{olMmLast=Date.now();return fn();});
-  olMmChain=run.then(()=>{},()=>{});
-  return run;
-}
-function olMmEmail(){
-  const e=String((prefs&&prefs.mmEmail)||"").trim();
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)?e:"";
-}
-function olMyMemory(text){
-  const one=seg=>{
-    const mail=olMmEmail();
-    const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(seg)+"&langpair="+encodeURIComponent("en|zh-CN")+(mail?"&de="+encodeURIComponent(mail):"");
-    const req=()=>olFetchJson(url,7000).then(d=>{
-      const st=Number(d&&d.responseStatus);
-      const t=String((d&&d.responseData&&d.responseData.translatedText)||"");
-      if(d&&d.quotaFinished)throw olErr("quota");
-      if(/MYMEMORY WARNING|USED ALL AVAILABLE|QUOTA/i.test(t))throw olErr("quota");
-      if(st&&st!==200)throw olErr(st===429?"rate":"status",st===429?"":("状态码 "+st),st);
-      if(!t.trim()||!/[\u4e00-\u9fa5]/.test(t))throw olErr("empty");
-      return olClean(t);
-    });
-    const cooled=()=>{
-      if(olCoolLeft("mymemory")>0)return olErr(OL_COOL_CODE.mymemory||"rate","",429);
-      if(olMmRetrying)return olErr("rate","",429);
-      return null;
-    };
-    const pre=cooled();
-    if(pre)return Promise.reject(pre);
-    let attempted=false;
-    const exec=()=>{const c=cooled();if(c)throw c;attempted=true;return req();};
-    return olMmSlot(exec).catch(e=>{
-      if(e&&e.code==="rate"){
-        /* 冷却 / 暂停期内排队等待的请求：不再发请求、直接失败（不重试） */
-        if(!attempted)throw e;
-        /* 首次 429：先暂停 1.2 秒（排队中的其它请求不再撞接口），再重试一次；仍被限流才进入 20 秒冷却 */
-        olMmRetrying=true;
-        return olMmWait(1200).then(()=>olMmSlot(()=>{
-          olMmRetrying=false;
-          if(olCoolLeft("mymemory")>0)throw olErr(OL_COOL_CODE.mymemory||"rate","",429);
-          return req();
-        })).then(m=>{delete OL_COOL_CODE.mymemory;return m;}).catch(e2=>{
-          if(e2&&(e2.code==="rate"||e2.code==="quota")){OL_COOL.mymemory=Date.now()+OL_COOL_MS;OL_COOL_CODE.mymemory=e2.code;}
-          throw e2;
-        });
-      }
-      if(e&&e.code==="quota"){OL_COOL.mymemory=Date.now()+OL_COOL_MS;OL_COOL_CODE.mymemory="quota";}
-      throw e;
-    });
-  };
-  const segs=olSplit(text,450);let out="";
-  return segs.reduce((p,s)=>p.then(()=>one(s)).then(v=>{out+=v;}),Promise.resolve()).then(()=>{if(!out)throw olErr("empty");return out;});
-}
 /* FreeDictionaryAPI.com（Wiktionary 英汉词典，免密钥、CORS 开放；仅单词） */
 function olFreeDict(text){
   const w=olClean(text).toLowerCase().replace(/[^a-z'\- ]/g,"").trim().replace(/\s+/g,"-");
@@ -5493,13 +5607,6 @@ function olAskSource(sid,raw,kind,onPart){
       return Object.assign({},r,{srcId:sid});
     }).catch(fail);
   }
-  if(sid==="mymemory"){
-    return olMyMemory(raw).then(m=>{
-      if(!m){OL_ERR[sid]=olErr("empty");return null;}
-      delete OL_ERR[sid];
-      return {mean:m,head:raw,related:[],src:meta.name,srcId:sid};
-    }).catch(fail);
-  }
   if(sid==="ms"){
     return olMsTranslate(raw).then(m=>{
       if(!m){OL_ERR[sid]=olErr("empty");return null;}
@@ -5536,43 +5643,60 @@ function onlineLookup(text,opts){
     if(auto&&((m.desktop&&!olDesktop())||m.foreign))return;
     order.push(id);
   };
-  /* only：只走所选单个源；
+  /* only：只走所选单个源（若所选是微软 / 有道，仍会同时并发调用 AI 作补充与兜底）；
      其它场景（快速查询 / 生词补译 / AI 工具）沿用多源回退：
-     单词/短语：有道词典优先（词典释义最准），选中的数据源与其余源依次兜底；
-     选「AI 大模型」时大模型优先，失败回退有道与免费接口；
-     整句：选中的数据源优先，其余整句源兜底（有道词典不支持整句） */
+     默认全部先用微软翻译（选中的数据源优先），失败后回退有道词典 / AI 大模型等其余可用源；
+     整句同理（有道词典不支持整句） */
   if(only){add(sel);}
-  else if(kind==="dict"){ if(sel==="ai"){add("ai");add("youdao");} else {add("youdao");add(sel);} }else{add(sel);}
+  else{
+    add(sel);
+    if(sel==="ai"){add("ms");add("youdao");}
+    else if(kind==="dict"&&sel!=="youdao"){add("youdao");}
+  }
   if(!only)OL_FALLBACK[kind].forEach(id=>add(id,true));
-  const aiUnready=sid=>sid==="ai"&&!(typeof aiReady==="function"&&aiReady());
+  const aiReadyNow=()=>typeof aiReady==="function"&&aiReady();
+  const aiUnready=sid=>sid==="ai"&&!aiReadyNow();
+  const attempt=sid=>olAskSource(sid,raw,kind,opts.onPart).then(res=>{
+    if(res&&res.mean){
+      setSrcStatus(sid,true);
+      let fb="";
+      if(sid!==sel){
+        if(kind==="sent"){
+          fb=(sel==="youdao")
+            ?`有道词典只提供词/短语释义，整句已自动改用 ${OL_SOURCES[sid].name}`
+            :`所选数据源「${OL_SOURCES[sel].short}」无结果，已自动改用 ${OL_SOURCES[sid].name}`;
+        }else{
+          fb=`所选数据源「${OL_SOURCES[sel].short}」未查到，已自动改用 ${OL_SOURCES[sid].name}`;
+        }
+      }
+      return Object.assign({},res,{t:Date.now(),srcId:sid,src:res.src||OL_SOURCES[sid].name,fb});
+    }
+    if(!aiUnready(sid))setSrcStatus(sid,false);
+    return null;
+  }).catch(()=>{if(!aiUnready(sid))setSrcStatus(sid,false);return null;});
+  const inChain=order.filter(id=>id!=="ai");
+  /* 微软 / 有道调用时同时并发调用 AI 大模型：主源优先显示，主源失败直接用已在途的 AI 结果兜底；
+     AI 结果（解释 / 意群 / 例句）晚到也会通过 onPart 增量补充到卡片 */
+  const aiMeta=OL_SOURCES.ai;
+  const aiSupports=!!(aiMeta&&aiMeta[kind]&&(!aiMeta.exp||(prefs&&prefs.olExpSrc))&&aiReadyNow());
+  const aiLane=(sel!=="ai"&&aiSupports&&(!only||sel==="ms"||sel==="youdao"))?attempt("ai"):null;
   let i=0;
   const step=()=>{
-    if(i>=order.length)return Promise.resolve(null);
-    const sid=order[i++];
-    return olAskSource(sid,raw,kind,opts.onPart).then(res=>{
-      if(res&&res.mean){
-        setSrcStatus(sid,true);
-        let fb="";
-        if(!only){
-          if(kind==="sent"){
-            if(sid!==sel){
-              fb=(sel==="youdao")
-                ?`有道词典只提供词/短语释义，整句已自动改用 ${OL_SOURCES[sid].name}`
-                :`所选数据源「${OL_SOURCES[sel].short}」无结果，已自动改用 ${OL_SOURCES[sid].name}`;
-            }
-          }else if(sel==="ai"){
-            if(sid!=="ai")fb=`AI 大模型未返回结果，已自动改用 ${OL_SOURCES[sid].name}`;
-          }else if(sid!=="youdao"){
-            fb=`有道词典未查到，已改用 ${OL_SOURCES[sid].name}`;
-          }
-        }
-        return Object.assign({},res,{t:Date.now(),srcId:sid,src:res.src||OL_SOURCES[sid].name,fb});
-      }
-      if(!aiUnready(sid))setSrcStatus(sid,false);
-      return step();
-    }).catch(()=>{if(!aiUnready(sid))setSrcStatus(sid,false);return step();});
+    if(i>=inChain.length)return Promise.resolve(null);
+    const sid=inChain[i++];
+    return attempt(sid).then(r=>r||step());
   };
-  const p=step();
+  let p;
+  if(sel==="ai"){
+    /* 明确选中 AI 源：先等 AI，失败再走其它源兜底 */
+    p=attempt("ai").then(r=>r||step());
+  }else{
+    const prim=step();
+    const noWin=new Promise(()=>{});
+    const lanes=[prim.then(r=>r||(aiLane?aiLane:null))];
+    if(aiLane)lanes.push(aiLane.then(r=>r||noWin));
+    p=Promise.race(lanes);
+  }
   /* 总超时兜底：任何上游卡在排队 / 网络时都必须结束 loading，绝不无限转圈 */
   const guarded=Promise.race([p,new Promise(resolve=>setTimeout(()=>resolve(null),22000))]).then(r=>{
     if(r&&r.mean){olCache[ckey]=r;olDirty=true;olSaveCache();}
@@ -5594,6 +5718,23 @@ function aiLookHtml(res){
   if(pos||ph||usage){
     h+=`<div class="ai-look-meta">${pos?`<span class="ai-pos">${esc(pos)}</span>`:""}${ph?`<span class="ph">/${esc(ph)}/</span>`:""}${usage?`<span class="ai-look-usage">用法：${esc(usage)}</span>`:""}</div>`;
   }
+  /* 原形 + 其他词性 / 词形变化 / 同根派生词（表格） */
+  const aiBase=String(ai.base||"").trim(),aiFormNote=String(ai.formNote||"").trim();
+  const aiForms=Array.isArray(ai.forms)?ai.forms:[];
+  if(aiBase||aiForms.length){
+    let fh="";
+    if(aiBase)fh+=`<div class="ai-base"><span class="ai-base-lab">原形</span><b>${esc(aiBase)}</b>${aiFormNote?`<span class="ai-base-note">${esc(aiFormNote)}</span>`:""}</div>`;
+    if(aiForms.length){
+      let trs="";
+      aiForms.forEach(f=>{
+        const w=String(f&&f.word||"").trim();if(!w)return;
+        const fp=String(f&&f.pos||"").trim(),fm=String(f&&f.mean||"").trim(),fn=String(f&&f.note||"").trim();
+        trs+=`<tr><td class="fw">${esc(w)}</td><td class="fp">${esc(fp||"—")}</td><td class="fm">${esc(fm||"—")}${fn?`<span class="fnote">${esc(fn)}</span>`:""}</td></tr>`;
+      });
+      if(trs)fh+=`<table class="ai-forms-tbl"><thead><tr><th>词形</th><th>词性</th><th>中文释义</th></tr></thead><tbody>${trs}</tbody></table>`;
+    }
+    if(fh)h+=`<div class="ai-word-info" data-aiword="1"><div class="ai-word-h">原形 · 其他词性 / 词形</div>${fh}</div>`;
+  }
   /* 意群 / 词块：每条显式「会看 / 会写」双按钮，一键全部也有两个按钮 */
   if(chunks.length){
     let rows="";
@@ -5604,9 +5745,9 @@ function aiLookHtml(res){
       const key=vocabKey(t),cur=key?findByKey(key):null;
       const posTxt=/^[a-z]+\./i.test(m)?"":(eg||egZh?"短语":"");
       rows+=`<div class="ai-chunk${cur?" "+vTagClass(cur):""}" data-aiex-chunk="1" data-head="${esc(t)}" data-mean="${esc(m)}" data-ctx-en="${esc(eg)}" data-ctx-zh="${esc(egZh)}" title="${esc(t+(m?"："+m:""))}">`
-        +ptRow(t,posTxt,`<div class="ai-chunk-m">${esc(m)}</div>`
+        +ptRow(t,posTxt,`<div class="tail-row"><div class="tail-main"><div class="ai-chunk-m">${esc(m)}</div>`
           +(eg||egZh?`<div class="ai-chunk-ex">${eg?`<i>${esc(eg)}</i>`:""}${egZh?`<span>${esc(egZh)}</span>`:""}</div>`:"")
-          +`<div class="chk-acts">`+tagBtnsHtml({head:t,key,mean:m,kind:"phrase",pos:"短语",origin:"chunk",ctxEn:eg,ctxZh:egZh,pid:"ai"})+`</div>`,{say:true})
+          +`</div><div class="chk-acts">`+tagBtnsHtml({head:t,key,mean:m,kind:"phrase",pos:"短语",origin:"chunk",ctxEn:eg,ctxZh:egZh,pid:"ai"})+`</div></div>`,{say:true})
         +`</div>`;
     });
     if(rows){
@@ -5623,7 +5764,7 @@ function aiLookHtml(res){
       phs.forEach(p=>{
         const t=String(p&&p.text||"").trim();if(!t)return;
         const m=String(p.mean||"").trim();
-        chips+=`<span class="ai-look-ph-it"><b>${esc(t)}</b>${m?` · ${esc(m)}`:""} ${tagBtnsHtml({head:t,mean:m,kind:"phrase",pos:"短语",origin:"aiEx",ctxEn:en,ctxZh:zh,pid:"ai"})}</span>`;
+        chips+=`<span class="ai-look-ph-it"><span class="ph-t"><b>${esc(t)}</b>${m?` · ${esc(m)}`:""}</span>${tagBtnsHtml({head:t,mean:m,kind:"phrase",pos:"短语",origin:"aiEx",ctxEn:en,ctxZh:zh,pid:"ai"})}</span>`;
       });
       const key=vocabKey(en);
       h+=`<div class="ai-look-item" data-aiex="${i}" data-ex-en="${esc(en)}" data-ex-zh="${esc(zh)}">`
@@ -5926,9 +6067,12 @@ function wordLocalHtml(hit){
 }
 /* 所在句译文：点击 / 框选时才实时请求在线翻译接口（查过即缓存到该句，下次直接显示） */
 function sentSecHtml(units){
+  /* 只展示已有译文的句子（不自动额外发请求）；需要所在句译文时直接框选该句即可 */
+  const list=(units||[]).filter(u=>zhOf(u));
+  if(!list.length)return "";
   let h="";
   const secLab=(typeof tempMode!=="undefined"&&tempMode)?"原文":"所在句译文";
-  (units||[]).forEach(u=>{
+  list.forEach(u=>{
     const z=zhOf(u),has=!!z;
     const mean=has?esc(z):'<span class="ld"></span>正在请求在线翻译接口…';
     const srcNote=has&&u.src&&u.src!=="手动修改"&&!(typeof tempMode!=="undefined"&&tempMode)?"译文来自 "+esc(u.src)+"（在线接口）":"";
@@ -5957,12 +6101,12 @@ function sentBoxApply(pop,u,res,srcLabel){
   return false;
 }
 function fillSentSecs(pop,units){
-  /* 所在句译文：卡片所选源支持整句时跟随所选源；所选源只是词典（有道）时用整句默认源（MyMemory / 微软 / AI） */
+  /* 所在句译文：卡片所选源支持整句时跟随所选源；所选源只是词典（有道）时用整句默认源（微软 / AI） */
   const aiOk=()=>typeof aiReady==="function"&&aiReady();
   const effSrc=()=>{
     const cs=(pop&&pop._src&&OL_SOURCES[pop._src]&&OL_SOURCES[pop._src].sent&&(pop._src!=="ai"||aiOk()))?pop._src:"";
     const w=cs||olDefaultSrc("sent");
-    return (OL_SOURCES[w]&&OL_SOURCES[w].sent&&(w!=="ai"||aiOk()))?w:"mymemory";
+    return (OL_SOURCES[w]&&OL_SOURCES[w].sent&&(w!=="ai"||aiOk()))?w:"ms";
   };
   const src=effSrc();
   (units||[]).forEach(u=>{
@@ -6021,7 +6165,7 @@ function showPop(text,units,rect,termHit,zhMarked){
   const pos=termHit?extractPos(termHit.mean||"","word"):"";
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
   body+=`<section class="psec" data-toc="释义">${popTblHead()}${ptRow(head,pos,`<div class="ol-box" data-ol="1" data-ailook-host="1"></div><div class="loc" data-loc="1">${termHit?wordLocalHtml(termHit):""}</div>`)}</section>`;
-  if(units&&units.length)body+=`<section class="psec" data-toc="所在句译文">${sentSecHtml(units)}</section>`;
+  {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
   let html=`<div class="sel">选中：${esc(text)}</div>`+popTopHtml(units)+body;
@@ -6039,10 +6183,8 @@ function showPop(text,units,rect,termHit,zhMarked){
       if(loc&&!loc.innerHTML)loc.style.display="none";
       const en=pop._entry,zh=units.map(u=>zhOf(u)).filter(Boolean);
       pop._ctx.copyText=olEnKeyText(en)+(zh.length?"\n"+zh.join("\n"):"");
-    },
-    onSrc(sid){ fillSentSecs(pop,units); }
+    }
   });
-  fillSentSecs(pop,units);
 }
 /* 单击单个单词：合并为「释义 → 所在句译文 → 意群」目录，三列表格呈现 */
 function showPopClick(word,hit,unit,rect){
@@ -6061,7 +6203,7 @@ function showPopClick(word,hit,unit,rect){
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
   body+=`<section class="psec" data-toc="释义">${popTblHead()}${ptRow(head,pos,`<div class="ol-box" data-ol="1" data-ailook-host="1"></div><div class="loc" data-loc="1">${hit?wordLocalHtml(hit):`<div class="note">本地词典未收录该词</div>`}</div>`)}`
     +`<div class="note">拖选框选整句，可查看短语搭配、整句翻译与难词释义</div></section>`;
-  if(unit)body+=`<section class="psec" data-toc="所在句译文">${sentSecHtml([unit])}</section>`;
+  {const sh=sentSecHtml(unit?[unit]:[]);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
   let html=`<div class="sel">单词：${esc(word)}${hit&&hit.head&&hit.head.toLowerCase()!==String(word).toLowerCase()?` → ${esc(hit.head)}`:""}</div>`+popTopHtml(unit?[unit]:[])+body;
@@ -6072,7 +6214,7 @@ function showPopClick(word,hit,unit,rect){
   popBind(pop,{entry,units:unit?[unit]:[],termHit:hit,copyText:olEnKeyText(entry),speakText:word});
   popBuildToc(pop);
   olFill(pop,word,{
-    loading:"正在请求有道词典…",
+    loading:"正在请求在线翻译接口…",
     fail:"在线词典暂不可用，已显示本地离线词典结果",
     failTail:"已显示本地离线词典结果，可点上方其它数据源切换",
     onOk(res){
@@ -6080,10 +6222,8 @@ function showPopClick(word,hit,unit,rect){
       const loc=pop.querySelector("[data-loc]");
       if(loc&&!loc.innerHTML)loc.style.display="none";
       pop._ctx.copyText=olEnKeyText(pop._entry);
-    },
-    onSrc(sid){ fillSentSecs(pop,unit?[unit]:[]); }
+    }
   });
-  fillSentSecs(pop,unit?[unit]:[]);
 }
 function shortMean(m){
   m=String(m||"").replace(/^[a-z]+\.\s*/i,"");
@@ -6144,13 +6284,13 @@ function showPopSentence(text,units,rect,extra){
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
   body+=`<section class="psec" data-toc="释义"><div class="sec-h">${(typeof tempMode!=="undefined"&&tempMode)?"原文":"整句译文"}</div>${popTblHead()}`
       +ptRow(rawSel,"",`<div class="ol-box" data-ol="1" data-ailook-host="1"></div>`,{say:true})+`</section>`;
-  if(units&&units.length)body+=`<section class="psec" data-toc="所在句译文">${sentSecHtml(units)}</section>`;
+  {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   if(collocs.length){
     body+=`<section class="psec" data-toc="短语搭配"><div class="sec-h">自动识别的短语搭配</div>${popTblHead()}`;
     collocs.forEach(c=>{
       const k=vocabKey(c.phrase);
-      body+=ptRow(c.phrase,"短语",`<span class="sent-chip-mean" data-cmean="1" title="${esc(c.phrase)}：${esc(c.mean)}">${esc(c.mean)}</span>`
-        +tagBtnsHtml({head:c.phrase,key:k,mean:c.mean,kind:"phrase",pos:"短语",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q:c.phrase}),{say:true});
+      body+=ptRow(c.phrase,"短语",`<div class="tail-row"><span class="sent-chip-mean" data-cmean="1" title="${esc(c.phrase)}：${esc(c.mean)}">${esc(c.mean)}</span>`
+        +tagBtnsHtml({head:c.phrase,key:k,mean:c.mean,kind:"phrase",pos:"短语",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q:c.phrase})+`</div>`,{say:true});
     });
     body+=`</section>`;
   }
@@ -6161,8 +6301,8 @@ function showPopSentence(text,units,rect,extra){
     hards.forEach(h=>{
       const q=h.head||h.word,showWord=h.word+(q&&q.toLowerCase()!==String(h.word||"").toLowerCase()?` (${q})`:"");
       const k=h.key||vocabKey(q);
-      body+=ptRow(showWord,extractPos(h.mean||"","word")||"",`<span class="sent-chip-mean" data-cmean="1" title="${esc(h.word)}：${esc(h.mean)}">${esc(h.mean)}</span>`
-        +tagBtnsHtml({head:q,key:k,mean:h.mean||"",kind:"word",pos:extractPos(h.mean||"","word"),note:h.note||"",ph:h.phonetic||"",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q}),{say:true});
+      body+=ptRow(showWord,extractPos(h.mean||"","word")||"",`<div class="tail-row"><span class="sent-chip-mean" data-cmean="1" title="${esc(h.word)}：${esc(h.mean)}">${esc(h.mean)}</span>`
+        +tagBtnsHtml({head:q,key:k,mean:h.mean||"",kind:"word",pos:extractPos(h.mean||"","word"),note:h.note||"",ph:h.phonetic||"",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q})+`</div>`,{say:true});
     });
     body+=`</section>`;
   }
@@ -6679,7 +6819,7 @@ function qkShow(text,res,opts){
       +`</div>`;
   }
   const aiHint=aiOn?" · AI 已自动补充翻译 / 释义 / 例句":" · 在右侧「AI 助手 → 模型设置」配置大模型后可用 AI 翻译 / 释义 / 例句";
-  h+=`<div class="qk-hint">${isSent?"整句走当前选中的翻译数据源（顶部「翻译数据源」可切换）":"单词 / 短语优先查有道词典，查不到自动换其它公开数据源"}${aiHint} · Esc 关闭</div>`;
+  h+=`<div class="qk-hint">${isSent?"整句默认用微软翻译接口，失败自动改用 AI 大模型等其它可用源":"单词 / 短语默认用微软翻译接口，查不到自动改用有道词典 / AI 大模型"}${aiHint} · Esc 关闭</div>`;
   r.className="qk-res open";r.innerHTML=h;
 }
 function qkRun(text){
@@ -7277,6 +7417,25 @@ function aiLookupParse(text){
   });
   /* 意群 / 词块（chunks）：以所查单词 / 短语为核心的常用组合，例如 hesitate to do sth、without hesitation、do not hesitate to do sth */
   const headVal=String(j.head||"").trim().slice(0,80);
+  /* 原形 / 其他词性类型（表格展示）：变形词给原形与变化说明；forms 列出其它词性用法 / 词形变化 / 同根派生词 */
+  const base=String(j.base||j.root||j.lemma||"").replace(/\s+/g," ").trim().slice(0,60);
+  const formNote=String(j.formNote||j.form_note||j.form||"").replace(/\s+/g," ").trim().slice(0,120);
+  const forms=[];
+  (Array.isArray(j.forms)?j.forms:[]).forEach(f=>{
+    let w="",fp="",fm="",fn="";
+    if(typeof f==="string"){
+      const sp=f.split(/\s*(?:\||\t|——|—|：|:)\s*/);
+      w=sp[0]||"";fp=sp[1]||"";fm=sp.slice(2).join("：");
+    }else if(f&&typeof f==="object"){
+      w=String(f.word||f.form||f.text||f.head||"");
+      fp=String(f.pos||f.type||"");
+      fm=String(f.mean||f.zh||f.cn||f.meaning||f.translation||"");
+      fn=String(f.note||f.usage||f.why||"");
+    }
+    w=w.replace(/\s+/g," ").trim();fp=fp.replace(/\s+/g," ").trim();fm=fm.replace(/\s+/g," ").trim();fn=fn.replace(/\s+/g," ").trim();
+    if(!w||w.length>60||forms.some(x=>x.word.toLowerCase()===w.toLowerCase()&&x.pos===fp.slice(0,24)))return;
+    forms.push({word:w,pos:fp.slice(0,24),mean:fm.slice(0,120),note:fn.slice(0,80)});
+  });
   const chunks=[];
   const carr=Array.isArray(j.chunks)?j.chunks:(Array.isArray(j.chunk)?j.chunk:[]);
   carr.forEach(p=>{
@@ -7295,8 +7454,8 @@ function aiLookupParse(text){
     t=t.replace(/\s+/g," ").trim();m=m.trim();eg=String(eg||"").replace(/\s+/g," ").trim();egZh=String(egZh||"").trim();
     if(t&&t.length<=120&&!chunks.some(q=>q.text.toLowerCase()===t.toLowerCase())&&aiChunkQualityOk(t,m,headVal))chunks.push({text:t,mean:m,eg:eg.length<=240?eg:"",egZh:egZh.slice(0,200)});
   });
-  if(!mean&&!exs.length)return null;
-  return {head:headVal,phonetic:String(j.phonetic||"").trim().replace(/^\/|\/$/g,"").slice(0,40),pos,mean,usage,examples:exs.slice(0,3),chunks:chunks.slice(0,8)};
+  if(!mean&&!exs.length&&!base&&!forms.length)return null;
+  return {head:headVal,phonetic:String(j.phonetic||"").trim().replace(/^\/|\/$/g,"").slice(0,40),pos,mean,usage,examples:exs.slice(0,3),chunks:chunks.slice(0,8),base,formNote,forms:forms.slice(0,10)};
 }
 /* 拆分调用：译文 / 解释（用法、意群、例句）/ AI 精读彼此独立并发，谁先返回谁先显示，
    不再把全部上下文塞进一个大模型请求里导致「全都出不来、一直干等」 */
@@ -7318,15 +7477,19 @@ function aiLookupTrans(raw,kind){
 function aiLookupDetail(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
   const lab=kd==="sent"?"英文句子":"英文单词或短语";
+  const isSent=kd==="sent";
   const sys="你是英语精读词典助手。只输出严格 JSON（不要 Markdown 代码块、不要多余文字），结构为："
-    +'{"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
+    +'{"base":"'+(isSent?"留空":"该词的原形（原形：如 went→go、women→woman；本身是原形可留空）")+'","formNote":"'+(isSent?"留空":"词形说明，如“过去式 / 复数 / 比较级 / 动词第三人称单数”，原形可留空")+'",'
+    +'"forms":['+(isSent?"":"{\"word\":\"其它词性用法 / 词形变化 / 同根派生词，如 beauty→beautiful / beautifully；record 的名词与动词\",\"pos\":\"n. / v. / adj. / adv. / 短语\",\"mean\":\"简体中文释义\",\"note\":\"用法或关系说明，可留空\"}")+'],'
+    +'"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
     +"。要求：单词 / 短语给 2~3 条例句，句子给 1~2 条；单词 / 短语的例句必须包含该词或其常见变形；每条例句给 1~3 个值得积累的短语，没有就给空数组；"
+    +"forms 只收录该词值得了解的其它词性用法（同拼写不同词性，如 record n. 记录 / v. 录制）、不规则或常用词形变化、以及与它紧密相关的同根派生词（如 beauty 的 beautiful / beautifully / beautify），最多 6 条，每条给出词、词性、简体中文释义与简要说明，不要收录不相关的词；句子查询时 forms 给空数组；"
     +"chunks 重质不重量，只收录 3~5 个真正固定、高频、值得整块背诵的搭配 / 动词短语 / 介词框架 / 习语（如 hesitate to do sth、without hesitation、take pride in），宁缺毋滥，最多 6 个；"
     +"不要收录 look at、go to、a lot of、very good、I think、in the morning、have a good time 这类过于普通的组合，也不要输出 mean / 译文字段；每个意群必须带中文意思和 1 条简短英文例句 + 中文翻译。";
-  return aiAskJson(sys,`请解析这个${lab}的用法提示、意群词块与参考例句：${raw}`,{temperature:0.3,maxTokens:2800,timeout:60000},c=>{
-    const j=aiJsonParse(c,["usage","chunks","examples"])||{};
+  return aiAskJson(sys,`请解析这个${lab}的用法提示、意群词块与参考例句：${raw}`,{temperature:0.3,maxTokens:3600,timeout:70000},c=>{
+    const j=aiJsonExtract(c,["usage","chunks","examples","base","forms"])||{};
     const parsed=aiLookupParse(JSON.stringify(Object.assign({},j,{head:"",mean:"",phonetic:"",pos:""})));
-    return parsed?{usage:parsed.usage||"",chunks:parsed.chunks||[],examples:parsed.examples||[]}:{usage:"",chunks:[],examples:[]};
+    return parsed?{usage:parsed.usage||"",chunks:parsed.chunks||[],examples:parsed.examples||[],base:parsed.base||"",formNote:parsed.formNote||"",forms:parsed.forms||[]}:{usage:"",chunks:[],examples:[],base:"",formNote:"",forms:[]};
   });
 }
 function aiLookupAsk(raw,kind,onPart){
@@ -7417,7 +7580,7 @@ function aiInsightRender(pop,box,raw,r){
       if(!head||seen[head.toLowerCase()])return;seen[head.toLowerCase()]=1;
       const mean=String(it.mean||"").trim(),why=String(it.note||it.why||"").trim();
       const cur=findByKey(vocabKey(head));
-      chips+=`<span class="chip ai-chip${cur?" "+vTagClass(cur):""}" data-ins="1" data-ins-kind="${g.kind}" data-head="${esc(head)}" data-mean="${esc(mean)}" data-note="${esc(why)}" title="${esc(head+"："+(mean||"")+(why?"（"+why+"）":""))}"><b>${esc(head)}</b>${esc(shortMean(mean))}`
+      chips+=`<span class="chip ai-chip${cur?" "+vTagClass(cur):""}" data-ins="1" data-ins-kind="${g.kind}" data-head="${esc(head)}" data-mean="${esc(mean)}" data-note="${esc(why)}" title="${esc(head+"："+(mean||"")+(why?"（"+why+"）":""))}"><span class="ai-chip-t"><b>${esc(head)}</b>${esc(shortMean(mean))}</span>`
         +tagBtnsHtml({head,mean,kind:g.kind,pos:g.kind==="sentence"?"句子":"短语",note:why,pid:"ai",origin:"insight",q:head})
         +`</span>`;
     });
@@ -8440,7 +8603,6 @@ function openAiCfg(){
   $("#acVisionSend").checked=aiCfgState.visionSend!==false;
   $("#acAuto").checked=aiCfgState.autoInsight!==false;
   if($("#acThink"))$("#acThink").checked=aiCfgState.thinking===true;
-  if($("#acMmEmail"))$("#acMmEmail").value=String((prefs&&prefs.mmEmail)||"");
   if($("#acExpSrc"))$("#acExpSrc").checked=!!(prefs&&prefs.olExpSrc);
   aiCfgMsg("","");
   $("#aiCfg").classList.add("open");
@@ -8459,9 +8621,6 @@ function aiCfgFromUi(){
   aiCfgState.visionSend=!!$("#acVisionSend").checked;
   aiCfgState.autoInsight=!!$("#acAuto").checked;
   aiCfgState.thinking=!!($("#acThink")&&$("#acThink").checked);
-  const mmEl=$("#acMmEmail"),mmEmail=String((mmEl&&mmEl.value)||"").trim();
-  if(mmEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mmEmail)){aiCfgMsg("MyMemory 邮箱格式不正确，请留空或填写有效邮箱","bad");return false;}
-  prefs.mmEmail=mmEmail;
   if($("#acExpSrc"))prefs.olExpSrc=!!$("#acExpSrc").checked;
   savePrefs();
   if(typeof renderSrcTabs==="function")renderSrcTabs();

@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.1）
+# 文章精读 · 点击查词（v1.2.2）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.1.exe`（安装版）、`ArticleJingdu-Portable-1.2.1.exe`（便携版）与 `article-jingdu-1.2.1-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.2.exe`（安装版）、`ArticleJingdu-Portable-1.2.2.exe`（便携版）与 `article-jingdu-1.2.2-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、退出前若生词未导出会提醒并可一键导出备份。
+
+v1.2.2 新增：**查词卡片精简与 AI 词形表**——「所在句译文」只在已有缓存时展示、不再自动请求在线翻译（需用时直接框选该句）；AI 单词解析新增「原形 + 其他词性 / 词形变化 / 同根派生词」三列表格（词形、词性、中文释义与用法说明）；**翻译源并发提速**（默认微软，失败回退有道与 AI；调用微软 / 有道时同时并发调用 AI，主源先到先显示、主源失败直接用已在途的 AI 结果兜底）；**「＋ 会看 / ＋ 会写」按钮冻结在条目尾部**不随文字换行混排；**快速复习改为两阶段整轮顺序**（先全部看英文写中文，整轮完成后再全部看中文写英文）；**答错自动跳下一题**（点「我答错了」/ `Ctrl+X` 静默跳题并排到本轮最后，「忘记了」仍展示正确答案卡可改判）；快捷键 `Enter` 核对、再按 `Enter` 判对、`Ctrl+X` 判错；**错题重来再答错不再重复入队（修复死循环）**；**中途退出后继续复习会接着上次进度，最终总结按今天全部词条累计统计**。
 
 v1.2.1 新增：**全站显式「会看 / 会写」双按钮**（彻底移除「点一下会看 → 再点会写 → 再点移除」循环，删除统一走生词表最后一列「删除」，可撤销）；**AI 拆分并发调用、先出先显示**（译文、解释 / 意群 / 例句、AI 精读、语法亮点各自独立请求，避免一次性长请求卡住全部结果；在线查询加总超时兜底，所在句译文不再一直转圈）；**API Key 脱敏**（报错绝不回显密钥原文或片段）与 **AI 未配置提示 +「去配置」按钮**；**卡片三列表格补齐横线与竖线**；隐藏首页使用说明块。
 
@@ -59,9 +61,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.0/
+article-jingdu-1.2.2/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.0 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.2 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -96,8 +98,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.0.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.0.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.2.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.2.exe
 npm run dist              # 两个一起打
 ```
 

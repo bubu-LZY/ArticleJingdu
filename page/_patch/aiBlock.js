@@ -444,6 +444,25 @@ function aiLookupParse(text){
   });
   /* 意群 / 词块（chunks）：以所查单词 / 短语为核心的常用组合，例如 hesitate to do sth、without hesitation、do not hesitate to do sth */
   const headVal=String(j.head||"").trim().slice(0,80);
+  /* 原形 / 其他词性类型（表格展示）：变形词给原形与变化说明；forms 列出其它词性用法 / 词形变化 / 同根派生词 */
+  const base=String(j.base||j.root||j.lemma||"").replace(/\s+/g," ").trim().slice(0,60);
+  const formNote=String(j.formNote||j.form_note||j.form||"").replace(/\s+/g," ").trim().slice(0,120);
+  const forms=[];
+  (Array.isArray(j.forms)?j.forms:[]).forEach(f=>{
+    let w="",fp="",fm="",fn="";
+    if(typeof f==="string"){
+      const sp=f.split(/\s*(?:\||\t|——|—|：|:)\s*/);
+      w=sp[0]||"";fp=sp[1]||"";fm=sp.slice(2).join("：");
+    }else if(f&&typeof f==="object"){
+      w=String(f.word||f.form||f.text||f.head||"");
+      fp=String(f.pos||f.type||"");
+      fm=String(f.mean||f.zh||f.cn||f.meaning||f.translation||"");
+      fn=String(f.note||f.usage||f.why||"");
+    }
+    w=w.replace(/\s+/g," ").trim();fp=fp.replace(/\s+/g," ").trim();fm=fm.replace(/\s+/g," ").trim();fn=fn.replace(/\s+/g," ").trim();
+    if(!w||w.length>60||forms.some(x=>x.word.toLowerCase()===w.toLowerCase()&&x.pos===fp.slice(0,24)))return;
+    forms.push({word:w,pos:fp.slice(0,24),mean:fm.slice(0,120),note:fn.slice(0,80)});
+  });
   const chunks=[];
   const carr=Array.isArray(j.chunks)?j.chunks:(Array.isArray(j.chunk)?j.chunk:[]);
   carr.forEach(p=>{
@@ -462,8 +481,8 @@ function aiLookupParse(text){
     t=t.replace(/\s+/g," ").trim();m=m.trim();eg=String(eg||"").replace(/\s+/g," ").trim();egZh=String(egZh||"").trim();
     if(t&&t.length<=120&&!chunks.some(q=>q.text.toLowerCase()===t.toLowerCase())&&aiChunkQualityOk(t,m,headVal))chunks.push({text:t,mean:m,eg:eg.length<=240?eg:"",egZh:egZh.slice(0,200)});
   });
-  if(!mean&&!exs.length)return null;
-  return {head:headVal,phonetic:String(j.phonetic||"").trim().replace(/^\/|\/$/g,"").slice(0,40),pos,mean,usage,examples:exs.slice(0,3),chunks:chunks.slice(0,8)};
+  if(!mean&&!exs.length&&!base&&!forms.length)return null;
+  return {head:headVal,phonetic:String(j.phonetic||"").trim().replace(/^\/|\/$/g,"").slice(0,40),pos,mean,usage,examples:exs.slice(0,3),chunks:chunks.slice(0,8),base,formNote,forms:forms.slice(0,10)};
 }
 /* 拆分调用：译文 / 解释（用法、意群、例句）/ AI 精读彼此独立并发，谁先返回谁先显示，
    不再把全部上下文塞进一个大模型请求里导致「全都出不来、一直干等」 */
@@ -485,15 +504,19 @@ function aiLookupTrans(raw,kind){
 function aiLookupDetail(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
   const lab=kd==="sent"?"英文句子":"英文单词或短语";
+  const isSent=kd==="sent";
   const sys="你是英语精读词典助手。只输出严格 JSON（不要 Markdown 代码块、不要多余文字），结构为："
-    +'{"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
+    +'{"base":"'+(isSent?"留空":"该词的原形（原形：如 went→go、women→woman；本身是原形可留空）")+'","formNote":"'+(isSent?"留空":"词形说明，如“过去式 / 复数 / 比较级 / 动词第三人称单数”，原形可留空")+'",'
+    +'"forms":['+(isSent?"":"{\"word\":\"其它词性用法 / 词形变化 / 同根派生词，如 beauty→beautiful / beautifully；record 的名词与动词\",\"pos\":\"n. / v. / adj. / adv. / 短语\",\"mean\":\"简体中文释义\",\"note\":\"用法或关系说明，可留空\"}")+'],'
+    +'"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
     +"。要求：单词 / 短语给 2~3 条例句，句子给 1~2 条；单词 / 短语的例句必须包含该词或其常见变形；每条例句给 1~3 个值得积累的短语，没有就给空数组；"
+    +"forms 只收录该词值得了解的其它词性用法（同拼写不同词性，如 record n. 记录 / v. 录制）、不规则或常用词形变化、以及与它紧密相关的同根派生词（如 beauty 的 beautiful / beautifully / beautify），最多 6 条，每条给出词、词性、简体中文释义与简要说明，不要收录不相关的词；句子查询时 forms 给空数组；"
     +"chunks 重质不重量，只收录 3~5 个真正固定、高频、值得整块背诵的搭配 / 动词短语 / 介词框架 / 习语（如 hesitate to do sth、without hesitation、take pride in），宁缺毋滥，最多 6 个；"
     +"不要收录 look at、go to、a lot of、very good、I think、in the morning、have a good time 这类过于普通的组合，也不要输出 mean / 译文字段；每个意群必须带中文意思和 1 条简短英文例句 + 中文翻译。";
-  return aiAskJson(sys,`请解析这个${lab}的用法提示、意群词块与参考例句：${raw}`,{temperature:0.3,maxTokens:2800,timeout:60000},c=>{
-    const j=aiJsonParse(c,["usage","chunks","examples"])||{};
+  return aiAskJson(sys,`请解析这个${lab}的用法提示、意群词块与参考例句：${raw}`,{temperature:0.3,maxTokens:3600,timeout:70000},c=>{
+    const j=aiJsonExtract(c,["usage","chunks","examples","base","forms"])||{};
     const parsed=aiLookupParse(JSON.stringify(Object.assign({},j,{head:"",mean:"",phonetic:"",pos:""})));
-    return parsed?{usage:parsed.usage||"",chunks:parsed.chunks||[],examples:parsed.examples||[]}:{usage:"",chunks:[],examples:[]};
+    return parsed?{usage:parsed.usage||"",chunks:parsed.chunks||[],examples:parsed.examples||[],base:parsed.base||"",formNote:parsed.formNote||"",forms:parsed.forms||[]}:{usage:"",chunks:[],examples:[],base:"",formNote:"",forms:[]};
   });
 }
 function aiLookupAsk(raw,kind,onPart){
@@ -584,7 +607,7 @@ function aiInsightRender(pop,box,raw,r){
       if(!head||seen[head.toLowerCase()])return;seen[head.toLowerCase()]=1;
       const mean=String(it.mean||"").trim(),why=String(it.note||it.why||"").trim();
       const cur=findByKey(vocabKey(head));
-      chips+=`<span class="chip ai-chip${cur?" "+vTagClass(cur):""}" data-ins="1" data-ins-kind="${g.kind}" data-head="${esc(head)}" data-mean="${esc(mean)}" data-note="${esc(why)}" title="${esc(head+"："+(mean||"")+(why?"（"+why+"）":""))}"><b>${esc(head)}</b>${esc(shortMean(mean))}`
+      chips+=`<span class="chip ai-chip${cur?" "+vTagClass(cur):""}" data-ins="1" data-ins-kind="${g.kind}" data-head="${esc(head)}" data-mean="${esc(mean)}" data-note="${esc(why)}" title="${esc(head+"："+(mean||"")+(why?"（"+why+"）":""))}"><span class="ai-chip-t"><b>${esc(head)}</b>${esc(shortMean(mean))}</span>`
         +tagBtnsHtml({head,mean,kind:g.kind,pos:g.kind==="sentence"?"句子":"短语",note:why,pid:"ai",origin:"insight",q:head})
         +`</span>`;
     });
@@ -1607,7 +1630,6 @@ function openAiCfg(){
   $("#acVisionSend").checked=aiCfgState.visionSend!==false;
   $("#acAuto").checked=aiCfgState.autoInsight!==false;
   if($("#acThink"))$("#acThink").checked=aiCfgState.thinking===true;
-  if($("#acMmEmail"))$("#acMmEmail").value=String((prefs&&prefs.mmEmail)||"");
   if($("#acExpSrc"))$("#acExpSrc").checked=!!(prefs&&prefs.olExpSrc);
   aiCfgMsg("","");
   $("#aiCfg").classList.add("open");
@@ -1626,9 +1648,6 @@ function aiCfgFromUi(){
   aiCfgState.visionSend=!!$("#acVisionSend").checked;
   aiCfgState.autoInsight=!!$("#acAuto").checked;
   aiCfgState.thinking=!!($("#acThink")&&$("#acThink").checked);
-  const mmEl=$("#acMmEmail"),mmEmail=String((mmEl&&mmEl.value)||"").trim();
-  if(mmEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mmEmail)){aiCfgMsg("MyMemory 邮箱格式不正确，请留空或填写有效邮箱","bad");return false;}
-  prefs.mmEmail=mmEmail;
   if($("#acExpSrc"))prefs.olExpSrc=!!$("#acExpSrc").checked;
   savePrefs();
   if(typeof renderSrcTabs==="function")renderSrcTabs();

@@ -257,7 +257,14 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 #pop .tb-btn.tb-rec.on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
 #pop .tb-btn.tb-write.on{background:#f2625f;border-color:var(--tag-write-line);color:#fff;font-weight:700}
 #pop .sent-chip-mean{display:inline;color:var(--ink-2);font-weight:600}
-#pop .ai-look-ph-it{display:block;margin-top:3px;padding-left:6px;border-left:2px solid var(--line-2)}
+/* 条目尾部固定的「会看 / 会写」双按钮：文字在左自适应换行，按钮固定在最右不换行 */
+#pop .tail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+#pop .tail-row>.tail-main{flex:1;min-width:0}
+#pop .tail-row>.sent-chip-mean{flex:1;min-width:0}
+#pop .tail-row>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
+#pop .ai-look-ph-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:3px;padding-left:6px;border-left:2px solid var(--line-2)}
+#pop .ai-look-ph-it>.ph-t{flex:1;min-width:0;line-height:1.55;word-break:break-word}
+#pop .ai-look-ph-it>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
 #pop .say-inline{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:1px}
 #pop .say-inline button{display:inline-flex;align-items:center;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:5px;padding:0 5px;min-height:19px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}
 #pop .say-inline button:hover{background:#e0f1dc;border-color:#7cc98a;color:#175a24}
@@ -422,7 +429,9 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .vm-edit-box{min-width:0}
 .vm-edit{width:100%;min-height:56px;border:1px solid var(--accent);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:var(--surface);resize:vertical;outline:none;box-shadow:0 0 0 3px rgba(168,65,44,.14);white-space:pre-wrap}
 .vm-edit-tip{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
-.vocab-ctx{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.55;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;word-break:break-word}
+.vocab-ctx{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.55;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;word-break:break-word;cursor:pointer;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.vocab-ctx:hover{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px #ecd3c8}
+.vocab-ctx:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
 .ctx-lab,.nt-lab{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);background:var(--surface-3);border-radius:4px;padding:0 5px;margin-right:5px;line-height:1.6}
 .vocab-ctx-en{color:var(--ink)}
 .vocab-ctx-zh{color:var(--muted);margin-top:1px}
@@ -501,8 +510,8 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .rv-date.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
 .rv-date.on .d{color:var(--accent)}
 .rv-empty{padding:52px 16px;text-align:center;color:var(--muted);font-size:var(--fs-md);line-height:2}
-.rv-day-h{font-size:var(--fs-xs);color:var(--muted);margin:14px 2px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rv-day-h b{color:var(--ink);font-size:13.5px}
+.rv-day-h{position:sticky;top:0;z-index:8;font-size:var(--fs-xs);color:var(--muted);margin:10px 0;padding:9px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--line-2);border-left:5px solid #d92d20;border-radius:10px;box-shadow:0 3px 12px rgba(28,24,18,.10)}
+.rv-day-h b{color:var(--ink);font-size:14px}
 .rv-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);margin-bottom:var(--sp-3);padding:12px 16px 14px;box-shadow:var(--sh-1)}
 .rv-card.ok{border-color:var(--ok-line);background:#f6fcf5}
 .rv-card.bad{border-color:var(--danger-line);background:#fff7f6}
@@ -849,8 +858,9 @@ body.note-open #notePanel{display:flex}
 #pop .ai-ins-all:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-ins-all[data-aiins-tag="write"]{color:var(--tag-write-ink);border-color:var(--tag-write-line)}
 #pop .ai-ins-all[data-aiins-tag="write"]:hover{background:var(--tag-write-bg,var(--tag-write-line))}
-#pop .ai-chip{flex-wrap:wrap;gap:3px 5px;cursor:default;padding:4px 8px}
-#pop .ai-chip .tag-btns{margin-top:0}
+#pop .ai-chip{display:flex;width:100%;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;cursor:default;padding:4px 8px}
+#pop .ai-chip>.ai-chip-t{flex:1;min-width:0;line-height:1.6;word-break:break-word}
+#pop .ai-chip .tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
 #pop .ai-ins-gram .ai-ins-ul{margin:2px 0 0;padding-left:18px;font-size:12.5px;line-height:1.65;color:var(--ink-2)}
 #pop .ai-ins-ul li{margin:3px 0}
 #pop .ai-ins-ul b{color:var(--ink)}
@@ -859,6 +869,23 @@ body.note-open #notePanel{display:flex}
 #pop .ai-pos{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px;line-height:1.55;vertical-align:1px}
 #pop .ai-look{margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
 #pop .ai-look-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:12px;color:var(--muted);line-height:1.6}
+/* AI 原形 / 其他词性词形表（单词 / 短语卡片） */
+#pop .ai-word-info{margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#pop .ai-word-h{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
+#pop .ai-base{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;font-size:12.5px;line-height:1.55;margin-bottom:4px}
+#pop .ai-base-lab{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px}
+#pop .ai-base b{color:var(--ink);font-size:13.5px;font-weight:700}
+#pop .ai-base-note{font-size:11.5px;color:var(--muted)}
+#pop .ai-forms-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.5}
+#pop .ai-forms-tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);padding:2px 4px;border-bottom:1px solid var(--line-2);letter-spacing:.02em}
+#pop .ai-forms-tbl th:first-child{width:30%}
+#pop .ai-forms-tbl th:nth-child(2){width:20%}
+#pop .ai-forms-tbl td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+#pop .ai-forms-tbl tr:last-child td{border-bottom:0}
+#pop .ai-forms-tbl .fw{font-weight:700;color:var(--ink)}
+#pop .ai-forms-tbl .fp{color:var(--accent);font-weight:600;font-size:11.5px}
+#pop .ai-forms-tbl .fm{color:var(--ink-2)}
+#pop .ai-forms-tbl .fnote{display:block;font-size:11px;color:var(--muted);margin-top:1px}
 #pop .ai-look-meta .ph{font-size:12px;color:var(--muted)}
 #pop .ai-look-usage{color:var(--ink-2)}
 #pop .ai-look-exs{margin-top:6px}
@@ -869,7 +896,9 @@ body.note-open #notePanel{display:flex}
 #pop .ai-look-say{border:0;background:none;color:var(--accent);font-size:11px;cursor:pointer;padding:0 3px;margin-left:3px;font-family:inherit}
 #pop .ai-look-say:hover{color:var(--accent-hover)}
 #pop .ai-look-zh{font-size:12.5px;color:var(--ink-2);line-height:1.6;margin-top:1px}
-#pop .ai-look-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:5px}
+#pop .ai-look-act{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;margin-top:5px}
+#pop .ai-look-act>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
+#pop .ai-look-chips{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;margin:0}
 #pop .ai-look-add{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:24px;font-size:var(--fs-xs);font-weight:600;padding:0 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .ai-look-add:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-look-add.tg-rec{background:#fff3c4;border-color:var(--tag-rec-line);color:var(--ink)}
@@ -1066,7 +1095,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #pop .psec{margin-top:10px}
 #pop .psec:first-child{margin-top:0}
 /* 意群 / 词块：每条同时提供「会看」「会写」按钮 */
-#pop .chk-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+#pop .chk-acts{flex:none;display:flex;flex-wrap:nowrap;gap:3px;margin:0 0 0 auto;align-self:flex-start}
 #pop .ai-chunk .chk-acts .chk-add{align-self:auto;margin-top:0;background:var(--surface);border-color:var(--line);color:var(--accent)}
 #pop .ai-chunk .chk-acts .chk-add:hover{background:var(--accent-soft);border-color:var(--accent)}
 #pop .ai-chunk .chk-acts .chk-add[data-chk-tag="rec"].on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
@@ -1133,7 +1162,10 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-sum-btn{min-height:40px;padding:0 24px;font-size:14px;flex:none;display:inline-flex;width:auto}
 .vocab-tools .qr-entry{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .vocab-tools .qr-entry:hover{background:var(--accent);color:var(--on-accent)}
-.rv-quick-btn{flex:none;min-height:26px;padding:0 10px;font-size:12px;margin-left:auto}
+.rv-day-h .rv-quick-btn{flex:none;margin-left:auto;min-height:42px;padding:0 22px;border:2.5px solid #991b1b;border-radius:11px;background:#d92d20;color:#fff;font-size:14.5px;font-weight:800;letter-spacing:.03em;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap;box-shadow:0 3px 0 #7f1d1d,0 6px 16px rgba(217,45,32,.32);transition:background var(--dur-1) var(--ease),transform var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.rv-day-h .rv-quick-btn:hover{background:#b91c1c;border-color:#7f1d1d;color:#fff}
+.rv-day-h .rv-quick-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7f1d1d}
+.rv-day-h .rv-quick-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 .rv-day-h .rv-hint{color:var(--muted-2);font-size:12px}
 #quickRevBtn,#rvTopModes{display:none!important}
 @media(max-width:600px){
