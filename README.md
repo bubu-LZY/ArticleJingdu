@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.6）
+# 文章精读 · 点击查词（v1.2.7）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.6.exe`（安装版）、`ArticleJingdu-Portable-1.2.6.exe`（便携版）与 `article-jingdu-1.2.6-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.7.exe`（安装版）、`ArticleJingdu-Portable-1.2.7.exe`（便携版）与 `article-jingdu-1.2.7-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，顶栏开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.7 修复与调整：**修复维基词典「没有返回可用的中文译文」**——FreeDictionaryAPI v1 的中文译文往往只写在子义项（`subsenses`）里、常用词条甚至完全没写中文，现在递归 `senses` + `subsenses` 收集所有中文译文（兼容 zh / cmn / yue / wuu / hak / nan 等语言码），仍收集不到时改用「英文释义 → 微软翻译成中文」兜底并在来源处标注「英文释义经机器翻译」，维基词典数据源不再空手而归；**修复复习排期莫名冒出一堆「逾期」**——此前 D+1 / D+3 / D+7 / D+14 的到期日固定按加入生词的日期计算，晚几天才补做前一环节时后续环节的到期日早已落在过去，一达标就集体变成逾期；现在达标后会把下一轮到期日按「今天 + 两轮间隔」往后顺延（只推不拉），并在启动时自动修复已有排期链，未完成前置环节的真逾期与答错顺延 1 天的行为保持不变。
 
 v1.2.6 修复与调整：**修复维基词典接口 404**（迁移到 FreeDictionaryAPI v1 新接口 `/api/v1/entries/en/{word}`，兼容 zh / cmn / yue 等中文语言码）；**修复 AI 大模型「没有返回中文释义」**（标量字段解析函数用错 + `{data}` 未解包两处问题，AI 释义 / 用法 / 意群 / 例句 / 词形表恢复）；**修复「匹配到短语：in one」误匹配**（子短语命中要求未覆盖的词全为功能词）；**弹窗字号重排**——顶部选中词字号加大到 15.5px，卡片内词头 / 词性 / 释义 / 中文行 / 词块 / 音标 / 例句等内容整体缩小约 1～1.5px；考试试卷站同步短语匹配修复。
 
@@ -69,9 +71,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.6/
+article-jingdu-1.2.7/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.6 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.7 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -106,8 +108,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.6.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.6.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.7.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.7.exe
 npm run dist              # 两个一起打
 ```
 

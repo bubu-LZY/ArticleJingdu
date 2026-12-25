@@ -1618,7 +1618,20 @@ function ensureRev(v,startDay){
     if(!r.doneAt)r.doneAt="";
     r.manual=r.manual?1:0;
   });
-  return v.revs;
+  /* 修复排期链：上一轮实际完成之后，后续轮次的到期日不应早于「完成日 + 两轮间隔」。
+     否则晚几天才补做 D+1 时，D+3 / D+7 仍按加入日期算、早已落在过去，一达标就立刻冒出一堆「逾期」。
+     只往后推、不往前拉；没有完成前置轮次的逾期节点不受影响（仍是真逾期）。 */
+  let repaired=false,prevDone="",prevOff=0;
+  const offOf=id=>(REV_STEPS.find(s=>s.id===id)||{off:1}).off;
+  v.revs.forEach(r=>{
+    const off=offOf(r.d);
+    if(r.st==="done"){if(r.doneAt&&r.doneAt>prevDone){prevDone=r.doneAt;prevOff=off;}return;}
+    if(prevDone){
+      const minDue=addDays(prevDone,Math.max(1,off-prevOff));
+      if(!r.due||r.due<minDue){r.due=minDue;repaired=true;}
+    }
+  });
+  return repaired;
 }
 const curNode=v=>{const rs=v.revs||[];return rs.find(r=>r.st==="pending")||null;};
 const revDone=v=>{const rs=v.revs||[];return rs.length===REV_STEPS.length&&rs.every(r=>r.st==="done");};
@@ -1638,6 +1651,18 @@ function gradeNode(v,node,ok,manual){
       v.err=false;v.doneAt=t;
       /* 已完成复习：不再记录原文位置（原文不再高亮），只保留单词 / 词性 / 译文 / 备注等 */
       v.ctxEn="";v.ctxZh="";v.uid="";v.aid="";
+    }else{
+      /* 达标后把下一个待复习轮次按「今天 + 两轮间隔」往后顺延（只推不拉）：
+         晚几天才补做本轮时，下一轮不会因为仍按加入日期计算而立刻变成「逾期」 */
+      const rs=v.revs||[],idx=rs.indexOf(node);
+      const offOf=id=>(REV_STEPS.find(s=>s.id===id)||{off:0}).off;
+      const curOff=offOf(node.d);
+      for(let j=idx+1;j<rs.length;j++){
+        const nx=rs[j];if(!nx||nx.st==="done")continue;
+        const minDue=addDays(t,Math.max(1,offOf(nx.d)-curOff));
+        if(!nx.due||nx.due<minDue)nx.due=minDue;
+        break;
+      }
     }
   }else{
     node.st="pending";node.err=true;node.manual=manual?1:0;
@@ -1666,7 +1691,7 @@ function migrateVocab(){
   vocab.forEach(v=>{
     if(!v.key)v.key=vocabKey(v.head||"");
     if(!v.revs||!Array.isArray(v.revs)||v.revs.length!==REV_STEPS.length){ensureRev(v,t);v.aid=v.aid||"";v.err=!!v.err;changed=true;}
-    else ensureRev(v);
+    else if(ensureRev(v))changed=true;
     if(typeof v.ex!=="string"){v.ex="";changed=true;}
     /* 旧版本曾把文章原句误写进 ex：若 ex 首行与文章原句一致且尚无 ctxEn，迁回「原文」并清空例句 */
     if(!v.ctxEn&&v.ex&&typeof findExInArt==="function"){
@@ -5726,20 +5751,35 @@ function olFreeDict(text){
   const url="https://freedictionaryapi.com/api/v1/entries/en/"+encodeURIComponent(w)+"?translations=true";
   return olFetchJson(url,8000).then(d=>{
     const es=Array.isArray(d)?d:(d&&Array.isArray(d.entries)?d.entries:[]);
-    const out=[],pos=[];
+    const out=[],pos=[],defs=[];
+    /* v1 的中文译文语言码包括 zh / cmn（普通话）/ yue（粤语）/ wuu / hak / nan 等，统一收进来 */
+    const ZH=/^(zh|cmn|yue|wuu|hak|nan|gan|hsn|cdo|czh|cjy|cpx|mnp)/;
+    /* 递归 senses + subsenses 收集：不少词条的中文译文只写在子义项（subsenses）里 */
+    const eat=s=>{
+      if(!s||typeof s!=="object")return;
+      ((s.translations)||[]).forEach(t=>{
+        const lc=String((t.language&&t.language.code)||"").toLowerCase();
+        const z=olClean(t.word||"");
+        if(ZH.test(lc)&&z&&olValid(z)&&!out.includes(z))out.push(z);
+      });
+      const df=olClean(s.definition||"");
+      if(df&&defs.length<3&&!/^\(?non-native/i.test(df))defs.push(df);
+      ((s.subsenses)||[]).forEach(eat);
+    };
     es.forEach(e=>{
       if(e&&e.partOfSpeech&&!pos.includes(String(e.partOfSpeech)))pos.push(String(e.partOfSpeech));
-      ((e&&e.senses)||[]).forEach(s=>{
-        ((s&&s.translations)||[]).forEach(t=>{
-          const lc=String((t.language&&t.language.code)||"").toLowerCase();
-          const z=olClean(t.word||"");
-          /* v1 的中文译文语言码包括 zh / cmn（普通话）/ yue（粤语）/ wuu / hak / nan 等，统一收进来 */
-          if(/^(zh|cmn|yue|wuu|hak|nan|gan|hsn)/.test(lc)&&z&&olValid(z)&&!out.includes(z))out.push(z);
-        });
-      });
+      ((e&&e.senses)||[]).forEach(eat);
     });
-    if(!out.length)throw olErr("empty");
-    return {mean:out.slice(0,6).join("；"),pos:pos.slice(0,2).join(" / ")};
+    const posTxt=pos.slice(0,2).join(" / ");
+    if(out.length)return {mean:out.slice(0,6).join("；"),pos:posTxt,via:"dict"};
+    /* v1 的译文来自 Wiktionary 词条里的 translations，常用词（如 become / make 等）词条本身常常没写中文译文；
+       此时退回「取英文释义 → 微软翻译成中文」，保证维基词典数据源仍能给出可用的中文释义 */
+    if(!defs.length)throw olErr("empty");
+    return olMsTranslate(defs.slice(0,2).join("；")).then(zh=>{
+      const m=olClean(zh).replace(/[。；;]\s*$/,"");
+      if(!m||!olValid(m))throw olErr("empty");
+      return {mean:m,pos:posTxt,via:"mt"};
+    }).catch(e=>{throw (e&&e.code)?e:olErr("empty");});
   });
 }
 /* 微软免费翻译接口（Edge 内置，免密钥；复用文章翻译的 tempMsTranslate / tempFetchJsonPost） */
@@ -5805,7 +5845,7 @@ function olAskSource(sid,raw,kind,onPart){
     return olFreeDict(raw).then(r=>{
       if(!r||!r.mean){OL_ERR[sid]=olErr("empty");return null;}
       delete OL_ERR[sid];
-      return {mean:r.mean,head:raw,related:[],pos:r.pos||"",src:"FreeDictionaryAPI.com（Wiktionary CC BY-SA 4.0）",srcId:sid};
+      return {mean:r.mean,head:raw,related:[],pos:r.pos||"",src:"FreeDictionaryAPI.com（Wiktionary CC BY-SA 4.0）"+(r.via==="mt"?" · 英文释义经机器翻译":""),srcId:sid};
     }).catch(fail);
   }
   return Promise.resolve(null);
