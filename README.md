@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.0）
+# 文章精读 · 点击查词（v1.2.1）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.0.exe`（安装版）、`ArticleJingdu-Portable-1.2.0.exe`（便携版）与 `article-jingdu-1.2.0-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.1.exe`（安装版）、`ArticleJingdu-Portable-1.2.1.exe`（便携版）与 `article-jingdu-1.2.1-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、退出前若生词未导出会提醒并可一键导出备份。
+
+v1.2.1 新增：**全站显式「会看 / 会写」双按钮**（彻底移除「点一下会看 → 再点会写 → 再点移除」循环，删除统一走生词表最后一列「删除」，可撤销）；**AI 拆分并发调用、先出先显示**（译文、解释 / 意群 / 例句、AI 精读、语法亮点各自独立请求，避免一次性长请求卡住全部结果；在线查询加总超时兜底，所在句译文不再一直转圈）；**API Key 脱敏**（报错绝不回显密钥原文或片段）与 **AI 未配置提示 +「去配置」按钮**；**卡片三列表格补齐横线与竖线**；隐藏首页使用说明块。
 
 v1.1.0 在 1.0.0 之上新增：**长期化（历史文章 / 复习排期 / 已完成表 / Webhook 提醒）**、**大模型接入与右侧 AI 智能体侧边栏**、**生词批量添加（一行一个：单词原文,词性,翻译）**，并按 `ui-ux-pro-max` 设计规范整体重做了界面。
 
