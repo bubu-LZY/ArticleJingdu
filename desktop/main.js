@@ -1,7 +1,7 @@
 /* 文章精读 · 点击查词 —— Electron 桌面版（便携 exe / 安装版）
  * · 点窗口右上角关闭不会退出，而是最小化到右下角托盘；托盘图标点击唤回窗口，右键菜单可导出或真正退出。
  * · 生词积累、历史文章、复习排期、提醒设置都会长期保存在本机（exe 同级「文章精读数据」目录），退出不会清除。
- * · 真正退出前：如果生词积累自上次导出后有过新增/改动，会提醒一次，可选择先导出一份备份（包含生词 + 历史文章 + 提醒设置）。
+ * · 真正退出前：数据均自动保存，直接退出（不再弹退出前备份提醒）。
  * · 常驻托盘时页面里的 Webhook 提醒定时器照常运行（backgroundThrottling:false），到点会自动推送企业微信 / 飞书。
  * · 渲染进程通过 preload 暴露的 window.artDesktop.postJson 走主进程发 Webhook，不受浏览器跨域（CORS）限制。
  * · 本机 MCP 服务（mcp.js）：Streamable HTTP + Bearer Token，监听 0.0.0.0（局域网 / EasyTier / Tailscale 组网）或仅 127.0.0.1；
@@ -276,48 +276,12 @@ function finishQuit() {
   app.quit();
 }
 
-/* 退出流程：生词与历史长期保存在本机，退出不会清除；若自上次导出后有新增/改动，提醒可先导出一份备份 */
+/* 退出流程：生词、历史文章、复习进度与设置都自动保存在本机（返回前页面已落盘、主进程亦有状态快照），
+   直接退出即可，不再弹出「退出前提醒 · 备份建议」干扰；需要导出备份时可在生词积累里手动导出 */
 async function requestQuit() {
   if (quitting || isQuitting) return;
   quitting = true;
-  try {
-    const st = await readState();
-    const vocab = st ? st.vocab : [];
-    dbg("requestQuit st", st && st.vocab && st.vocab.length, st && st.exported);
-    if (!vocab.length) { finishQuit(); return; }
-    const exportedAt = Number(st.exported || 0);
-    const changedAt = lastChangeTs(vocab);
-    if (exportedAt && exportedAt >= changedAt) {
-      /* 生词自上次导出后没有任何改动：无需再提醒，直接退出 */
-      dbg("quit: already exported, no prompt");
-      finishQuit();
-      return;
-    }
-    if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
-    const n = vocab.length;
-    const res = dialog.showMessageBoxSync(win, {
-      type: "info",
-      title: "退出前提醒 · 备份建议",
-      message: `当前生词积累有 ${n} 条，自上次导出后还没有备份`,
-      detail: "生词、历史文章与复习进度会长期保存在本机，退出不会清除。\n建议导出一份 JSON 备份（含生词 + 历史文章 + 提醒设置），换电脑或重装后可在「生词积累 → 导入备份」里恢复。",
-      buttons: ["导出备份并退出", "直接退出（数据仍保留）", "取消"],
-      defaultId: 0,
-      cancelId: 2,
-      noLink: true
-    });
-    dbg("dialog res", res);
-    if (res === 2) return;                       // 取消：不退出
-    if (res === 0) {
-      const ok = await doExportVocab(st);
-      dbg("doExportVocab ->", ok);
-      if (!ok) return;                            // 保存框被取消或写入失败：留在窗口，不退出
-    }
-    finishQuit();
-  } catch (e) {
-    dbg("requestQuit error", e && e.stack ? e.stack : String(e));
-  } finally {
-    if (!isQuitting) quitting = false;
-  }
+  finishQuit();
 }
 
 /* ============ Webhook / AI 接口代理（主进程发 POST，绕过渲染进程跨域限制） ============

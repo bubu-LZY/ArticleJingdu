@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.3）
+# 文章精读 · 点击查词（v1.2.4）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.3.exe`（安装版）、`ArticleJingdu-Portable-1.2.3.exe`（便携版）与 `article-jingdu-1.2.3-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.4.exe`（安装版）、`ArticleJingdu-Portable-1.2.4.exe`（便携版）与 `article-jingdu-1.2.4-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -24,7 +24,9 @@
 | --- |
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
-单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、退出前若生词未导出会提醒并可一键导出备份。
+单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.4 调整：**桌面版退出时不再弹出「退出前提醒 · 备份建议」对话框**——数据均自动保存，直接退出；需要备份仍可在生词积累里手动导出（JSON / CSV）。
 
 v1.2.3 修复与改进：**易错管理里单击单词即可弹出卡片**（此前只能拖选弹窗）；易错列表行内补上「原文」所在句与「例句」并支持搜索；**修复弹窗只有释义、没有例句与搭配**（在线查询命中旧的纯译文缓存时不再跳过 AI，会后台补发 AI 详情并增量补全原形词形表 / 意群搭配 / 参考例句，同时写回缓存）。
 
@@ -63,13 +65,13 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.3/
+article-jingdu-1.2.4/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.3 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.4 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
-│  ├─ main.js                   主进程：窗口 / 托盘 / 退出前提醒 / 导出备份 / 清空生词 / Webhook 代发
+│  ├─ main.js                   主进程：窗口 / 托盘 / 退出 / 导出备份 / 清空生词 / Webhook 代发
 │  ├─ mcp.js                    本机 MCP 服务（Streamable HTTP · JSON-RPC 2.0 · Bearer Token · 组网访问门禁与地址列表）
 │  ├─ web.js                    内置 Web 界面服务（默认端口 8791：同界面注入同步 shim、/api/kv 双向同步、/api/proxy/post-json 白名单代理、MCP/Web 状态转发）
 │  ├─ preload.js                暴露 window.artDesktop.postJson / mcpState / mcpUpdate / mcpRegenToken / webState / webUpdate / copyText
@@ -100,8 +102,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.3.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.3.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.4.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.4.exe
 npm run dist              # 两个一起打
 ```
 
@@ -354,7 +356,7 @@ curl -s -X POST "$URL" -H "Content-Type: application/json" -H "Authorization: Be
 
 - **关闭不退出**：点窗口右上角 × 只是隐藏到右下角托盘（首次隐藏会弹一次气泡提示）；单击托盘图标（或再次双击 exe）恢复窗口。常驻托盘时页面里的 Webhook 提醒定时器照常运行（`backgroundThrottling:false`）。
 - **真正退出**：托盘右键 →「退出（真正退出）」（菜单还有「显示主窗口」「导出当前生词…」）。
-- **退出前提醒**：退出时若 `art_vocab_v1` 非空，且与上次导出记录 `art_vocab_exported_v1` 不一致（从未导出或有新增/修改），弹窗提醒「当前生词积累有 N 条，尚未导出，退出后会完全清除」，按钮为「导出并退出 / 直接退出（清除生词）/ 取消」。
+- **退出**：数据自动保存，退出时不再弹出备份提醒；需要备份时在生词积累里手动「导出备份」（JSON / CSV）。
 - **生词存放位置**：
   - 便携版：exe 同级目录 `文章精读数据\`（把 exe 单独拷走则是一份全新状态）；由 `PORTABLE_EXECUTABLE_DIR` 设置 userData。
   - 安装版：`%APPDATA%\文章精读\`（卸载默认保留数据）。
