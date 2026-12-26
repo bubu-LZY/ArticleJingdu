@@ -479,7 +479,8 @@ function createQuickLook(opts) {
       fullscreenable: false,
       skipTaskbar: true,
       alwaysOnTop: true,
-      hasShadow: true,
+      /* 透明窗口上系统阴影会画成一个矩形框（圆角外露灰底），改用 CSS 阴影 */
+      hasShadow: false,
       backgroundColor: "#00000000",
       icon: fs.existsSync(iconFile) ? iconFile : undefined,
       title: "划词翻译",
