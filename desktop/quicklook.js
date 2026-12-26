@@ -195,6 +195,47 @@ function createQuickLook(opts) {
   let onAutoSelection = null;
   let onKeyDown = null;
   let onKeyUp = null;
+  let onMouseDown = null;
+  let onMouseUp = null;
+  let onMouseWheel = null;
+  /* 鼠标状态：拖拽选词中不弹窗（松开才算选完）；悬浮窗未获焦点时，点别处 / 滚动即消失 */
+  let mouseDownNow = false;
+  function evPoint(d) {
+    const p = d && (d.endBottom || d.mousePosEnd);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x === -99999 || p.y === -99999) return null;
+    try { return screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : p; } catch (e) { return p; }
+  }
+  function miniVisibleUnfocused() {
+    try {
+      if (!win || win.isDestroyed() || !win.isVisible()) return false;
+      if (win.isFocused()) return false;
+      return document-mini-flag();
+    } catch (e) { return false; }
+  }
+  /* 迷你态判定：完整卡片宽 470，迷你条 246 —— 用窗口宽度区分 */
+  function isMiniWin() {
+    try { const b = win.getBounds(); return b.width <= MINI_W + 4; } catch (e) { return true; }
+  }
+  function miniVisibleUnfocused() {
+    try {
+      return !!(win && !win.isDestroyed() && win.isVisible() && !win.isFocused() && isMiniWin());
+    } catch (e) { return false; }
+  }
+  function hideMiniOnOutside(d) {
+    if (!miniVisibleUnfocused()) return;
+    const p = evPoint(d);
+    if (!p) return;
+    let b = null;
+    try { b = win.getBounds(); } catch (e) { return; }
+    const inside = p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+    if (!inside) hide();
+  }
+  function hideMiniOnWheel() {
+    /* 滚动页面 = 用户去看别的内容了：无论迷你条是否有焦点都收起 */
+    try {
+      if (win && !win.isDestroyed() && win.isVisible() && isMiniWin()) hide();
+    } catch (e) { }
+  }
   function syncHook() {
     const c = loadCfg();
     const wantHook = !!c.enabled && o.allowNativeHook !== false && !!SelectionHookLib;
@@ -224,6 +265,7 @@ function createQuickLook(opts) {
         onAutoSelection = (data) => {
           const c2 = loadCfg();
           if (!c2.enabled || c2.triggerMode === "hotkey") return;
+          if (mouseDownNow) return; /* 拖拽选词中：还没松开，不弹窗，避免悬浮条跟着鼠标走 */
           const t = asText(data && data.text).trim();
           if (!t) return;
           const now = Date.now();
@@ -262,6 +304,17 @@ function createQuickLook(opts) {
         try { sharedHook.off("key-down", onKeyDown); sharedHook.off("key-up", onKeyUp); } catch (e) { }
         onKeyDown = null; onKeyUp = null; downMods.clear();
       }
+      /* 全局鼠标：点击别处 / 滚动页面时收起未获焦点的迷你条（对任何触发模式都生效） */
+      if (!onMouseDown) {
+        onMouseDown = (d) => { mouseDownNow = true; hideMiniOnOutside(d); };
+        onMouseUp = () => { mouseDownNow = false; };
+        onMouseWheel = () => { hideMiniOnWheel(); };
+        try {
+          sharedHook.on("mouse-down", onMouseDown);
+          sharedHook.on("mouse-up", onMouseUp);
+          sharedHook.on("mouse-wheel", onMouseWheel);
+        } catch (e) { }
+      }
     }
   }
   function releaseHook() {
@@ -269,7 +322,16 @@ function createQuickLook(opts) {
     if (onKeyDown && sharedHook) {
       try { sharedHook.off("key-down", onKeyDown); sharedHook.off("key-up", onKeyUp); } catch (e) { }
     }
-    onAutoSelection = null; onKeyDown = null; onKeyUp = null; downMods.clear();
+    if (onMouseDown && sharedHook) {
+      try {
+        sharedHook.off("mouse-down", onMouseDown);
+        sharedHook.off("mouse-up", onMouseUp);
+        sharedHook.off("mouse-wheel", onMouseWheel);
+      } catch (e) { }
+    }
+    onAutoSelection = null; onKeyDown = null; onKeyUp = null;
+    onMouseDown = null; onMouseUp = null; onMouseWheel = null;
+    mouseDownNow = false; downMods.clear();
     if (sharedHook) {
       const h = sharedHook;
       sharedHook = null;
@@ -354,6 +416,7 @@ function createQuickLook(opts) {
   }
 
   /* ============ 读取选中文字（分级回退：UIA/IAccessible → 剪贴板） ============ */
+  let lastSel = null; /* 最近一次取词的原始选区数据（含 endBottom 坐标），用于把悬浮窗锚定到选区 */
   function psCandidates() {
     const list = ["powershell.exe"];
     try {
@@ -430,12 +493,14 @@ function createQuickLook(opts) {
   async function capture() {
     let text = "";
     let method = "none";
+    lastSel = null;
     /* 第一级：selection-hook（Windows UIA → IAccessible → 剪贴板回退，独立 MTA worker 线程） */
     if (hook && hookStarted) {
       try {
         const sel = hook.getCurrentSelection();
         text = asText(sel && sel.text).trim();
         if (text) method = METHOD_NAME[sel && sel.method] || ("hook:" + (sel && sel.method));
+        if (text) lastSel = sel;
       } catch (e) {
         log("capture hook err", e && e.message);
       }
@@ -589,6 +654,14 @@ function createQuickLook(opts) {
       new Promise((res) => setTimeout(() => res(""), CAPTURE_TIMEOUT_MS))
     ]);
   }
+  /* 选区锚点：优先用选中文字末尾坐标（endBottom），读不到坐标才退回鼠标位置 */
+  function anchorFromSel() {
+    try {
+      const p = lastSel && (lastSel.endBottom || lastSel.mousePosEnd);
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x === -99999 || p.y === -99999) return null;
+      return screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : p;
+    } catch (e) { return null; }
+  }
   async function trigger() {
     /* 先秒弹占位迷你条（不抢焦点），再后台取词回填 —— 对齐 pot-app 交互 */
     const pt = screen.getCursorScreenPoint();
@@ -599,7 +672,8 @@ function createQuickLook(opts) {
       showPopup("", pt, true, true, true);
       const text = await captureGuarded();
       if (text) stats.ok++; else stats.empty++;
-      showPopup(text || "", pt, true, true, false);
+      /* 悬浮窗锚定到被选中的文字，而不是按 Alt+Q 那一刻的鼠标位置 */
+      showPopup(text || "", anchorFromSel() || pt, true, true, false);
       log("trigger popup", text ? "ok len=" + text.length : "empty");
     } catch (e) {
       stats.errors++;
