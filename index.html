@@ -1334,7 +1334,9 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
 /* ===== 全局划词翻译迷你悬浮窗（app/index.html?quicklook=1） =====
    默认极小尺寸，只显示中文意思 + 右下角「完整精读」；点完整精读后展开为完整卡片 */
 html:has(body.ql-mode){background:transparent}
-body.ql-mode{background:transparent;overflow:hidden}
+/* body 默认 8px margin 会把 #qlRoot 顶出一条透明缝，CSS 阴影画进缝里被窗口
+   矩形裁剪成直角阴影带——悬浮条下必须归零 */
+body.ql-mode{background:transparent;overflow:hidden;margin:0!important}
 body.ql-mode>*{display:none!important}
 body.ql-mode>#qlRoot{display:flex!important;flex-direction:column;height:100vh;box-sizing:border-box;padding:9px 9px 11px;gap:8px}
 body.ql-mode>#toast{display:block!important}
