@@ -1,11 +1,9 @@
 /* 文章精读 · 全局划词翻译（Electron 主进程模块）
- * · 参考 GitHub 成熟方案 selection-hook（MIT，UIA → IAccessible → 剪贴板三级回退）：
- *   优先用系统无障碍 API 直接读取选中文本（不污染剪贴板），失败时才回退到模拟复制；
- *   同时提供「划词即弹出」事件驱动模式，从根本上绕开全局热键被抢占 / 拦截的问题。
- * · 全局快捷键：Windows 默认 Ctrl+Alt+Space（Alt+Space 被系统保留），支持自定义；
- *   按下后调用 getCurrentSelection() 或剪贴板兜底读取选中文字，再弹出无边框翻译卡片小窗口。
- * · 卡片窗口加载的就是 app/index.html?quicklook=1（与主窗口同一份页面、同一个 localStorage），
- *   页面进入「划词卡片模式」后复用快速查询的卡片（释义 / 整句翻译 / AI 补充 / ＋ 会看 / ＋ 会写）。
+ * · 默认按「Alt+Q」触发（仅快捷键，不划词即弹出）：优先用系统无障碍 API 直接读取选中文本（不污染剪贴板），
+ *   失败时才回退到模拟复制；热键采用「RegisterHotKey + 低级键盘钩子」双通道，
+ *   即使 Alt+Q 被其它程序注册占用，低级钩子仍能捕获并触发。
+ * · 弹出很迷你的小悬浮窗，默认只显示中文意思；点右下角「完整精读」才展开完整卡片窗口
+ *   （释义 / 整句翻译 / AI 补充 / ＋ 会看 / ＋ 会写），与文章精读主程序逻辑一致。
  * · 卡片里加入生词后通过 onVocabChanged 通知主窗口重新读取生词（window.__artRemoteSync），
  *   避免主窗口内存里的旧生词列表把新加入的词条覆盖掉。
  * · 窗口失焦 / Esc / 点 × 自动隐藏（不销毁，下次秒开）；配置保存在 userData/quicklook-config.json。
@@ -22,13 +20,24 @@ try { SelectionHookLib = require("selection-hook"); } catch (e) { SelectionHookL
 let sharedHook = null;
 
 const IS_WIN = process.platform === "win32";
-/* Windows 把 Alt+Space 保留给窗口系统菜单，RegisterHotKey 必然失败（实测返回 false），
-   所以 Windows 默认改用 Ctrl+Alt+Space；其它平台仍用 Alt+Space */
-const DEFAULT_HOTKEY = IS_WIN ? "Ctrl+Alt+Space" : "Alt+Space";
-const FALLBACK_HOTKEYS = ["Ctrl+Alt+Space", "Alt+Shift+Space", "Ctrl+Shift+Space"];
+/* Windows 把 Alt+Space 保留给窗口系统菜单，RegisterHotKey 必然失败（实测返回 false）；
+   默认使用 Alt+Q（若被占用，低级键盘钩子仍可捕获） */
+const DEFAULT_HOTKEY = IS_WIN ? "Alt+Q" : "Alt+Space";
+const FALLBACK_HOTKEYS = ["Alt+Q", "Alt+Shift+Q", "Ctrl+Alt+Space", "Ctrl+Alt+Q"];
 const WIN_RESERVED = new Set(["Alt+Space"]);
+/* 迷你圆角悬浮解释条：只显示中文意思；点「完整精读」才展开完整卡片窗口 */
+const MINI_W = 246;
+const MINI_H = 62;
 const WIN_W = 470;
 const WIN_H = 540;
+  // 低级键盘钩子上报的是左右变体 vk（如 Alt=0xA4/0xA5），需与通用键一同映射
+  const VK_MOD = {
+    0x10: "Shift", 0xA0: "Shift", 0xA1: "Shift",
+    0x11: "Ctrl", 0xA2: "Ctrl", 0xA3: "Ctrl",
+    0x12: "Alt", 0xA4: "Alt", 0xA5: "Alt",
+    0x5B: "Super", 0x5C: "Super",
+  };
+const HOTKEY_DEDUP_MS = 450;
 const TRIGGER_MODES = ["both", "hotkey", "auto"];
 const AUTO_DEBOUNCE_MS = 300;
 const METHOD_NAME = { 0: "none", 1: "UIA", 2: "FocusCtl", 3: "IAccessible", 11: "AXAPI", 21: "ATSPI", 22: "Primary", 99: "Clipboard" };
@@ -92,7 +101,7 @@ function createQuickLook(opts) {
   /* ============ 配置 ============ */
   function loadCfg() {
     if (cfg) return cfg;
-    cfg = { enabled: true, hotkey: DEFAULT_HOTKEY, triggerMode: "both" };
+    cfg = { enabled: true, hotkey: DEFAULT_HOTKEY, triggerMode: "hotkey" };
     let dirty = false;
     try {
       const raw = fs.readFileSync(cfgFile, "utf8");
@@ -108,8 +117,12 @@ function createQuickLook(opts) {
         else if (j.triggerMode === "shortcut") cfg.triggerMode = "hotkey";
       }
     } catch (e) { /* 首次运行没有配置文件 */ }
-    /* Windows 把 Alt+Space 保留给窗口系统菜单，无法注册：旧配置自动迁移为 Ctrl+Alt+Space 并持久化 */
+    /* Windows 把 Alt+Space 保留给窗口系统菜单；旧默认的 Ctrl+Alt+Space 统一迁移到 Alt+Q */
     if (isReservedOnWin(cfg.hotkey)) {
+      migratedFrom = cfg.hotkey;
+      cfg.hotkey = DEFAULT_HOTKEY;
+      dirty = true;
+    } else if (IS_WIN && cfg.hotkey === "Ctrl+Alt+Space") {
       migratedFrom = cfg.hotkey;
       cfg.hotkey = DEFAULT_HOTKEY;
       dirty = true;
@@ -123,11 +136,15 @@ function createQuickLook(opts) {
       fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2), "utf8");
     } catch (e) { log("save cfg error", e && e.message); }
   }
+  let nativeRegistered = false;
+  let lastFireAt = 0;
+  const downMods = new Set();
   function state() {
     const c = loadCfg();
     const fallback = !!(activeHotkey && activeHotkey !== c.hotkey);
     let note = "";
-    if (migratedFrom) note = "Windows 系统占用了 " + hotkeyLabel(migratedFrom) + "，已自动改用 " + hotkeyLabel(activeHotkey || c.hotkey);
+    if (migratedFrom) note = "快捷键已从 " + hotkeyLabel(migratedFrom) + " 更新为 " + hotkeyLabel(activeHotkey || c.hotkey);
+    else if (!nativeRegistered && activeHotkey) note = hotkeyLabel(activeHotkey) + " 被其它程序占用，已由低级键盘钩子接管（仍按 " + hotkeyLabel(activeHotkey) + " 触发）";
     else if (fallback) note = hotkeyLabel(c.hotkey) + " 被其它程序占用或系统保留，已自动改用 " + hotkeyLabel(activeHotkey);
     return {
       available: true,
@@ -142,8 +159,9 @@ function createQuickLook(opts) {
       note: note,
       error: lastErr,
       hotkeyLabel: hotkeyLabel(activeHotkey || c.hotkey),
+      nativeRegistered: nativeRegistered,
       /* 运行诊断：让「按键是否到达 / 取词是否成功」可见 */
-      engine: hookStarted ? "selection-hook" : (SelectionHookLib ? "clipboard" : "clipboard"),
+      engine: hookStarted ? "selection-hook" : "clipboard",
       hookAvailable: !!SelectionHookLib,
       hookStarted: hookStarted,
       hookError: hookErr,
@@ -151,21 +169,41 @@ function createQuickLook(opts) {
     };
   }
 
-  /* ============ 原生划词引擎（selection-hook，进程级共享单实例） ============ */
+  function parseHotkey(hk) {
+    const n = normalizeHotkey(hk);
+    if (!n) return null;
+    const parts = n.split("+");
+    const key = parts.pop().toLowerCase();
+    const mods = new Set(parts.map((x) => x === "CommandOrControl" ? "Ctrl" : (x === "Super" ? "Super" : x)));
+    return { key, mods };
+  }
+  function fireHotkey(via) {
+    const now = Date.now();
+    if (now - lastFireAt < HOTKEY_DEDUP_MS) return;
+    lastFireAt = now;
+    stats.hotkeyHits = (stats.hotkeyHits || 0) + 1;
+    log("hotkey fire", via, hotkeyLabel(loadCfg().hotkey));
+    trigger();
+  }
+
+  /* ============ 原生划词 / 键盘引擎（selection-hook，进程级共享单实例） ============ */
   let onAutoSelection = null;
+  let onKeyDown = null;
+  let onKeyUp = null;
   function syncHook() {
     const c = loadCfg();
-    const wantAuto = !!c.enabled && c.triggerMode !== "hotkey" && o.allowNativeHook !== false && !!SelectionHookLib;
-    if (wantAuto && !sharedHook) {
+    const wantHook = !!c.enabled && o.allowNativeHook !== false && !!SelectionHookLib;
+    if (wantHook && !sharedHook) {
       try {
         const h = new SelectionHookLib();
-        /* 默认非被动模式：监听 text-selection 事件实现「划词即弹出」；
-           快捷键触发时仍可通过 getCurrentSelection() 按需读取当前的选中文本 */
-        const started = h.start({ enableClipboard: true, selectionPassiveMode: false });
+        /* 快捷键模式下用被动模式：不监听 text-selection 自动弹窗，
+           只在按 Alt+Q 时通过 getCurrentSelection() 毫秒级读取选区；
+           同时低级键盘钩子负责捕获 Alt+Q（即使 RegisterHotKey 被占用） */
+        const started = h.start({ enableClipboard: true, selectionPassiveMode: c.triggerMode === "hotkey" });
         if (!started) throw new Error("start() 返回 false");
         sharedHook = h;
         hookErr = "";
-        log("selection-hook started");
+        log("selection-hook started passive=" + (c.triggerMode === "hotkey"));
       } catch (e) {
         hookErr = String((e && e.message) || e);
         log("selection-hook start error", hookErr);
@@ -174,28 +212,59 @@ function createQuickLook(opts) {
     }
     hook = sharedHook;
     hookStarted = !!sharedHook;
-    if (hookStarted && !onAutoSelection) {
-      onAutoSelection = (data) => {
-        const c2 = loadCfg();
-        if (!c2.enabled || c2.triggerMode === "hotkey") return;
-        const t = asText(data && data.text).trim();
-        if (!t) return;
-        const now = Date.now();
-        if (now - lastAutoAt < AUTO_DEBOUNCE_MS) return;
-        lastAutoAt = now;
-        stats.triggers++;
-        stats.lastMethod = METHOD_NAME[data && data.method] || ("hook:" + (data && data.method));
-        log("auto selection", "method=" + stats.lastMethod, "len=" + t.length);
-        try { openPopupAt(t, data); } catch (e) { stats.errors++; stats.lastErr = String((e && e.message) || e); }
-      };
-      try { sharedHook.on("text-selection", onAutoSelection); } catch (e) { }
+    if (hookStarted) {
+      try { sharedHook.setSelectionPassiveMode(c.triggerMode === "hotkey"); } catch (e) { }
+      const wantAuto = !!c.enabled && c.triggerMode !== "hotkey";
+      if (wantAuto && !onAutoSelection) {
+        onAutoSelection = (data) => {
+          const c2 = loadCfg();
+          if (!c2.enabled || c2.triggerMode === "hotkey") return;
+          const t = asText(data && data.text).trim();
+          if (!t) return;
+          const now = Date.now();
+          if (now - lastAutoAt < AUTO_DEBOUNCE_MS) return;
+          lastAutoAt = now;
+          stats.triggers++;
+          stats.lastMethod = METHOD_NAME[data && data.method] || ("hook:" + (data && data.method));
+          log("auto selection", "method=" + stats.lastMethod, "len=" + t.length);
+          try { openPopupAt(t, data); } catch (e) { stats.errors++; stats.lastErr = String((e && e.message) || e); }
+        };
+        try { sharedHook.on("text-selection", onAutoSelection); } catch (e) { }
+      } else if (!wantAuto && onAutoSelection) {
+        try { sharedHook.off("text-selection", onAutoSelection); } catch (e) { }
+        onAutoSelection = null;
+      }
+      const wantKeyHook = !!c.enabled && c.triggerMode !== "auto";
+      if (wantKeyHook && !onKeyDown) {
+        onKeyDown = (d) => {
+          const vk = d && d.vkCode;
+          if (VK_MOD[vk]) { downMods.add(VK_MOD[vk]); return; }
+          const c2 = loadCfg();
+          if (!c2.enabled || c2.triggerMode === "auto") return;
+          const target = parseHotkey(c2.hotkey);
+          if (!target) return;
+          const uni = String((d && d.uniKey) || "").toLowerCase();
+          const vkLetter = vk >= 65 && vk <= 90 ? String.fromCharCode(vk).toLowerCase() : "";
+          if (uni !== target.key && vkLetter !== target.key) return;
+          if (downMods.size !== target.mods.size) return;
+          for (const m of target.mods) if (!downMods.has(m)) return;
+          downMods.clear();
+          fireHotkey("keyboard-hook");
+        };
+        onKeyUp = (d) => { const vk = d && d.vkCode; if (VK_MOD[vk]) downMods.delete(VK_MOD[vk]); };
+        try { sharedHook.on("key-down", onKeyDown); sharedHook.on("key-up", onKeyUp); } catch (e) { }
+      } else if (!wantKeyHook && onKeyDown) {
+        try { sharedHook.off("key-down", onKeyDown); sharedHook.off("key-up", onKeyUp); } catch (e) { }
+        onKeyDown = null; onKeyUp = null; downMods.clear();
+      }
     }
   }
   function releaseHook() {
-    if (onAutoSelection && sharedHook) {
-      try { sharedHook.off("text-selection", onAutoSelection); } catch (e) { }
+    if (onAutoSelection && sharedHook) { try { sharedHook.off("text-selection", onAutoSelection); } catch (e) { } }
+    if (onKeyDown && sharedHook) {
+      try { sharedHook.off("key-down", onKeyDown); sharedHook.off("key-up", onKeyUp); } catch (e) { }
     }
-    onAutoSelection = null;
+    onAutoSelection = null; onKeyDown = null; onKeyUp = null; downMods.clear();
     if (sharedHook) {
       const h = sharedHook;
       sharedHook = null;
@@ -214,24 +283,38 @@ function createQuickLook(opts) {
     const c = loadCfg();
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
     lastErr = "";
+    nativeRegistered = false;
     syncHook();
     if (!c.enabled) { log("hotkey disabled"); return false; }
+    let ok = false;
+    try { ok = !!globalShortcut.register(c.hotkey, () => { fireHotkey("globalShortcut"); }); }
+    catch (e) { lastErr = String((e && e.message) || e); }
+    if (ok) {
+      activeHotkey = c.hotkey;
+      nativeRegistered = true;
+      log("hotkey registered", c.hotkey);
+      return true;
+    }
+    /* Alt+Q 在本机实测可能被其它程序注册占用，但 selection-hook 的低级键盘钩子仍能捕获，
+       因此不擅自改用户的快捷键；仅当原生钩子也不可用时才尝试备用键 */
+    if (hookStarted && o.allowNativeHook !== false) {
+      activeHotkey = c.hotkey;
+      log("hotkey taken over by keyboard hook", c.hotkey);
+      return true;
+    }
     const seen = {};
-    const cands = [c.hotkey].concat(FALLBACK_HOTKEYS, [DEFAULT_HOTKEY]).map((h) => normalizeHotkey(h)).filter((h) => h && !seen[h] && (seen[h] = true));
-    let firstErr = "";
+    const cands = FALLBACK_HOTKEYS.concat([DEFAULT_HOTKEY]).map((h) => normalizeHotkey(h)).filter((h) => h && h !== c.hotkey && !seen[h] && (seen[h] = true));
     for (const hk of cands) {
-      let ok = false;
-      try { ok = globalShortcut.register(hk, () => { trigger(); }); }
-      catch (e) { firstErr = String((e && e.message) || e); }
+      try { ok = !!globalShortcut.register(hk, () => { fireHotkey("globalShortcut-fallback"); }); }
+      catch (e) { lastErr = String((e && e.message) || e); }
       if (ok) {
         activeHotkey = hk;
-        /* 主键注册失败属于降级而不是服务不可用，提示放在 note，error 只记录真正的注册异常 */
-        log("hotkey registered", hk, hk === c.hotkey ? "" : "(fallback)");
+        nativeRegistered = true;
+        log("hotkey registered fallback", hk);
         return true;
       }
     }
-    if (!firstErr) firstErr = "快捷键被其它程序占用";
-    lastErr = firstErr;
+    if (!lastErr) lastErr = "快捷键被其它程序占用";
     log("hotkey register failed", c.hotkey, lastErr);
     return false;
   }
@@ -247,20 +330,20 @@ function createQuickLook(opts) {
       }
       if (typeof patch.hotkey === "string" && patch.hotkey.trim()) {
         const nk = normalizeHotkey(patch.hotkey);
-        if (!nk) return Object.assign(state(), { ok: false, error: "快捷键格式无效：请用「修饰键 + 主键」，例如 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+T" });
-        if (isReservedOnWin(nk)) return Object.assign(state(), { ok: false, error: "Alt+空格 被 Windows 系统占用，无法注册；请改用 Ctrl+Alt+空格、Alt+Q 或 Ctrl+Shift+空格" });
+        if (!nk) return Object.assign(state(), { ok: false, error: "快捷键格式无效：请用「修饰键 + 主键」，例如 Alt+Q、Ctrl+Alt+Space、Ctrl+Shift+T" });
+        if (isReservedOnWin(nk)) return Object.assign(state(), { ok: false, error: "Alt+空格 被 Windows 系统占用，无法注册；请改用 Alt+Q、Ctrl+Alt+Space 或 Alt+Shift+Q" });
         c.hotkey = nk;
         wantHotkey = nk;
         migratedFrom = "";
       }
     }
     saveCfg();
-    syncHook();
     register();
     try { if (typeof o.onStateChanged === "function") o.onStateChanged(state()); } catch (e) { }
     const st = state();
     const res = Object.assign({ ok: true }, st);
     if (wantHotkey && st.activeHotkey && st.activeHotkey !== wantHotkey) res.warning = hotkeyLabel(wantHotkey) + " 被其它程序占用，已自动改用 " + hotkeyLabel(st.activeHotkey);
+    else if (wantHotkey && st.activeHotkey && !st.nativeRegistered) res.warning = hotkeyLabel(wantHotkey) + " 被其它程序占用，已由低级键盘钩子接管，仍按 " + hotkeyLabel(wantHotkey) + " 触发";
     else if (wantHotkey && !st.activeHotkey) res.warning = "快捷键注册失败：" + (st.error || "请换一个快捷键");
     return res;
   }
@@ -367,10 +450,11 @@ function createQuickLook(opts) {
   function ensureWin() {
     if (win && !win.isDestroyed()) return win;
     win = new BrowserWindow({
-      width: WIN_W,
-      height: WIN_H,
+      width: MINI_W,
+      height: MINI_H,
       show: false,
       frame: false,
+      transparent: true,
       resizable: false,
       movable: true,
       minimizable: false,
@@ -379,7 +463,7 @@ function createQuickLook(opts) {
       skipTaskbar: true,
       alwaysOnTop: true,
       hasShadow: true,
-      backgroundColor: "#f4f1ea",
+      backgroundColor: "#00000000",
       icon: fs.existsSync(iconFile) ? iconFile : undefined,
       title: "划词翻译",
       webPreferences: {
@@ -418,25 +502,46 @@ function createQuickLook(opts) {
     if (wc.isLoading()) wc.once("did-finish-load", () => setTimeout(go, 80));
     else go();
   }
-  function showPopup(text, pt) {
+  function boundsFor(pt, w, h, wa, mini) {
+    const base = wa || { x: 0, y: 0, width: 1280, height: 800 };
+    const cw = Math.min(w, Math.max(200, base.width - 16));
+    const ch = Math.min(h, Math.max(64, base.height - 16));
+    let x = mini ? Math.round(pt.x + 14) : Math.round(pt.x - cw / 2);
+    let y = Math.round(pt.y + 16);
+    if (x < base.x + 8) x = base.x + 8;
+    if (x + cw > base.x + base.width - 8) x = base.x + base.width - 8 - cw;
+    if (y + ch > base.y + base.height - 8) y = Math.max(base.y + 8, pt.y - ch - 12);
+    return { x, y, width: cw, height: ch };
+  }
+  function setMode(mode) {
+    if (!win || win.isDestroyed()) return;
+    try { win.webContents.send("art-ql-mode", { mode: mode }); } catch (e) { }
+  }
+  function expand() {
+    try {
+      if (!win || win.isDestroyed()) return;
+      const b = win.getBounds();
+      const disp = screen.getDisplayNearestPoint({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      const nb = boundsFor({ x: b.x, y: b.y }, WIN_W, WIN_H, disp.workArea, false);
+      win.setBounds(nb);
+      setMode("full");
+      log("expanded to full card");
+    } catch (e) { log("expand err", e && e.message); }
+  }
+  function showPopup(text, pt, mini) {
     try {
       ensureWin();
+      const isMini = mini !== false;
       const disp = screen.getDisplayNearestPoint(pt);
-      const wa = disp.workArea || { x: 0, y: 0, width: 1280, height: 800 };
-      const w = Math.min(WIN_W, Math.max(320, wa.width - 16));
-      const h = Math.min(WIN_H, Math.max(320, wa.height - 16));
-      let x = Math.round(pt.x - w / 2);
-      let y = Math.round(pt.y + 16);
-      if (x < wa.x + 8) x = wa.x + 8;
-      if (x + w > wa.x + wa.width - 8) x = wa.x + wa.width - 8 - w;
-      if (y + h > wa.y + wa.height - 8) y = Math.max(wa.y + 8, pt.y - h - 12);
-      try { win.setBounds({ x: x, y: y, width: w, height: h }); } catch (e) { }
+      const b = boundsFor(pt, isMini ? MINI_W : WIN_W, isMini ? MINI_H : WIN_H, disp.workArea, isMini);
+      try { win.setBounds(b); } catch (e) { }
       try { win.show(); win.focus(); } catch (e) { }
-      send({ text: String(text == null ? "" : text), at: Date.now() });
+      setMode(isMini ? "mini" : "full");
+      send({ text: String(text == null ? "" : text), mode: isMini ? "mini" : "full", at: Date.now() });
     } catch (e) { log("openPopup err", e && e.message); }
   }
   function openPopup(text) {
-    showPopup(text, screen.getCursorScreenPoint());
+    showPopup(text, screen.getCursorScreenPoint(), true);
   }
   function openPopupAt(text, data) {
     let pt = screen.getCursorScreenPoint();
@@ -446,7 +551,7 @@ function createQuickLook(opts) {
         pt = screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : pt;
       }
     } catch (e) { }
-    showPopup(text, pt);
+    showPopup(text, pt, true);
   }
   function hide() {
     try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
@@ -478,6 +583,7 @@ function createQuickLook(opts) {
     ipcMain.handle("art-ql-state", () => state());
     ipcMain.handle("art-ql-update", (e, patch) => update(patch && typeof patch === "object" ? patch : {}));
     ipcMain.on("art-ql-hide", () => hide());
+    ipcMain.on("art-ql-expand", () => expand());
     ipcMain.on("art-ql-vocab-changed", () => {
       try { if (typeof o.onVocabChanged === "function") o.onVocabChanged(); } catch (e) { log("onVocabChanged err", e && e.message); }
     });
@@ -494,7 +600,7 @@ function createQuickLook(opts) {
   }
 
   return {
-    loadCfg, register, state, update, trigger, openPopup, openPopupAt, hide, capture, send, bindIpc, stop,
+    loadCfg, register, state, update, trigger, openPopup, openPopupAt, expand, hide, capture, send, bindIpc, stop,
     getWin: () => win,
     getActiveHotkey: () => activeHotkey
   };

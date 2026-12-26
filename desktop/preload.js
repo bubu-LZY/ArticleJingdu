@@ -12,9 +12,15 @@ const { contextBridge, ipcRenderer } = require("electron");
 /* 划词卡片窗口：主进程可能在页面脚本注册回调之前就把待查文本发过来，先缓存一条 */
 let qlCb = null;
 let qlPending = null;
+let qlModeCb = null;
+let qlModePending = null;
 ipcRenderer.on("art-ql-lookup", (e, payload) => {
   if (qlCb) { try { qlCb(payload); } catch (err) { } }
   else qlPending = payload;
+});
+ipcRenderer.on("art-ql-mode", (e, payload) => {
+  if (qlModeCb) { try { qlModeCb(payload); } catch (err) { } }
+  else qlModePending = payload;
 });
 
 contextBridge.exposeInMainWorld("artDesktop", {
@@ -35,6 +41,11 @@ contextBridge.exposeInMainWorld("artDesktop", {
     if (qlCb && qlPending) { const p = qlPending; qlPending = null; try { qlCb(p); } catch (err) { } }
   },
   qlHide: () => ipcRenderer.send("art-ql-hide"),
+  qlExpand: () => ipcRenderer.send("art-ql-expand"),
+  onQlMode: (cb) => {
+    qlModeCb = typeof cb === "function" ? cb : null;
+    if (qlModeCb && qlModePending) { const p = qlModePending; qlModePending = null; try { qlModeCb(p); } catch (err) { } }
+  },
   qlVocabChanged: () => ipcRenderer.send("art-ql-vocab-changed"),
   qlOpenSettings: (pane) => ipcRenderer.send("art-ql-open-settings", String(pane || "ai")),
   /* Agent 后台联网与本地文档读取 */

@@ -1331,18 +1331,30 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
   .set-sec>.ac-foot{bottom:-14px}
 }
 
-/* ===== 全局划词翻译卡片小窗口（app/index.html?quicklook=1：无边框、透明背景，只显示快速查询卡片） ===== */
-body.ql-mode{background:#f4f1ea;overflow:hidden}
+/* ===== 全局划词翻译迷你悬浮窗（app/index.html?quicklook=1） =====
+   默认极小尺寸，只显示中文意思 + 右下角「完整精读」；点完整精读后展开为完整卡片 */
+body.ql-mode{background:transparent;overflow:hidden;border-radius:14px}
 body.ql-mode>*{display:none!important}
 body.ql-mode>#qlRoot{display:flex!important;flex-direction:column;height:100vh;box-sizing:border-box;padding:9px 9px 11px;gap:8px}
 body.ql-mode>#toast{display:block!important}
-#qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
-#qlRoot .qk-lab{display:none}
-#qlRoot .qk-res{position:static;display:none;width:100%;max-height:none;flex:1;min-height:0;overflow:auto;margin:0;box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:11px 13px 9px;font-size:12.5px;background:var(--surface)}
-#qlRoot .qk-res.open{display:block}
-#qlRoot .qk-head{font-size:16px}
-#qlRoot .qk-mean{font-size:14px}
-#qlRoot .qk-hint{margin-top:6px}
+body.ql-mode:not(.ql-full){background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15)}
+body.ql-mode.ql-full{background:#f4f1ea;border-radius:12px}
+body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden}
+body.ql-mode:not(.ql-full) #qlRoot .qk{display:none!important}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:7px 10px 20px 12px;display:block!important;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res>*{display:none!important}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;word-break:break-word}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st{display:block!important;font-size:11px;color:var(--muted);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st.fail{color:var(--accent)}
+#qlExpandBtn{display:none;position:absolute;right:10px;bottom:3px;z-index:5;border:0;background:transparent;color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 2px;font-family:inherit;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlExpandBtn{display:block}
+body.ql-mode.ql-full #qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
+body.ql-mode.ql-full #qlRoot .qk-lab{display:none}
+body.ql-mode.ql-full #qlRoot .qk-res{position:static;display:none;width:100%;max-height:none;flex:1;min-height:0;overflow:auto;margin:0;box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:11px 13px 9px;font-size:12.5px;background:var(--surface)}
+body.ql-mode.ql-full #qlRoot .qk-res.open{display:block}
+body.ql-mode.ql-full #qlRoot .qk-head{font-size:16px}
+body.ql-mode.ql-full #qlRoot .qk-mean{font-size:14px}
+body.ql-mode.ql-full #qlRoot .qk-hint{margin-top:6px}
 
 /* ===== 生词「原文」查看弹窗（原文句子随生词独立保存，不再跳转历史文章） ===== */
 #ctxDlg{position:fixed;inset:0;z-index:78;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:48px 18px 24px}
@@ -1659,19 +1671,19 @@ body.temp-mode #editArtBtn{display:none}
         </section>
         <!-- 全局划词翻译 -->
         <section class="set-sec" data-set-pane="ql" role="tabpanel" aria-label="全局划词翻译">
-          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里划词或按快捷键即可弹出翻译卡片，可直接加入生词积累</span></div>
+          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里选中文字后按 Alt+Q 弹出迷你中文小窗，点「完整精读」展开完整功能</span></div>
           <div class="set-card">
             <div class="set-card-t">全局划词翻译（仅桌面版）</div>
-            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
-            <div class="ac-row"><label for="setQlMode">触发方式</label><select id="setQlMode"><option value="both">划词即弹出 ＋ 快捷键（推荐，绕开快捷键冲突）</option><option value="auto">仅划词即弹出（完全不用按键）</option><option value="hotkey">仅快捷键唤起（传统模式）</option></select></div>
-            <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Ctrl+Alt+Space" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
+            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子，按一下快捷键即可弹出迷你悬浮窗（只显示中文意思）；点右下角「完整精读」才展开完整卡片，可加入「会看 / 会写」、AI 精读、短语搭配等，点别处自动收起</small></span></label>
+            <div class="ac-row"><label for="setQlMode">触发方式</label><select id="setQlMode"><option value="hotkey">仅快捷键唤起（默认：选中后按 Alt+Q）</option><option value="both">划词即弹出 ＋ 快捷键（选中即自动弹）</option><option value="auto">仅划词即弹出（完全不用按键）</option></select></div>
+            <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Alt+Q" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
             <div class="set-ql-state" id="setQlState">正在读取状态…</div>
             <div class="set-ql-state" id="setQlDiag"></div>
-            <div class="set-hint" id="setQlHint">Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），建议使用 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+Q 等；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。</div>
+            <div class="set-hint" id="setQlHint">默认快捷键 Alt+Q；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。即使 Alt+Q 被其它程序占用，也会由低级键盘钩子接管。</div>
           </div>
           <div class="set-card">
             <div class="set-card-t">使用说明与排障</div>
-            <div class="set-hint">· <b>推荐「划词即弹出」</b>：基于 selection-hook 的系统无障碍接口（UIA / IAccessible）直接读取选中文字，不污染剪贴板，也不依赖全局快捷键，从根源上避开输入法、截图软件、显卡面板抢占热键的问题。<br>· 快捷键模式：在任意软件里选中文字后按下「实际生效的快捷键」；若该键被其它程序占用，会自动改用备用键并在此处提示。<br>· 无障碍接口读不到时（如部分 PDF、自绘界面、管理员权限窗口），自动回退到模拟 Ctrl+Insert / Ctrl+C 读取剪贴板并恢复原内容；终端里优先 Ctrl+Insert 以免发出中断信号。<br>· 若按了快捷键没反应，请看上方「运行诊断」里的触发次数与取词方式；Windows 下普通权限程序无法读取「以管理员身份运行」的窗口，请对齐权限或改用划词即弹出。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
+            <div class="set-hint">· <b>默认只认快捷键</b>：在任意软件里选中文字后按一下 Alt+Q 才会弹出，单纯划选不会打扰你；默认弹出的是很迷你的小悬浮窗，只显示中文意思，右下角有「完整精读」。<br>· 点「完整精读」后才展开完整卡片，与文章精读主程序一致：可点「＋ 会看 / ＋ 会写」加入生词、查看 AI 精读 / 短语搭配 / 例句 / 复制。<br>· 取词优先走系统无障碍接口（UIA / IAccessible）直接读选中文字，不污染剪贴板；读不到时回退到模拟 Ctrl+Insert / Ctrl+C 并恢复原剪贴板。<br>· 热键采用「系统热键 + 低级键盘钩子」双通道：即使 Alt+Q 被输入法、截图、显卡面板等程序注册占用，低级钩子仍能捕获；若按了没反应，请看上方「运行诊断」里的按键命中与取词方式。<br>· Windows UIPI 限制：普通权限程序无法读取「以管理员身份运行」的窗口，需权限对齐。</div>
           </div>
         </section>
         <!-- MCP 与 Web 服务 -->
@@ -6302,19 +6314,19 @@ function renderSetQl(st){
   if(chk)chk.checked=!!st.enabled;
   const want=st.hotkey||st.activeHotkey||"";
   if(hkIn&&document.activeElement!==hkIn)hkIn.value=want;
-  if(modeSel&&document.activeElement!==modeSel)modeSel.value=["both","hotkey","auto"].includes(st.triggerMode)?st.triggerMode:"both";
+  if(modeSel&&document.activeElement!==modeSel)modeSel.value=["both","hotkey","auto"].includes(st.triggerMode)?st.triggerMode:"hotkey";
   if(diag){
     const s=st.stats||{};
     const eng=st.hookStarted?"系统无障碍接口（UIA / IAccessible）+ 剪贴板兜底":"剪贴板模拟复制兜底"+(st.hookError?"（原生引擎启动失败："+st.hookError+"）":"");
-    diag.innerHTML='<span class="ql-dot '+(st.hookStarted?"on":"off")+'"></span><span>运行诊断 · 取词引擎：'+esc(eng)+'；触发 '+Number(s.triggers||0)+' 次，成功 '+Number(s.ok||0)+' 次，无选区 '+Number(s.empty||0)+' 次，异常 '+Number(s.errors||0)+' 次'+(s.lastMethod&&s.lastMethod!=="none"?"；最近取词方式 "+esc(s.lastMethod):"")+(s.lastErr?"；最近错误 "+esc(s.lastErr):"")+'</span>';
+    diag.innerHTML='<span class="ql-dot '+(st.hookStarted?"on":"off")+'"></span><span>运行诊断 · 取词引擎：'+esc(eng)+'；按键命中 '+Number(s.hotkeyHits||0)+' 次，触发 '+Number(s.triggers||0)+' 次，成功 '+Number(s.ok||0)+' 次，无选区 '+Number(s.empty||0)+' 次，异常 '+Number(s.errors||0)+' 次'+(s.lastMethod&&s.lastMethod!=="none"?"；最近取词方式 "+esc(s.lastMethod):"")+(s.lastErr?"；最近错误 "+esc(s.lastErr):"")+'</span>';
   }
   if(hint){
     hint.textContent=st.platform==="win32"
-      ?"Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），当前默认使用 Ctrl+Alt+Space；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
-      :"支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12（默认 Alt+Space），保存后立即生效。";
+      ?"默认 Alt+Q：选中文字后按一下即弹出迷你中文小窗，点右下角「完整精读」展开完整卡片；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
+      :"默认 Alt+Space；支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12，保存后立即生效。";
   }
   if(!st.enabled){
-    box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关并保存后，在任意软件里选中英文按快捷键即可弹出翻译卡片。</span>';
+    box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关并保存后，在任意软件里选中英文按 '+(st.hotkeyLabel||qlHotkeyText(want))+' 即可弹出迷你中文小窗。</span>';
     return;
   }
   if(st.activeHotkey){
@@ -6330,7 +6342,7 @@ function renderSetQl(st){
 function qlSaveHotkey(){
   const inp=$("#setQlHotkey");if(!inp||!qlStateAvailable())return;
   const hk=String(inp.value||"").trim();
-  if(!hk){toast("请先填写快捷键，例如 Ctrl+Alt+Space 或 Alt+Q");if(inp.focus)try{inp.focus();}catch(e){}return;}
+  if(!hk){toast("请先填写快捷键，例如 Alt+Q 或 Ctrl+Alt+Space");if(inp.focus)try{inp.focus();}catch(e){}return;}
   const box=$("#setQlState");if(box)box.innerHTML='<span class="ql-dot off"></span><span>正在应用快捷键…</span>';
   const btn=$("#setQlHotkeySave");if(btn)btn.disabled=true;
   Promise.resolve().then(()=>window.artDesktop.qlUpdate({hotkey:hk})).then(st=>{
@@ -6349,19 +6361,19 @@ function renderSetQlAsync(){
   if(!qlStateAvailable()){renderSetQl(null);return;}
   Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>renderSetQl(st)).catch(e=>renderSetQl({available:false,error:String((e&&e.message)||e)}));
 }
-/* 首次就绪提示（尤其是 Windows 上从 Alt+空格 迁移到 Ctrl+Alt+空格 时），同一快捷键只提示一次 */
+/* 首次就绪提示（尤其是旧快捷键迁移到 Alt+Q 时），同一快捷键只提示一次 */
 function qlFirstHint(){
   if(!qlStateAvailable())return;
   Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>{
     if(!st||st.available===false||!st.enabled||!st.activeHotkey)return;
-    const sig=String(st.activeHotkey||"")+"|"+String(st.migratedFrom||"");
-    let seen="";try{seen=localStorage.getItem("art_ql_hint_v1")||"";}catch(e){}
+    const sig=String(st.activeHotkey||"")+"|"+String(st.migratedFrom||"")+"|"+String(st.triggerMode||"");
+    let seen="";try{seen=localStorage.getItem("art_ql_hint_v2")||"";}catch(e){}
     if(seen===sig)return;
-    try{localStorage.setItem("art_ql_hint_v1",sig);}catch(e){}
+    try{localStorage.setItem("art_ql_hint_v2",sig);}catch(e){}
     const lab=st.hotkeyLabel||qlHotkeyText(st.activeHotkey);
-    let msg="全局划词翻译已就绪：选中英文后按 "+lab+" 弹出翻译卡片";
-    if(st.migratedFrom)msg="Alt+空格 被 Windows 系统占用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
-    else if(st.fallback)msg="原快捷键不可用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
+    let msg="全局划词已就绪：选中文字后按 "+lab+" 弹出迷你中文小窗，点「完整精读」展开完整卡片";
+    if(st.migratedFrom)msg="全局划词快捷键已更新为 "+lab+"：选中后按一下弹出迷你中文小窗（可在设置里修改）";
+    else if(st.fallback)msg="原快捷键不可用，全局划词已改用 "+lab+"（可在设置里修改）";
     toast(msg);
   }).catch(()=>{});
 }
@@ -8143,7 +8155,7 @@ function qkCopyText(){
   });
 })();
 
-/* ===== 全局划词翻译卡片小窗口（桌面端主进程以 ?quicklook=1 打开本页：只显示快速查询卡片） ===== */
+/* ===== 全局划词翻译（桌面端主进程以 ?quicklook=1 打开：默认迷你小窗只显示中文意思，点「完整精读」展开完整卡片） ===== */
 (function(){
   let isQl=false;
   try{isQl=/[?&]quicklook=1(?:&|$)/.test(String(location.search||""));}catch(e){}
@@ -8156,22 +8168,35 @@ function qkCopyText(){
   if(qk)root.appendChild(qk);
   /* 结果区从 .qk 行内移出，作为 #qlRoot 的第二个纵向子项，铺满剩余高度并可滚动（须在移动 qk 之前取到） */
   if(qkRes)root.appendChild(qkRes);
+  const expandBtn=document.createElement("button");
+  expandBtn.id="qlExpandBtn";expandBtn.type="button";expandBtn.textContent="完整精读 →";
+  expandBtn.title="展开完整查词卡片：会看 / 会写、AI 精读、短语搭配等";
+  root.appendChild(expandBtn);
   document.body.appendChild(root);
   document.body.classList.add("ql-mode");
+  const applyMode=(m)=>{document.body.classList.toggle("ql-full",!!(m&&m.mode==="full"));};
+  expandBtn.addEventListener("click",e=>{
+    e.preventDefault();e.stopPropagation();
+    applyMode({mode:"full"});
+    try{if(d&&typeof d.qlExpand==="function")d.qlExpand();}catch(err){}
+  });
+  if(d&&typeof d.onQlMode==="function")d.onQlMode(applyMode);
   const qlSync=()=>{
     try{const o=JSON.parse(localStorage.getItem(KV_AI)||"{}")||{};Object.keys(AI_CFG_DEF).forEach(k=>{if(o[k]!==undefined)aiCfgState[k]=o[k];});}catch(e){}
     try{const p=JSON.parse(localStorage.getItem(KV_PREFS)||"{}")||{};if(p&&typeof p==="object")prefs=p;}catch(e){}
   };
-  const runText=(text)=>{
+  const runText=(text,mode)=>{
     const raw=olClean(text||"");
     qlSync();
     const inp=$("#qkInput");
     if(raw){if(inp)inp.value=raw;qkRun(raw);}
     else{
       qkClose(false);
-      if(inp){inp.value="";try{inp.focus();}catch(e){}}
+      if(inp)inp.value="";
       const r=$("#qkRes");
-      if(r){r.className="qk-res open";r.innerHTML='<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
+      if(r){r.className="qk-res open";r.innerHTML=mode==="mini"
+        ?'<div class="qk-st fail">未读到选中文字，选中后按 Alt+Q 重试</div>'
+        :'<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
     }
   };
   const hide=()=>{try{if(d&&typeof d.qlHide==="function")d.qlHide();}catch(e){}};
@@ -8179,9 +8204,12 @@ function qkCopyText(){
     if(e.key==="Escape"){const m=$("#setDlg");if(m&&m.classList.contains("open"))return;e.preventDefault();hide();}
   });
   if(d&&typeof d.onQlLookup==="function"){
-    d.onQlLookup(p=>{ if(p&&typeof p==="object")runText(p.text||""); else runText(String(p||"")); });
+    d.onQlLookup(p=>{
+      if(p&&typeof p==="object"){applyMode({mode:p.mode});runText(p.text||"",p.mode);}
+      else runText(String(p||""));
+    });
   }
-  setTimeout(()=>{const inp=$("#qkInput");if(inp&&!inp.value){try{inp.focus();}catch(e){}}},120);
+  setTimeout(()=>{const inp=$("#qkInput");if(inp&&!inp.value&&document.body.classList.contains("ql-full")){try{inp.focus();}catch(e){}}},120);
 })();
 
 /* ===== 可访问性：弹窗键盘操作（打开聚焦、Tab 循环、Esc 关闭、关闭还原焦点） ===== */

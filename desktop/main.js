@@ -6,8 +6,8 @@
  * · 渲染进程通过 preload 暴露的 window.artDesktop.postJson 走主进程发 Webhook，不受浏览器跨域（CORS）限制。
  * · 本机 MCP 服务（mcp.js）：Streamable HTTP + Bearer Token，监听 0.0.0.0（局域网 / EasyTier / Tailscale 组网）或仅 127.0.0.1；
  *   工具清单与执行全部通过 window.__artMcpBridge 转发到渲染进程里 AI 助手使用的同一套 AI_TOOLS / runAiTool。
- * · 全局划词翻译（quicklook.js）：任意软件里选中英文后按 Alt+空格（被占用自动回退备用键）→ 读取选中文字 →
- *   弹出无边框翻译卡片小窗口（加载 app/index.html?quicklook=1），卡片里可直接「＋ 会看 / ＋ 会写」加入生词并同步回主窗口。
+ * · 全局划词翻译（quicklook.js）：任意软件里选中英文后按 Alt+Q → 读取选中文字 →
+ *   弹出迷你圆角中文解释条（只显示中文意思），点右下角「完整精读」才展开完整卡片窗口并支持加入生词。
  */
 const { app, BrowserWindow, Tray, Menu, nativeImage, dialog, shell, ipcMain, clipboard } = require("electron");
 const mcpLib = require("./mcp.js");
@@ -57,7 +57,7 @@ let win = null;
 let tray = null;
 let mcpService = null;   /* 本机 MCP 服务（mcp.js） */
 let webService = null;   /* 内置 Web 界面服务（web.js）：浏览器打开与桌面端一致的界面 */
-let quickLook = null;    /* 全局划词翻译（quicklook.js）：Alt+空格 唤起翻译卡片 */
+let quickLook = null;    /* 全局划词翻译（quicklook.js）：Alt+Q 唤起迷你中文解释条 */
 let isQuitting = false;   // 真正要退出时为 true，close 事件不再拦截
 let quitting = false;     // 退出流程正在进行，避免重复弹窗
 let trayHintShown = false;
@@ -173,7 +173,7 @@ function buildTrayMenu() {
         if (!quickLook) return;
         const st = quickLook.update({ enabled: !!mi.checked });
         buildTrayMenu();
-        if (st.enabled && st.activeHotkey) trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "。在任意软件里选中英文后按下即可弹出翻译卡片。");
+        if (st.enabled && st.activeHotkey) trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "。选中文字后按一下即弹出迷你中文小窗，点「完整精读」展开完整功能。");
         else if (st.enabled) trayBalloon(APP_TITLE, "全局划词翻译没能开启：" + (st.error || "快捷键注册失败"));
       }
     },
@@ -541,7 +541,7 @@ function initWeb() {
   }).catch((e) => { dbg("web start error", e && e.message ? e.message : String(e)); return null; });
 }
 
-/* ============ 全局划词翻译（quicklook.js）：默认 Ctrl+Alt+空格 在任意软件里唤起翻译卡片（Windows 占用 Alt+空格） ============ */
+/* ============ 全局划词翻译（quicklook.js）：默认 Alt+Q 唤起迷你中文解释条（系统热键 + 低级键盘钩子双通道） ============ */
 function initQuickLook() {
   quickLook = quicklookLib.createQuickLook({
     appDir: __dirname,
