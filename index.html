@@ -1333,12 +1333,15 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
 
 /* ===== 全局划词翻译迷你悬浮窗（app/index.html?quicklook=1） =====
    默认极小尺寸，只显示中文意思 + 右下角「完整精读」；点完整精读后展开为完整卡片 */
-body.ql-mode{background:transparent;overflow:hidden;border-radius:14px}
+html:has(body.ql-mode){background:transparent}
+body.ql-mode{background:transparent;overflow:hidden}
 body.ql-mode>*{display:none!important}
 body.ql-mode>#qlRoot{display:flex!important;flex-direction:column;height:100vh;box-sizing:border-box;padding:9px 9px 11px;gap:8px}
 body.ql-mode>#toast{display:block!important}
-body.ql-mode:not(.ql-full){background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15)}
-body.ql-mode.ql-full{background:#f4f1ea;border-radius:12px}
+/* 背景不能放 body 上：CSS 会把 body 背景扩散到整块画布且不受圆角裁剪，
+   透明窗口四角就露出矩形白底；圆角背景/边框/阴影统一放到内层 #qlRoot */
+body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden;background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15)}
+body.ql-mode.ql-full>#qlRoot{background:#f4f1ea;border-radius:12px}
 body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden}
 body.ql-mode:not(.ql-full) #qlRoot .qk{display:none!important}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:7px 10px 20px 12px;display:block!important;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4}
