@@ -166,7 +166,10 @@ const SHIM_JS = `
         else{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
       }catch(e){}
       return Promise.resolve({ok:true});
-    }
+    },
+    httpGet:function(url,opts){return jpost("/api/proxy/http-get",{url:String(url||""),opts:opts||{}}).catch(function(e){return {error:String(e&&e.message||e)};});},
+    httpPost:function(url,body,headers,timeout){return jpost("/api/proxy/http-post",{url:String(url||""),body:body,headers:headers||null,timeout:timeout}).catch(function(e){return {error:String(e&&e.message||e)};});},
+    browserFetch:function(url,opts){return jpost("/api/proxy/browser-fetch",{url:String(url||""),opts:opts||{}}).catch(function(e){return {error:String(e&&e.message||e)};});}
   };
 })();
 `;
@@ -187,6 +190,7 @@ function createWebService(opts) {
   const setKv = typeof opts.setKv === "function" ? opts.setKv : async () => ({ ok: false, error: "未接入状态写入" });
   const proxyAllowed = typeof opts.proxyAllowed === "function" ? opts.proxyAllowed : async () => false;
   const postJsonFn = typeof opts.postJson === "function" ? opts.postJson : null;
+  const agent = opts.agent || null;
   const mcpCtl = opts.mcp || null;
   const log = typeof opts.log === "function" ? opts.log : () => {};
 
@@ -353,6 +357,19 @@ function createWebService(opts) {
     /* ---- 主进程网络代理（AI 接口 / Webhook；仅允许当前配置的大模型与 Webhook 地址） ---- */
     if (pathname === "/api/proxy/post-json" && method === "POST") {
       readJson(req, MAX_BODY).then((b) => proxyPostJson(b)).then((r) => sendJson(200, r))
+        .catch((e) => sendJson(400, { error: String((e && e.message) || e) }));
+      return;
+    }
+    /* ---- Agent 后台联网代理（远程 Web 界面复用桌面端隐藏浏览器与 HTTP 能力） ---- */
+    if ((pathname === "/api/proxy/http-get" || pathname === "/api/proxy/http-post" || pathname === "/api/proxy/browser-fetch") && method === "POST") {
+      readJson(req, MAX_BODY).then((b) => {
+        if (!agent) return { error: "主进程未提供 Agent 联网能力" };
+        const u = String(b.url || "");
+        if (!/^https?:\/\//i.test(u)) return { error: "仅支持 http/https 地址" };
+        if (pathname === "/api/proxy/http-get") return agent.httpGet(u, b.opts || {});
+        if (pathname === "/api/proxy/http-post") return agent.httpPost(u, b.body, b.headers || null, b.timeout);
+        return agent.browserFetch(u, b.opts || {});
+      }).then((r) => sendJson(200, r))
         .catch((e) => sendJson(400, { error: String((e && e.message) || e) }));
       return;
     }

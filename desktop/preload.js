@@ -3,8 +3,19 @@
  * · artDesktop.mcpState() / mcpUpdate(patch) / mcpRegenToken()：本机 MCP 服务状态与设置
  * · artDesktop.webState() / webUpdate(patch)：内置 Web 界面服务（浏览器打开，与桌面端一致）状态与设置
  * · artDesktop.copyText(text)：把文本写入系统剪贴板
+ * · artDesktop.qlState() / qlUpdate(patch)：全局划词翻译（Alt+空格）状态与开关
+ * · artDesktop.onQlLookup(cb) / qlHide() / qlVocabChanged() / qlOpenSettings(pane)：划词卡片小窗口专用
+ * · artDesktop.httpGet / httpPost / browserFetch / readLocalFile / pickFile：Agent 后台联网与本地文档读取
  */
 const { contextBridge, ipcRenderer } = require("electron");
+
+/* 划词卡片窗口：主进程可能在页面脚本注册回调之前就把待查文本发过来，先缓存一条 */
+let qlCb = null;
+let qlPending = null;
+ipcRenderer.on("art-ql-lookup", (e, payload) => {
+  if (qlCb) { try { qlCb(payload); } catch (err) { } }
+  else qlPending = payload;
+});
 
 contextBridge.exposeInMainWorld("artDesktop", {
   postJson: (url, body, headers) =>
@@ -15,5 +26,21 @@ contextBridge.exposeInMainWorld("artDesktop", {
   mcpRegenToken: () => ipcRenderer.invoke("art-mcp-regen-token"),
   webState: () => ipcRenderer.invoke("art-web-state"),
   webUpdate: (patch) => ipcRenderer.invoke("art-web-update", patch && typeof patch === "object" ? patch : {}),
-  copyText: (text) => ipcRenderer.invoke("art-mcp-copy", String(text == null ? "" : text))
+  copyText: (text) => ipcRenderer.invoke("art-mcp-copy", String(text == null ? "" : text)),
+  /* 全局划词翻译 */
+  qlState: () => ipcRenderer.invoke("art-ql-state"),
+  qlUpdate: (patch) => ipcRenderer.invoke("art-ql-update", patch && typeof patch === "object" ? patch : {}),
+  onQlLookup: (cb) => {
+    qlCb = typeof cb === "function" ? cb : null;
+    if (qlCb && qlPending) { const p = qlPending; qlPending = null; try { qlCb(p); } catch (err) { } }
+  },
+  qlHide: () => ipcRenderer.send("art-ql-hide"),
+  qlVocabChanged: () => ipcRenderer.send("art-ql-vocab-changed"),
+  qlOpenSettings: (pane) => ipcRenderer.send("art-ql-open-settings", String(pane || "ai")),
+  /* Agent 后台联网与本地文档读取 */
+  httpGet: (url, opts) => ipcRenderer.invoke("art-http-get", String(url || ""), opts && typeof opts === "object" ? opts : {}),
+  httpPost: (url, body, headers, timeout) => ipcRenderer.invoke("art-http-post", String(url || ""), body, headers || null, timeout),
+  browserFetch: (url, opts) => ipcRenderer.invoke("art-browser-fetch", String(url || ""), opts && typeof opts === "object" ? opts : {}),
+  readLocalFile: (filePath) => ipcRenderer.invoke("art-read-local-file", String(filePath || "")),
+  pickFile: () => ipcRenderer.invoke("art-pick-file")
 });

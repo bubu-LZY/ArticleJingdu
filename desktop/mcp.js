@@ -2,9 +2,10 @@
  *
  * 设计要点（与外部参考的组网方案一致，但工具全部复用本应用 AI 助手的同一套）：
  * · 协议：JSON-RPC 2.0 over HTTP POST <地址>/mcp；支持 initialize / ping / tools/list / tools/call /
- *   resources/list / prompts/list；通知类请求返回 202；GET /mcp 返回 405。
+ *   resources/list / resources/read / prompts/list / prompts/get；通知类请求返回 202；GET /mcp 返回 405。
  * · 工具：tools/list 与 tools/call 通过 getTools / callTool 回调转发给渲染进程里的
- *   window.__artMcpBridge（其内部就是 AI_TOOLS 与 runAiTool），与本机右侧 AI 助手调用的接口完全一致。
+ *   window.__artMcpBridge（其内部就是 AI_TOOLS + 整机智能体入口 agent_chat 与 runAiTool），
+ *   与本机右侧 AI 助手调用的接口完全一致；agent_chat 可由 agentEnabled 单独开关。
  * · 监听：allowLan=true 时监听 0.0.0.0（局域网 + EasyTier / Tailscale 组网均可访问）；
  *         allowLan=false 时仅监听 127.0.0.1。enabled=false 时仍可监听但业务请求返回 403 mcp_disabled。
  * · 鉴权：Authorization: Bearer <token>（token 首次运行自动生成，保存在数据目录 mcp-config.json）。
@@ -24,23 +25,59 @@ const SERVER_NAME = "article-jingdu";
 const DEFAULT_PORT = 8790;
 const MAX_BODY = 8 * 1024 * 1024;
 const TOOL_TIMEOUT_MS = 180000;
+const AGENT_TIMEOUT_MS = 300000;
+const AGENT_TOOL = "agent_chat";
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const LATEST_PROTOCOL = "2025-03-26";
+const LATEST_PROTOCOL = "2025-06-18";
 const READONLY_TOOLS = new Set([
   "get_app_state", "list_vocab", "get_article", "search_article", "find_collocations",
-  "get_review_plan", "get_reminder", "translate_text", "analyze_sentence"
+  "get_review_plan", "get_reminder", "translate_text", "analyze_sentence",
+  "read_file", "web_search", "web_open"
 ]);
+const RESOURCES = [
+  { uri: "app://state", name: "应用实时状态", description: "日期、文章、生词统计、翻译源、提醒与 AI 配置摘要", tool: "get_app_state", args: {} },
+  { uri: "article://current", name: "当前文章", description: "当前文章标题、句子列表与已有中文译文（单次最多 40 句，需要更多请用 get_article 的 from/to 参数）", tool: "get_article", args: { with_zh: true } },
+  { uri: "vocab://active", name: "生词积累（进行中）", description: "进行中的生词列表（含释义、例句与独立保存的原文）", tool: "list_vocab", args: { filter: "active", limit: 80 } },
+  { uri: "review://today", name: "今日复习计划", description: "今天及之前待复习词条与未来排期", tool: "get_review_plan", args: { days: 7 } }
+];
+const PROMPTS = [
+  {
+    name: "article_deep_read",
+    description: "读取当前文章并做精读：固定搭配、值得积累的短语与语法亮点",
+    arguments: [],
+    text: "请先调用 get_article 读取当前文章，再挑出高频固定搭配、值得积累的短语 / 句型与语法亮点，用简洁中文分点说明并给出原文依据。不要直接加入生词，先问我需要加入哪些以及「会看 / 会写」。"
+  },
+  {
+    name: "today_review",
+    description: "汇总今天及逾期要复习的单词，给出复习建议",
+    arguments: [],
+    text: "请调用 get_review_plan 与 list_vocab，用简洁中文汇总今天与逾期要复习的词条数量、易错项，并给出复习顺序建议；不要擅自修改复习状态。"
+  },
+  {
+    name: "agent_research",
+    description: "让本机智能体联网调研一个主题，并与当前文章关联",
+    needsAgent: true,
+    arguments: [{ name: "topic", description: "调研主题或问题", required: true }],
+    text: (a) => "请调用 agent_chat 完成以下调研任务，并给出来源链接：「" + String(a && a.topic || "").trim() + "」。若当前文章有相关内容，请一并指出关联。"
+  }
+];
 const INSTRUCTIONS = (
   "「文章精读 · 点击查词」是一个本机英语精读与生词复习工具：主界面有英文文章（句子可带中文译文）与长期保存的「生词积累」" +
   "（会看 rec / 会写 write 两类，加入当天为首次学习，之后按 D+1 / D+3 / D+7 / D+14 四轮复习，四轮达标移入已完成）。" +
-  "本 MCP 暴露的工具与本机右侧 AI 助手的智能体工具完全一致：get_app_state / list_vocab / add_vocab / update_vocab / " +
-  "add_examples / fill_vocab_examples / get_article / search_article / set_article_text / translate_article / translate_text / " +
-  "get_review_plan / update_review / get_reminder / set_reminder / test_webhook / analyze_sentence / find_collocations / " +
-  "ocr_image / open_vocab_panel。操作前先用 get_app_state / list_vocab / get_article 了解现状，不要凭空编造文章里没有的句子；" +
+  "本 MCP 暴露的工具与本机右侧 AI 助手的智能体工具完全一致，并额外提供整机智能体入口 agent_chat：" +
+  "get_app_state / list_vocab / add_vocab / update_vocab / add_examples / fill_vocab_examples / get_article / search_article / " +
+  "set_article_text / translate_article / translate_text / get_review_plan / update_review / get_reminder / set_reminder / test_webhook / " +
+  "analyze_sentence / find_collocations / ocr_image / open_vocab_panel / read_file / web_search / web_open / agent_chat。" +
+  "【何时用 agent_chat】需要多步推理、阅读本机文档（PDF / 表格 / Word / TXT / 图片）、联网搜索并抓取网页正文、扫描件 OCR，" +
+  "或一次性完成「查背景 → 总结 → 加生词 / 改文章」等复合任务时，优先把完整任务交给 agent_chat（参数 task），它会在本机自主多轮调用全部工具，返回 answer 与 steps 执行轨迹；" +
+  "简单的单步读写直接用上面的原子工具即可。agent_chat 未出现在 tools/list 时表示本机已关闭外部智能体调用。" +
+  "【文档与联网】read_file 支持 path（本机绝对路径）、url（网页）与 text（内联文本），可解析 PDF / Word / Excel / CSV / PPT / TXT / 图片（必要时走视觉模型或本地 OCR）；" +
+  "web_search 搜索资料，web_open 用后台无界面浏览器读取正文。所有操作结果实时同步到本机界面与 Web 界面。" +
+  "操作前先用 get_app_state / list_vocab / get_article 了解现状，不要凭空编造文章里没有的句子；" +
   "用户提到「这句话 / 这个单词」时需要原文就调用 get_article / search_article 读取。加入生词前先确认「会看 / 会写」：" +
   "用户没有说明时先询问，不要直接调用 add_vocab；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。" +
   "一次调用可以混合两类：items 里每条带 tag=rec|write；lines 每行前加 [会看]/[会写] 前缀（未加的行用外层 tag，缺省 rec）。" +
-  "加入生词必须同时带中文译文 mean 与例句 ex：当前文章里有含该词 / 短语的原句时优先用原句 + 它的中文译文，否则自行编写 1~2 条例句并翻译；" +
+  "加入生词必须同时带中文译文 mean 与例句 ex：原句由程序独立保存到词条的 ctxEn / ctxZh（不再定位到文章位置），ex 只写 AI 编写的 1~2 条例句并翻译；" +
   "工具返回 missingEx / missingMean 时立刻用 update_vocab / add_examples 补写（或补进 add_vocab）。" +
   "复习操作：update_review 的 action=postpone（head 传「*」表示今天及之前所有未完成词条）/ done / error / clear_error。" +
   "工具返回 error 时如实告诉用户原因和下一步建议，不要假装成功。日期使用 YYYY-MM-DD。"
@@ -60,6 +97,7 @@ function loadConfig(file) {
   return {
     enabled: raw.enabled !== false,
     allowLan: raw.allowLan !== false,
+    agentEnabled: raw.agentEnabled !== false,
     port: normalizePort(raw.port),
     token: (typeof raw.token === "string" && raw.token.trim().length >= 16) ? raw.token.trim() : genToken()
   };
@@ -67,7 +105,10 @@ function loadConfig(file) {
 function saveConfig(file, cfg) {
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ enabled: !!cfg.enabled, allowLan: !!cfg.allowLan, port: cfg.port, token: cfg.token }, null, 2), "utf8");
+    fs.writeFileSync(file, JSON.stringify({
+      enabled: !!cfg.enabled, allowLan: !!cfg.allowLan, agentEnabled: !!cfg.agentEnabled,
+      port: cfg.port, token: cfg.token
+    }, null, 2), "utf8");
     return true;
   } catch (e) { return false; }
 }
@@ -171,15 +212,18 @@ function createMcpService(opts) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
 
+  function visibleTools(list) {
+    return list.filter((t) => cfg.agentEnabled !== false || t.name !== AGENT_TOOL);
+  }
   async function freshTools() {
     try {
       const list = await getToolsProvider();
       if (Array.isArray(list) && list.length) {
-        const mapped = list.map(toMcpTool).filter(Boolean);
+        const mapped = visibleTools(list.map(toMcpTool).filter(Boolean));
         if (mapped.length) { toolCache = mapped; return mapped; }
       }
     } catch (e) { log("mcp getTools error", e && e.message ? e.message : String(e)); }
-    if (toolCache.length) return toolCache;
+    if (toolCache.length) return visibleTools(toolCache);
     throw new Error("暂时无法读取工具清单（应用主窗口可能尚未就绪，请稍后重试）");
   }
 
@@ -198,7 +242,7 @@ function createMcpService(opts) {
     const isNotif = !("id" in msg);
     const method = msg.method;
     const params = msg.params;
-    if (params !== undefined && params !== null && typeof params !== "object") {
+    if (params !== undefined && params !== null && (typeof params !== "object" || Array.isArray(params))) {
       return isNotif ? null : rpcErr(id, -32602, "Invalid params");
     }
     if (isNotif || method === "notifications/initialized" || method === "notifications/cancelled") return null;
@@ -208,7 +252,11 @@ function createMcpService(opts) {
       const version = SUPPORTED_PROTOCOLS.indexOf(requested) >= 0 ? requested : LATEST_PROTOCOL;
       return rpcOk(id, {
         protocolVersion: version,
-        capabilities: { tools: { listChanged: false } },
+        capabilities: {
+          tools: { listChanged: false },
+          resources: { listChanged: false },
+          prompts: { listChanged: false }
+        },
         serverInfo: { name: SERVER_NAME, title: APP_TITLE, version: String(getVersion() || "1.0.0") },
         instructions: INSTRUCTIONS
       });
@@ -242,7 +290,8 @@ function createMcpService(opts) {
       stats.lastTool = name;
       stats.lastCallAt = Date.now();
       try {
-        const result = await withTimeout(Promise.resolve().then(() => callToolProvider(name, args)), timeoutMs, "工具执行");
+        const ms = name === AGENT_TOOL ? Math.max(timeoutMs, AGENT_TIMEOUT_MS) : timeoutMs;
+        const result = await withTimeout(Promise.resolve().then(() => callToolProvider(name, args)), ms, "工具执行");
         const obj = (result && typeof result === "object" && !Array.isArray(result)) ? result : { result: result === undefined ? null : result };
         const isErr = !!obj.error;
         if (isErr) stats.lastCallError = String(obj.error).slice(0, 200); else stats.lastCallError = "";
@@ -256,8 +305,38 @@ function createMcpService(opts) {
         return rpcOk(id, { content: [{ type: "text", text: JSON.stringify(errObj) }], structuredContent: errObj, isError: true });
       }
     }
-    if (method === "resources/list") return rpcOk(id, { resources: [] });
-    if (method === "prompts/list") return rpcOk(id, { prompts: [] });
+    if (method === "resources/list") {
+      return rpcOk(id, { resources: RESOURCES.map((r) => ({ uri: r.uri, name: r.name, description: r.description, mimeType: "application/json" })) });
+    }
+    if (method === "resources/read") {
+      const uri = params && typeof params.uri === "string" ? params.uri.trim() : "";
+      const r = RESOURCES.find((x) => x.uri === uri);
+      if (!r) return rpcErr(id, -32602, "Unknown resource: " + uri);
+      try {
+        const obj = await withTimeout(Promise.resolve().then(() => callToolProvider(r.tool, r.args)), timeoutMs, "资源读取");
+        const text = JSON.stringify(obj && typeof obj === "object" ? obj : { result: obj === undefined ? null : obj });
+        return rpcOk(id, { contents: [{ uri, mimeType: "application/json", text }] });
+      } catch (e) {
+        return rpcErr(id, -32603, "资源读取失败：" + String(e && e.message || e));
+      }
+    }
+    if (method === "prompts/list") {
+      return rpcOk(id, {
+        prompts: PROMPTS.filter((p) => cfg.agentEnabled !== false || !p.needsAgent)
+          .map((p) => ({ name: p.name, description: p.description, arguments: p.arguments }))
+      });
+    }
+    if (method === "prompts/get") {
+      const name = params && typeof params.name === "string" ? params.name.trim() : "";
+      const p = PROMPTS.find((x) => x.name === name && (cfg.agentEnabled !== false || !x.needsAgent));
+      if (!p) return rpcErr(id, -32602, "Unknown prompt: " + name);
+      const args = (params && params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments)) ? params.arguments : {};
+      for (const a of p.arguments) {
+        if (a.required && !String(args[a.name] || "").trim()) return rpcErr(id, -32602, "Missing required prompt argument: " + a.name);
+      }
+      const text = typeof p.text === "function" ? p.text(args) : p.text;
+      return rpcOk(id, { description: p.description, messages: [{ role: "user", content: { type: "text", text } }] });
+    }
     return rpcErr(id, -32601, "Method not found: " + method);
   }
 
@@ -335,8 +414,10 @@ function createMcpService(opts) {
           endpoint: "http://" + (local ? "127.0.0.1" : remote) + ":" + cfg.port + "/mcp",
           enabled: !!cfg.enabled,
           allow_lan: !!cfg.allowLan,
+          agent_enabled: !!cfg.agentEnabled,
           running: !!(server && server.listening),
           protocol_versions: SUPPORTED_PROTOCOLS,
+          capabilities: ["tools", "resources", "prompts"],
           auth: "Bearer token (see MCP 设置 / mcp-config.json)"
         }
       });
@@ -389,7 +470,7 @@ function createMcpService(opts) {
   function startServer(host, port) {
     return new Promise((resolve, reject) => {
       const srv = http.createServer(onRequest);
-      srv.requestTimeout = 240000;
+      srv.requestTimeout = Math.max(240000, AGENT_TIMEOUT_MS + 30000);
       srv.headersTimeout = 30000;
       srv.keepAliveTimeout = 65000;
       srv.on("connection", (s) => { sockets.add(s); s.on("close", () => sockets.delete(s)); });
@@ -440,7 +521,7 @@ function createMcpService(opts) {
   function getState() {
     return {
       available: true,
-      config: { enabled: !!cfg.enabled, allowLan: !!cfg.allowLan, port: cfg.port, token: cfg.token },
+      config: { enabled: !!cfg.enabled, allowLan: !!cfg.allowLan, agentEnabled: !!cfg.agentEnabled, port: cfg.port, token: cfg.token },
       status: {
         running: !!(server && server.listening),
         host: listenHost,
@@ -470,6 +551,10 @@ function createMcpService(opts) {
       }
       if (patch.enabled !== undefined) cfg.enabled = !!patch.enabled;
       if (patch.allowLan !== undefined) cfg.allowLan = !!patch.allowLan;
+      if (patch.agentEnabled !== undefined) {
+        cfg.agentEnabled = !!patch.agentEnabled;
+        toolCache = [];
+      }
       if (!saveConfig(configFile, cfg)) log("mcp save config failed", configFile);
       await apply();
       return Object.assign({ ok: true }, getState());
@@ -494,5 +579,6 @@ function createMcpService(opts) {
 module.exports = {
   createMcpService, loadConfig, saveConfig, listAddresses, classifyIp,
   genToken, normalizePort, toMcpTool,
-  APP_NAME, APP_TITLE, SERVER_NAME, DEFAULT_PORT, SUPPORTED_PROTOCOLS, LATEST_PROTOCOL, INSTRUCTIONS
+  APP_NAME, APP_TITLE, SERVER_NAME, DEFAULT_PORT, SUPPORTED_PROTOCOLS, LATEST_PROTOCOL, INSTRUCTIONS,
+  AGENT_TOOL, AGENT_TIMEOUT_MS, RESOURCES, PROMPTS
 };

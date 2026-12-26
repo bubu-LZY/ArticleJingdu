@@ -6,10 +6,14 @@
  * · 渲染进程通过 preload 暴露的 window.artDesktop.postJson 走主进程发 Webhook，不受浏览器跨域（CORS）限制。
  * · 本机 MCP 服务（mcp.js）：Streamable HTTP + Bearer Token，监听 0.0.0.0（局域网 / EasyTier / Tailscale 组网）或仅 127.0.0.1；
  *   工具清单与执行全部通过 window.__artMcpBridge 转发到渲染进程里 AI 助手使用的同一套 AI_TOOLS / runAiTool。
+ * · 全局划词翻译（quicklook.js）：任意软件里选中英文后按 Alt+空格（被占用自动回退备用键）→ 读取选中文字 →
+ *   弹出无边框翻译卡片小窗口（加载 app/index.html?quicklook=1），卡片里可直接「＋ 会看 / ＋ 会写」加入生词并同步回主窗口。
  */
 const { app, BrowserWindow, Tray, Menu, nativeImage, dialog, shell, ipcMain, clipboard } = require("electron");
 const mcpLib = require("./mcp.js");
 const webLib = require("./web.js");
+const quicklookLib = require("./quicklook.js");
+const webagentLib = require("./webagent.js");
 const http = require("http");
 const https = require("https");
 const { URL } = require("url");
@@ -49,6 +53,7 @@ let win = null;
 let tray = null;
 let mcpService = null;   /* 本机 MCP 服务（mcp.js） */
 let webService = null;   /* 内置 Web 界面服务（web.js）：浏览器打开与桌面端一致的界面 */
+let quickLook = null;    /* 全局划词翻译（quicklook.js）：Alt+空格 唤起翻译卡片 */
 let isQuitting = false;   // 真正要退出时为 true，close 事件不再拦截
 let quitting = false;     // 退出流程正在进行，避免重复弹窗
 let trayHintShown = false;
@@ -140,19 +145,45 @@ function showTrayHint() {
 }
 
 /* ============ 托盘 ============ */
-function createTray() {
-  let img = nativeImage.createFromPath(path.join(__dirname, "assets", "tray.png"));
-  if (img.isEmpty()) img = nativeImage.createFromPath(path.join(__dirname, "assets", "icon.ico"));
-  tray = new Tray(img);
-  tray.setToolTip(APP_TITLE + "（点击打开，右键退出）");
+function trayBalloon(title, content) {
+  try { if (tray) tray.displayBalloon({ title: title || APP_TITLE, content: String(content || ""), iconType: "info" }); } catch (e) { }
+}
+function openSettingsFromMain(pane) {
+  showWin();
+  const run = () => { try { win.webContents.executeJavaScript("try{window.__artOpenSettings&&window.__artOpenSettings(" + JSON.stringify(String(pane || "")) + ")}catch(e){}", true).catch(() => { }); } catch (e) { } };
+  try { if (win && !win.isDestroyed() && !win.webContents.isLoading()) setTimeout(run, 80); else if (win) win.webContents.once("did-finish-load", () => setTimeout(run, 120)); } catch (e) { }
+}
+function buildTrayMenu() {
+  if (!tray) return;
+  const ql = quickLook ? quickLook.state() : null;
+  const qlLab = "全局划词翻译（" + (ql && ql.activeHotkey ? quicklookLib.hotkeyLabel(ql.activeHotkey) : "Alt+空格") + "）";
+  tray.setToolTip(APP_TITLE + "（点击打开，右键菜单可退出）" + (ql && ql.enabled && ql.activeHotkey ? " · 划词快捷键 " + quicklookLib.hotkeyLabel(ql.activeHotkey) : ""));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "显示主窗口", click: () => showWin() },
+    { label: "设置…", click: () => openSettingsFromMain("") },
+    { type: "separator" },
+    {
+      label: qlLab, type: "checkbox", checked: !!(ql && ql.enabled),
+      click: (mi) => {
+        if (!quickLook) return;
+        const st = quickLook.update({ enabled: !!mi.checked });
+        buildTrayMenu();
+        if (st.enabled && st.activeHotkey) trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "。在任意软件里选中英文后按下即可弹出翻译卡片。");
+        else if (st.enabled) trayBalloon(APP_TITLE, "全局划词翻译没能开启：" + (st.error || "快捷键注册失败"));
+      }
+    },
     { type: "separator" },
     { label: "导出当前生词…", click: () => trayExport() },
     { label: "复制 MCP 配置（本机地址）", click: () => trayCopyMcp() },
     { type: "separator" },
     { label: "退出（真正退出）", click: () => requestQuit() }
   ]));
+}
+function createTray() {
+  let img = nativeImage.createFromPath(path.join(__dirname, "assets", "tray.png"));
+  if (img.isEmpty()) img = nativeImage.createFromPath(path.join(__dirname, "assets", "icon.ico"));
+  tray = new Tray(img);
+  buildTrayMenu();
   tray.on("click", () => showWin());
   tray.on("double-click", () => showWin());
 }
@@ -270,6 +301,7 @@ async function trayExport() {
 function finishQuit() {
   dbg("finishQuit");
   isQuitting = true;
+  try { if (quickLook) quickLook.stop(); } catch (e) { }
   try { if (mcpService) mcpService.stop(); } catch (e) { }
   try { if (webService) webService.stop(); } catch (e) { }
   try { if (tray) tray.destroy(); } catch (e) { }
@@ -491,12 +523,43 @@ function initWeb() {
     clearKv: webClearKv,
     proxyAllowed: webProxyAllowed,
     postJson: postJson,
+    agent: webagentLib,
     mcp: mcpCtl()
   });
   return webService.start().then((st) => {
     dbg("web started", st && st.status && (st.status.running ? (st.status.host + ":" + st.status.port) : st.status.error));
     return st;
   }).catch((e) => { dbg("web start error", e && e.message ? e.message : String(e)); return null; });
+}
+
+/* ============ 全局划词翻译（quicklook.js）：Alt+空格 在任意软件里唤起翻译卡片 ============ */
+function initQuickLook() {
+  quickLook = quicklookLib.createQuickLook({
+    appDir: __dirname,
+    htmlFile: path.join(__dirname, "app", "index.html"),
+    cfgFile: path.join(app.getPath("userData"), "quicklook-config.json"),
+    isQuitting: () => isQuitting,
+    log: (...a) => dbg("ql", ...a),
+    onVocabChanged: () => {
+      /* 卡片里加入 / 修改了生词：让主窗口重新读取 localStorage 里的生词，避免主窗口内存里的旧列表把它覆盖掉 */
+      try {
+        if (win && !win.isDestroyed() && !win.webContents.isLoading()) {
+          win.webContents.executeJavaScript("try{window.__artRemoteSync&&window.__artRemoteSync('art_vocab_v1');}catch(e){}", true).catch(() => { });
+        }
+      } catch (e) { }
+    },
+    onOpenSettings: (pane) => openSettingsFromMain(pane || "ai"),
+    onStateChanged: () => { try { buildTrayMenu(); } catch (e) { } }
+  });
+  quickLook.bindIpc();
+  const ok = quickLook.register();
+  const st = quickLook.state();
+  dbg("quicklook init", ok, st.activeHotkey, st.error);
+  if (st.enabled && st.fallback) {
+    trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "（原快捷键 " + quicklookLib.hotkeyLabel(st.hotkey) + " 被其它程序占用，已自动改用备用快捷键；可在「设置 → 全局划词翻译」里查看）");
+  }
+  /* 仅自动化测试用（平时不设这些环境变量）：直接打开划词卡片，不走模拟 Ctrl+C */
+  if (process.env.ART_TEST_QL_TEXT) setTimeout(() => { try { quickLook.openPopup(process.env.ART_TEST_QL_TEXT); } catch (e) { } }, 1800);
 }
 
 function registerIpc() {
@@ -534,6 +597,24 @@ function registerIpc() {
     try { clipboard.writeText(String(text || "")); return { ok: true }; }
     catch (err) { return { ok: false, error: String((err && err.message) || err) }; }
   });
+  /* Agent 后台联网与本地文档读取 */
+  ipcMain.handle("art-http-get", async (e, url, opts) => {
+    try { return await webagentLib.httpGet(String(url || ""), opts && typeof opts === "object" ? opts : {}); }
+    catch (err) { return { error: String((err && err.message) || err) }; }
+  });
+  ipcMain.handle("art-http-post", async (e, url, body, headers, timeout) => {
+    try { return await webagentLib.httpPost(String(url || ""), body, headers, timeout); }
+    catch (err) { return { error: String((err && err.message) || err) }; }
+  });
+  ipcMain.handle("art-browser-fetch", async (e, url, opts) => {
+    try { return await webagentLib.browserFetch(String(url || ""), opts && typeof opts === "object" ? opts : {}); }
+    catch (err) { return { error: String((err && err.message) || err) }; }
+  });
+  ipcMain.handle("art-read-local-file", (e, filePath) => {
+    try { return webagentLib.readLocalFile(String(filePath || "")); }
+    catch (err) { return { error: String((err && err.message) || err) }; }
+  });
+  ipcMain.handle("art-pick-file", () => webagentLib.pickFile());
 }
 
 /* ============ 应用生命周期 ============ */
@@ -556,6 +637,7 @@ if (!gotLock) {
     registerIpc();
     createWindow();
     createTray();
+    initQuickLook();
     initMcp();
     initWeb();
     app.on("activate", () => showWin());
