@@ -239,79 +239,76 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 #content .orig .wordcur.has-vw mark.vw-r{background:var(--tag-write-bg);color:var(--tag-write-ink);box-shadow:inset 0 -3px 0 var(--tag-write-line)}
 #content .orig .wordcur.has-vw mark.vw-y{background:var(--tag-rec-bg);box-shadow:inset 0 -2px 0 #e6a700}
 
-/* ===== 气泡卡片 #pop ===== */
-#pop{position:fixed;z-index:62;max-width:344px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--sh-2);padding:12px 14px;display:none;font-size:12px;line-height:1.6;color:var(--ink)}
-#pop.wide{max-width:448px}
-#pop .sel{font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:6px;white-space:normal;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;max-height:86px;line-height:1.55;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
-#pop.wide .sel{max-width:420px}
-#pop .pbody{max-height:300px;overflow:auto;padding-right:2px;scrollbar-width:thin}
-#pop.wide .pbody{max-height:min(480px,72vh)}
-#pop .pop-tbl{display:grid;grid-template-columns:minmax(96px,34%) 48px 1fr;gap:0;align-items:stretch;margin-top:5px;border:1px solid var(--line-2);border-radius:6px;overflow:hidden;background:var(--surface)}
-#pop .pop-tbl>div{min-width:0;word-break:break-word;padding:6px 8px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
-#pop .pop-tbl>div:nth-child(3n){border-right:0}
-#pop .pop-tbl>div:nth-last-child(-n+3){border-bottom:0}
-#pop .pop-tbl-h{margin-top:0;background:var(--surface-2);font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
-#pop .pop-tbl-h>div{padding:5px 8px;border-bottom:1px solid var(--line-2)}
-#pop .pop-tbl-h>div:nth-last-child(-n+3){border-bottom:1px solid var(--line-2)}
-#pop .pop-tbl .pt-w{font-size:13.5px;font-weight:700;color:var(--accent);line-height:1.45}
-#pop .pop-tbl .pt-pos{font-size:11px;color:var(--ink-2);font-weight:600;line-height:1.6}
-#pop .pop-tbl .pt-mean{font-size:12px;color:var(--ink);line-height:1.65}
-#pop .pop-tbl .pt-mean .mean{font-size:12px;margin:0}
-#pop .pop-tbl .pt-mean .note{margin-top:3px}
-#pop .tag-btns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px}
-#pop .tb-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:6px;min-height:22px;padding:0 7px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3;white-space:nowrap;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
+/* ===== 气泡卡片 #pop（翻译卡片样式：与试卷站 8788 卡片一致，左侧保留目录） ===== */
+#pop{position:fixed;z-index:62;max-width:444px;background:#fff;border:1px solid #d9d0c0;border-radius:10px;box-shadow:0 6px 22px rgba(40,30,20,.16);padding:8px 11px;display:none;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:12px;line-height:1.6;color:var(--ink)}
+#pop.wide{max-width:532px}
+#pop .sel{font-size:10px;color:var(--muted);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#pop .pbody{max-height:250px;overflow:auto;padding-right:2px;scrollbar-width:thin}
+#pop.wide .pbody{max-height:390px}
+#pop .pop-main{display:flex;align-items:flex-start;gap:10px;min-height:0}
+#pop .pop-toc{flex:none;width:84px;display:flex;flex-direction:column;gap:2px;border-right:1px dashed #e5ddcd;padding-right:7px;max-height:250px;overflow:auto;scrollbar-width:thin}
+#pop.wide .pop-toc{max-height:390px}
+#pop .toc-btn{display:block;width:100%;text-align:left;border:0;border-left:2px solid transparent;background:transparent;color:var(--muted);border-radius:0 6px 6px 0;padding:4px 4px 4px 6px;font-size:11.5px;font-weight:600;line-height:1.4;cursor:pointer;font-family:inherit;white-space:normal;word-break:break-word;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
+#pop .toc-btn:hover{background:#f6f2ea;color:var(--ink)}
+#pop .toc-btn.on{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:700}
+#pop .psec{margin-top:10px;padding-top:8px;border-top:1px dashed #e5ddcd}
+#pop .psec:first-child{margin-top:0;padding-top:0;border-top:0}
+#pop .psec::before{content:attr(data-toc);display:block;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.4px;line-height:1.4;margin-bottom:5px;padding-left:7px;border-left:3px solid var(--accent)}
+#pop .psec>.sec:first-child{margin-top:0}
+#pop .ai-chunk-sec .ai-look-exh{margin-bottom:5px}
+#pop .tag-btns{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px}
+#pop .tb-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#faf8f3;color:var(--muted);border-radius:5px;min-height:20px;padding:0 6px;font-size:10.5px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.3;white-space:nowrap;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
 #pop .tb-btn:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 #pop .tb-btn.tb-rec.on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
 #pop .tb-btn.tb-write.on{background:#f2625f;border-color:var(--tag-write-line);color:#fff;font-weight:700}
-#pop .sent-chip-mean{display:inline;color:var(--ink-2);font-weight:600}
+/* 短语搭配 / 难词释义：一行一个词条（卡片式浅底，无表格边框） */
+#pop .chip-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;width:100%;max-width:100%;font-size:11.5px;color:#4a453d;background:#f6f2ea;border:1px solid transparent;border-radius:5px;padding:2px 6px;line-height:1.55;cursor:default}
+#pop .chip-row>.chip-row-t{flex:1;min-width:0;word-break:break-word}
+#pop .chip-row b{font-weight:700;color:var(--ink);margin-right:4px}
+#pop .chip-row .ph{font-size:10.5px;font-weight:400;color:var(--muted);margin-left:4px}
+#pop .chip-row-m{color:#4a453d}
+#pop .chip-row .tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
+#pop .chip-row .say-inline{margin-left:4px;vertical-align:0}
+#pop .chip-row .say-inline button{min-height:18px;padding:0 4px;font-size:10px}
 /* 条目尾部固定的「会看 / 会写」双按钮：文字在左自适应换行，按钮固定在最右不换行 */
 #pop .tail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
 #pop .tail-row>.tail-main{flex:1;min-width:0}
 #pop .tail-row>.sent-chip-mean{flex:1;min-width:0}
 #pop .tail-row>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
-#pop .ai-look-ph-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:3px;padding-left:6px;border-left:2px solid var(--line-2)}
-#pop .ai-look-ph-it>.ph-t{flex:1;min-width:0;line-height:1.55;word-break:break-word}
+#pop .ai-look-ph-it{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:2px;padding-left:6px;border-left:2px solid #e5ddcd}
+#pop .ai-look-ph-it>.ph-t{flex:1;min-width:0;line-height:1.55;word-break:break-word;font-size:11.5px}
 #pop .ai-look-ph-it>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
 #pop .say-inline{display:inline-flex;align-items:center;gap:3px;margin-left:6px;vertical-align:1px}
-#pop .say-inline button{display:inline-flex;align-items:center;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:5px;padding:0 5px;min-height:19px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4}
-#pop .say-inline button:hover{background:#e0f1dc;border-color:#7cc98a;color:#175a24}
-#pop .say-inline button.playing{background:var(--sel-line);border-color:var(--sel-line);color:#fff}
-#pop .psec[data-toc="意群"]{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px}
-#pop .psec[data-toc="所在句译文"]{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
-#pop .psec[data-toc="所在句译文"] .sec-h{margin-bottom:2px}
-#pop .ai-chunk-sec .ai-look-exh{margin-bottom:6px}
-#pop .ai-chunk .pop-tbl{margin-top:0}
-#pop .ai-chunk .pt-w{font-size:12px;color:var(--ink)}
-#pop .ai-chunk-m{color:var(--ink-2);font-size:11.5px;line-height:1.55}
-#pop .pt-mean .chip{font-size:11.5px;padding:2px 8px}
-#pop .pt-mean .chip:hover{background:var(--accent-soft);border-color:var(--accent)}
-#pop .sec{margin-top:10px}
+#pop .say-inline button{display:inline-flex;align-items:center;border:1px solid #a9d9b0;background:#f1f9ef;color:#1f6b2c;border-radius:4px;padding:0 4px;min-height:18px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1.4}
+#pop .say-inline button:hover{background:#e3f4e0;border-color:#7cc98a;color:#175a24}
+#pop .say-inline button.playing{background:#2f9e44;border-color:#2f9e44;color:#fff}
+#pop .sec{margin-top:7px}
 #pop .sec:first-child{margin-top:0}
-#pop .sec-h{font-size:var(--fs-xs);color:var(--muted);margin-bottom:5px;font-weight:700;letter-spacing:.03em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#pop .chips{display:flex;flex-wrap:wrap;gap:5px 6px}
-#pop .chip{display:inline-flex;align-items:baseline;max-width:100%;font-size:11.5px;color:var(--ink-2);background:var(--surface-3);border-radius:7px;padding:2px 8px;line-height:1.6;cursor:pointer;border:1px solid transparent;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
-#pop .chip:hover{border-color:var(--line-2);background:var(--surface)}
-#pop .chip b{font-weight:700;color:var(--ink);margin-right:5px}
+#pop .sec-h{font-size:10px;color:var(--muted);margin-bottom:4px;font-weight:600;letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pop .chips{display:flex;flex-direction:column;gap:4px}
+#pop .chip{display:inline-flex;align-items:baseline;max-width:100%;font-size:11.5px;color:#4a453d;background:#f6f2ea;border-radius:5px;padding:1px 6px;line-height:1.55;cursor:pointer;border:1px solid transparent;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
+#pop .chip:hover{border-color:#c9bfae;background:#fff}
+#pop .chip b{font-weight:700;color:var(--ink);margin-right:4px}
 #pop .chip.on{background:#eaf7e7;border-color:#7cc98a}
 #pop .chip.tg-rec{background:#fff3c4;border-color:var(--tag-rec-line)}
 #pop .chip.tg-write{background:#ffcdc6;border-color:var(--tag-write-line);color:var(--tag-write-ink)}
-#pop .zh-line{font-size:12.5px;line-height:1.7;color:var(--ink);margin:2px 0 4px;word-break:break-word}
-#pop .zh-line.ol{color:var(--ink);font-weight:500}
-#pop .zh-line.ref{font-size:11.5px;color:var(--muted)}
-#pop .word{font-size:15.5px;font-weight:700;color:var(--accent);line-height:1.35;word-break:break-word}
-#pop .word .ph{font-size:var(--fs-xs);font-weight:400;color:var(--muted);margin-left:6px}
-#pop .parts{display:flex;flex-wrap:wrap;gap:5px 6px;margin:6px 0 2px}
-#pop .pt{font-size:11.5px;color:var(--ink-2);background:var(--surface-3);border-radius:6px;padding:1px 7px;line-height:1.55}
-#pop .pt b{font-weight:700;color:var(--ink);margin-right:5px}
-#pop .mean{line-height:1.6;font-size:12px;margin-top:3px}
-#pop .note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.55}
-#pop .note.infl{color:var(--ok);background:var(--ok-bg);border-radius:5px;padding:1px 7px;display:inline-block;line-height:1.55}
-#pop .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-#pop .acts button{display:inline-flex;align-items:center;min-height:28px;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:0 9px;font-size:var(--fs-xs);font-weight:600;cursor:pointer;color:var(--ink-2);font-family:inherit;line-height:1.4;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
-#pop .acts button:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-#pop .acts button.say{color:var(--ok);border-color:var(--ok-line);background:var(--ok-bg)}
-#pop .acts button.say:hover{background:#e0f1dc;border-color:#7cc98a;color:#175a24}
-#pop .acts button.say.playing{background:var(--sel-line);border-color:var(--sel-line);color:#fff}
+#pop .zh-line{font-size:12.5px;line-height:1.65;color:#2a2722;margin:1px 0 3px;word-break:break-word}
+#pop .zh-line.ol{font-size:12.5px;line-height:1.65;color:#1a1713;font-weight:500}
+#pop .zh-line.ref{font-size:11.5px;color:#6b6459}
+#pop .word{font-size:15px;font-weight:700;color:var(--accent);line-height:1.3;word-break:break-word}
+#pop .word .ph{font-size:11px;font-weight:400;color:var(--muted);margin-left:6px}
+#pop .parts{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 2px}
+#pop .pt{font-size:11.5px;color:#4a453d;background:#f6f2ea;border-radius:5px;padding:1px 6px;line-height:1.5}
+#pop .pt b{font-weight:700;color:var(--ink);margin-right:4px}
+#pop .mean{line-height:1.55;font-size:12px;margin-top:2px}
+#pop .note{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.55}
+#pop .note.infl{color:#1f6b2c;background:#eef8ec;border-radius:4px;padding:1px 6px;display:inline-block;font-size:10.5px;line-height:1.5}
+#pop .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#pop .acts button{display:inline-flex;align-items:center;border:1px solid var(--line);background:#faf8f3;border-radius:5px;padding:2px 7px;font-size:10px;cursor:pointer;color:var(--muted);font-family:inherit;line-height:1.5;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+#pop .acts button:hover{color:var(--accent);border-color:var(--accent)}
+#pop .acts button.say{color:#1f6b2c;border-color:#a9d9b0;background:#f1f9ef}
+#pop .acts button.say:hover{background:#e3f4e0;border-color:#7cc98a;color:#175a24}
+#pop .acts button.say.playing{background:#2f9e44;border-color:#2f9e44;color:#fff}
 #pop .acts button.vrec{color:var(--tag-rec-ink);border-color:var(--tag-rec-line);background:#fff8db}
 #pop .acts button.vrec:hover{background:#fff1b8;border-color:#d1a300;color:#5a4000}
 #pop .acts button.vrec.on{background:#ffd84d;border-color:#d1a300;color:#4a3500;font-weight:700}
@@ -321,62 +318,61 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 #pop .acts button[data-act="aiattach"]{color:var(--accent);border-color:#e3c1b5;background:var(--accent-soft)}
 #pop .acts button[data-act="aiattach"]:hover{background:#f2dcd3;border-color:var(--accent)}
 #pop .ol-box{margin-top:4px}
-#pop .ol-st{font-size:var(--fs-xs);color:var(--warn);line-height:1.6}
-#pop .ol-st.fail{color:var(--danger);background:var(--danger-bg);border-radius:5px;padding:1px 7px;display:inline-block}
-#pop .ol-mean{font-size:12.5px;line-height:1.7;color:var(--ink);font-weight:500;white-space:pre-wrap;word-break:break-word}
-#pop .ol-src{font-size:var(--fs-xs);color:var(--muted);margin-top:3px;line-height:1.55}
-#pop .ol-src b{color:var(--ok);font-weight:600}
-/* 弹出卡片内的翻译数据源 tab（替代原顶栏切换：卡片里只显示所选单个数据源的结果） */
-#pop .ol-srcs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin:2px 0 6px;padding:3px;background:var(--surface-3);border:1px solid var(--line);border-radius:9px;max-width:100%}
-#pop .ol-srcs-lab{font-size:11.5px;color:var(--muted);white-space:nowrap;margin:0 3px 0 4px;line-height:1;flex:none}
-#pop .ol-src{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:7px;padding:0 8px;height:26px;font-size:12px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;font-family:inherit;max-width:100%;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
-#pop .ol-src:hover{color:var(--ink)}
-#pop .ol-src.on{background:var(--surface);border-color:var(--line);color:var(--accent);box-shadow:var(--sh-1)}
-#pop .ol-src .dot{width:6px;height:6px;border-radius:50%;background:var(--line-2);flex:none}
-#pop .ol-src.ok .dot{background:var(--sel-line)}
-#pop .ol-src.bad .dot{background:var(--danger-line)}
-#pop .ol-src.on.ok .dot{background:var(--sel-line)}
-#pop .ol-src.on.bad .dot{background:var(--danger)}
+#pop .ol-st{font-size:10.5px;color:#8a6d3b;line-height:1.6}
+#pop .ol-st.fail{color:#9a5b2a;background:#fdf3e7;border-radius:4px;padding:1px 6px;display:inline-block}
+#pop .ol-mean{font-size:12.5px;line-height:1.65;color:#1a1713;font-weight:500;white-space:pre-wrap;word-break:break-word}
+#pop .ol-src{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.55}
+#pop .ol-src b{color:#1f6b2c;font-weight:600}
+/* 弹出卡片内的翻译数据源 tab（卡片内切换单个数据源的结果） */
+#pop .ol-srcs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;margin:0 0 5px;padding:2px 3px;background:#f6f2ea;border:1px solid #e5ddcd;border-radius:6px;max-width:100%}
+#pop .ol-srcs-lab{font-size:10px;color:var(--muted);white-space:nowrap;margin:0 3px 0 4px;line-height:1;flex:none}
+#pop button.ol-src{display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:5px;padding:0 7px;height:22px;font-size:11px;font-weight:600;line-height:1;cursor:pointer;white-space:nowrap;font-family:inherit;max-width:100%;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+#pop button.ol-src:hover{color:var(--ink)}
+#pop button.ol-src.on{background:#fff;border-color:#e5ddcd;color:var(--accent);box-shadow:var(--sh-1)}
+#pop button.ol-src .dot{width:6px;height:6px;border-radius:50%;background:#cfc7b8;flex:none}
+#pop button.ol-src.ok .dot{background:#2f9e44}
+#pop button.ol-src.bad .dot{background:#f0aaa4}
+#pop button.ol-src.on.ok .dot{background:#2f9e44}
+#pop button.ol-src.on.bad .dot{background:#a3140b}
 #pop .ol-res{min-width:0}
-#pop .ol-cfg{margin-top:5px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:7px;padding:0 10px;height:28px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;display:inline-flex;align-items:center}
+#pop .ol-cfg{margin-top:4px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:5px;padding:0 8px;height:24px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;line-height:1;display:inline-flex;align-items:center}
 #pop .ol-cfg:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 #pop .ol-alts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#pop .ol-alts .ol-cfg{margin-top:5px;background:transparent;color:var(--accent);border-color:var(--accent)}
+#pop .ol-alts .ol-cfg{margin-top:4px;background:transparent;color:var(--accent);border-color:var(--accent)}
 #pop .ol-alts .ol-cfg:hover{background:var(--accent);color:var(--on-accent)}
-#pop .ol-rel{margin-top:2px;color:var(--muted)}
-#pop .ol-fb{font-size:var(--fs-xs);color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:1px 6px;margin-top:4px;display:inline-block;line-height:1.5}
-#pop .ld{display:inline-block;width:10px;height:10px;border:1.5px solid var(--line-2);border-top-color:var(--sel-line);border-radius:50%;animation:olspin .8s linear infinite;vertical-align:-1px;margin-right:5px}
+#pop .ol-rel{margin-top:1px;color:#6b6459}
+#pop .ol-fb{font-size:10px;color:#8a6d3b;background:#fdf3e7;border-radius:4px;padding:1px 6px;margin-top:3px;display:inline-block;line-height:1.5}
+#pop .ld{display:inline-block;width:9px;height:9px;border:1.5px solid #c9bfae;border-top-color:#2f9e44;border-radius:50%;animation:olspin .8s linear infinite;vertical-align:-1px;margin-right:4px}
 @keyframes olspin{to{transform:rotate(360deg)}}
-#pop .loc.waiting{opacity:.45}
-#pop .ref-box{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
-#pop .note.ref-h{margin-top:0;margin-bottom:2px;font-weight:600}
+#pop .loc.waiting{opacity:.42}
+#pop .ref-box{border-top:1px dashed #e5ddcd;margin-top:5px;padding-top:4px}
+#pop .note.ref-h{margin-top:0;margin-bottom:1px;font-weight:600}
 #pop .word .say-inline{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
-#pop .word .say-inline button{display:inline-flex;align-items:center;border:1px solid var(--ok-line);background:var(--ok-bg);color:var(--ok);border-radius:6px;padding:0 7px;min-height:24px;font-size:var(--fs-xs);font-weight:600;line-height:1.4;cursor:pointer;font-family:inherit;white-space:nowrap}
-#pop .word .say-inline button:hover{background:#e0f1dc;border-color:#7cc98a}
-#pop .word .say-inline button.playing{background:var(--sel-line);border-color:var(--sel-line);color:#fff}
 
 /* ===== 句子内手动选词合并短语 ===== */
-#pop .mt-tip{font-weight:400;color:var(--muted);font-size:var(--fs-xs);letter-spacing:0;margin-left:4px}
-#pop .mtoks{font-family:var(--font-read);font-size:12.5px;line-height:2.15;color:var(--ink-2);background:var(--surface-2);border:1px dashed var(--line-2);border-radius:8px;padding:6px 10px;user-select:none}
-#pop .mtok{cursor:pointer;border-radius:5px;padding:1px 3px;transition:background var(--dur-1) var(--ease)}
+#pop .mt-tip{font-weight:400;color:var(--muted);font-size:10px;letter-spacing:0;margin-left:0;display:inline-block;line-height:1.55}
+#pop .mt-tip-row{margin-bottom:4px}
+#pop .mtoks{font-family:inherit;font-size:12.5px;line-height:2;color:#2a2722;background:#faf7f1;border:1px dashed #e5ddcd;border-radius:5px;padding:5px 8px;user-select:none}
+#pop .mtok{cursor:pointer;border-radius:4px;padding:1px 3px;transition:background var(--dur-1) var(--ease)}
 #pop .mtok:hover{background:#e9f3e6}
 #pop .mtok.on{background:var(--sel);box-shadow:0 0 0 1.5px var(--sel-line);color:var(--sel-ink);font-weight:700}
-#pop .mt-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
-#pop .mt-prev{flex:1;min-width:120px;font-size:var(--fs-xs);color:var(--muted);line-height:1.5;word-break:break-word}
-#pop .mt-go{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:7px;min-height:28px;padding:0 11px;font-size:var(--fs-xs);font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .mt-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}
+#pop .mt-prev{flex:1;min-width:120px;font-size:10px;color:var(--muted);line-height:1.5;word-break:break-word}
+#pop .mt-go{display:inline-flex;align-items:center;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:5px;min-height:24px;padding:0 9px;font-size:10.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .mt-go:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 #pop .mt-go-w{border-color:var(--tag-write-line);background:var(--tag-write-bg,var(--tag-write-line));color:var(--tag-write-ink,#fff)}
 #pop .mt-go-w:hover{filter:brightness(.96)}
 #pop .mt-go:disabled{opacity:.4;cursor:not-allowed}
-#pop .mt-clr{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;min-height:28px;padding:0 9px;font-size:var(--fs-xs);cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .mt-clr{display:inline-flex;align-items:center;border:1px solid var(--line);background:#faf8f3;color:var(--muted);border-radius:5px;min-height:24px;padding:0 8px;font-size:10.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .mt-clr:hover{border-color:var(--line-2);color:var(--ink-2)}
 #pop .mt-clr:disabled{opacity:.4;cursor:not-allowed}
 
 /* ===== 弹窗通用（生词积累 / 手动添加 / 大模型设置） ===== */
-#vocabPanel,#vEdit,#aiCfg,#mcpCfg{position:fixed;inset:0;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:44px 20px 24px}
+#vocabPanel,#vEdit,#aiCfg,#mcpCfg,#logCfg{position:fixed;inset:0;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:44px 20px 24px}
 #vocabPanel{z-index:60}
 #vEdit,#aiCfg,#mcpCfg{z-index:70;padding:48px 18px 24px}
-#vocabPanel.open,#vEdit.open,#aiCfg.open,#mcpCfg.open{display:flex}
+#logCfg{z-index:80;padding:48px 18px 24px}
+#vocabPanel.open,#vEdit.open,#aiCfg.open,#mcpCfg.open,#logCfg.open{display:flex}
 
 /* 生词积累面板 */
 .vocab-box{width:min(1180px,100%);max-height:calc(100vh - 68px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3);display:flex;flex-direction:column;overflow:hidden}
@@ -852,86 +848,86 @@ body.note-open #notePanel{display:flex}
 
 /* ===== 气泡内 AI 精读 ===== */
 #pop .ai-sec .ai-ins-h{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-#pop .ai-ins-re,#pop .ai-ins-link{border:0;background:none;color:var(--accent);font-size:var(--fs-xs);font-weight:600;cursor:pointer;padding:0 2px;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
+#pop .ai-ins-re,#pop .ai-ins-link{border:0;background:none;color:var(--accent);font-size:10px;font-weight:600;cursor:pointer;padding:0 2px;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
 #pop .ai-ins-re:hover,#pop .ai-ins-link:hover{color:var(--accent-hover)}
-#pop .ai-ins-fail{font-size:var(--fs-xs);color:var(--muted);line-height:1.6;background:var(--surface-2);border:1px dashed var(--line-2);border-radius:8px;padding:6px 9px;word-break:break-word}
-#pop .ai-ins-fail b{color:var(--ink-2)}
-#pop .ai-ins-load{font-size:var(--fs-xs);color:var(--muted);background:var(--surface-2);border-radius:8px;padding:6px 9px;line-height:1.6}
-#pop .ai-ins-grp{margin-top:8px}
+#pop .ai-ins-fail{font-size:10.5px;color:#9a5b2a;line-height:1.6;background:#fdf3e7;border-radius:4px;padding:2px 6px;word-break:break-word}
+#pop .ai-ins-fail b{color:#9a5b2a}
+#pop .ai-ins-load{font-size:10.5px;color:#1f6b2c;background:#f1f9ef;border-radius:4px;padding:2px 6px;line-height:1.6}
+#pop .ai-ins-grp{margin-top:6px}
 #pop .ai-ins-grp:first-of-type{margin-top:0}
-#pop .ai-ins-sh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;flex-wrap:wrap}
-#pop .ai-ins-sh em{font-style:normal;font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.03em;margin-right:auto}
-#pop .ai-ins-all{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:24px;font-size:var(--fs-xs);font-weight:600;padding:0 9px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .ai-ins-sh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+#pop .ai-ins-sh em{font-style:normal;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-right:auto}
+#pop .ai-ins-all{display:inline-flex;align-items:center;border:1px solid var(--line);background:#faf8f3;color:var(--accent);border-radius:5px;min-height:20px;font-size:10px;font-weight:600;padding:0 7px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .ai-ins-all:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-ins-all[data-aiins-tag="write"]{color:var(--tag-write-ink);border-color:var(--tag-write-line)}
 #pop .ai-ins-all[data-aiins-tag="write"]:hover{background:var(--tag-write-bg,var(--tag-write-line))}
-#pop .ai-chip{display:flex;width:100%;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;cursor:default;padding:4px 8px}
-#pop .ai-chip>.ai-chip-t{flex:1;min-width:0;line-height:1.6;word-break:break-word}
+#pop .ai-chip{display:flex;width:100%;flex-wrap:nowrap;align-items:flex-start;justify-content:space-between;gap:6px;cursor:default;padding:3px 6px}
+#pop .ai-chip>.ai-chip-t{flex:1;min-width:0;line-height:1.55;word-break:break-word;font-size:11.5px}
 #pop .ai-chip .tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
-#pop .ai-ins-gram .ai-ins-ul{margin:2px 0 0;padding-left:18px;font-size:11.5px;line-height:1.65;color:var(--ink-2)}
-#pop .ai-ins-ul li{margin:3px 0}
+#pop .ai-ins-gram .ai-ins-ul{margin:2px 0 0;padding-left:16px;font-size:11.5px;line-height:1.6;color:#3d3830}
+#pop .ai-ins-ul li{margin:2px 0}
 #pop .ai-ins-ul b{color:var(--ink)}
-#pop .ai-ins-tip{font-size:var(--fs-xs);color:var(--muted);margin-top:8px;line-height:1.5}
+#pop .ai-ins-tip{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
 /* AI 大模型查询结果：词性 / 音标 / 用法 / 参考例句（短语与整句可加入生词积累） */
-#pop .ai-pos{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px;line-height:1.55;vertical-align:1px}
-#pop .ai-look{margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
-#pop .ai-look-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+#pop .ai-pos{display:inline-block;font-size:10px;font-weight:600;color:#1f6b2c;background:#eef8ec;border-radius:3px;padding:0 4px;line-height:1.55;vertical-align:1px}
+#pop .ai-look{margin-top:6px;border-top:1px dashed #e5ddcd;padding-top:5px}
+#pop .ai-look-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:11px;color:#6b6459;line-height:1.6}
 /* AI 原形 / 其他词性词形表（单词 / 短语卡片） */
-#pop .ai-word-info{margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-#pop .ai-word-h{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
-#pop .ai-base{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;font-size:11.5px;line-height:1.55;margin-bottom:4px}
-#pop .ai-base-lab{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 5px}
-#pop .ai-base b{color:var(--ink);font-size:12.5px;font-weight:700}
-#pop .ai-base-note{font-size:11px;color:var(--muted)}
-#pop .ai-forms-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11.5px;line-height:1.5}
-#pop .ai-forms-tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);padding:2px 4px;border-bottom:1px solid var(--line-2);letter-spacing:.02em}
+#pop .ai-word-info{margin-top:5px;background:#faf7f1;border:1px solid #e5ddcd;border-radius:5px;padding:5px 7px}
+#pop .ai-word-h{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-bottom:3px}
+#pop .ai-base{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font-size:11px;line-height:1.5;margin-bottom:3px}
+#pop .ai-base-lab{font-size:10px;font-weight:600;color:#1f6b2c;background:#eef8ec;border-radius:3px;padding:0 4px}
+#pop .ai-base b{color:var(--ink);font-size:11.5px;font-weight:700}
+#pop .ai-base-note{font-size:10.5px;color:var(--muted)}
+#pop .ai-forms-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.5}
+#pop .ai-forms-tbl th{text-align:left;font-size:10px;font-weight:600;color:var(--muted);padding:2px 4px;border-bottom:1px solid #e5ddcd;letter-spacing:.02em}
 #pop .ai-forms-tbl th:first-child{width:30%}
 #pop .ai-forms-tbl th:nth-child(2){width:20%}
-#pop .ai-forms-tbl td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+#pop .ai-forms-tbl td{padding:2px 4px;border-bottom:1px solid #eee7da;vertical-align:top;word-break:break-word}
 #pop .ai-forms-tbl tr:last-child td{border-bottom:0}
 #pop .ai-forms-tbl .fw{font-weight:700;color:var(--ink)}
-#pop .ai-forms-tbl .fp{color:var(--accent);font-weight:600;font-size:11px}
-#pop .ai-forms-tbl .fm{color:var(--ink-2)}
-#pop .ai-forms-tbl .fnote{display:block;font-size:11px;color:var(--muted);margin-top:1px}
-#pop .ai-look-meta .ph{font-size:11.5px;color:var(--muted)}
-#pop .ai-look-usage{color:var(--ink-2)}
-#pop .ai-look-exs{margin-top:6px}
-#pop .ai-look-exh{font-size:var(--fs-xs);font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:4px}
-#pop .ai-look-exh span{font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
-#pop .ai-look-item{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:5px}
-#pop .ai-look-en{font-size:12px;color:var(--ink);line-height:1.6;font-weight:500;word-break:break-word}
-#pop .ai-look-say{border:0;background:none;color:var(--accent);font-size:11px;cursor:pointer;padding:0 3px;margin-left:3px;font-family:inherit}
+#pop .ai-forms-tbl .fp{color:var(--accent);font-weight:600;font-size:10px}
+#pop .ai-forms-tbl .fm{color:#3d3830}
+#pop .ai-forms-tbl .fnote{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+#pop .ai-look-meta .ph{font-size:10.5px;color:var(--muted)}
+#pop .ai-look-usage{color:#3d3830}
+#pop .ai-look-exs{margin-top:5px}
+#pop .ai-look-exh{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.3px;margin-bottom:3px}
+#pop .ai-look-exh span{font-weight:400;color:var(--muted);margin-left:4px;letter-spacing:0}
+#pop .ai-look-item{background:#faf7f1;border:1px solid #e5ddcd;border-radius:5px;padding:5px 7px;margin-top:4px}
+#pop .ai-look-en{font-size:11.5px;color:#2a2722;line-height:1.55;font-weight:500;word-break:break-word}
+#pop .ai-look-say{border:0;background:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0 3px;margin-left:3px;font-family:inherit}
 #pop .ai-look-say:hover{color:var(--accent-hover)}
-#pop .ai-look-zh{font-size:11.5px;color:var(--ink-2);line-height:1.6;margin-top:1px}
-#pop .ai-look-act{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;margin-top:5px}
+#pop .ai-look-zh{font-size:11px;color:#6b6459;line-height:1.55;margin-top:1px}
+#pop .ai-look-act{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;margin-top:4px}
 #pop .ai-look-act>.tag-btns{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;gap:3px}
-#pop .ai-look-chips{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;margin:0}
-#pop .ai-look-add{border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:24px;font-size:var(--fs-xs);font-weight:600;padding:0 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .ai-look-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px 5px;margin:0}
+#pop .ai-look-add{border:1px solid var(--line);background:#faf8f3;color:var(--accent);border-radius:5px;min-height:20px;font-size:10px;font-weight:600;padding:0 6px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .ai-look-add:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-look-add.tg-rec{background:#fff3c4;border-color:var(--tag-rec-line);color:var(--ink)}
 #pop .ai-look-add.tg-write{background:#ffcdc6;border-color:var(--tag-write-line);color:var(--tag-write-ink)}
-#pop .ai-look-chips{display:flex;flex-wrap:wrap;gap:4px 5px;flex:1;min-width:0;margin:0}
-#pop .ai-look-chip{font-size:12px;padding:1px 7px}
+#pop .ai-look-chip{font-size:11px;padding:1px 5px}
 /* AI 意群 / 词块（chunks）：以单词 / 短语为核心的常用组合，可单个或一键全部加入生词 */
-#pop .ai-look-chunks{margin-top:7px}
-#pop .ai-look-chunks .ai-look-exh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-bottom:5px}
-#pop .ai-look-chunks .ai-look-exh b{color:var(--ink);font-weight:650}
-#pop .chk-all{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:22px;font-size:11.5px;font-weight:600;padding:0 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .ai-look-chunks{margin-top:5px}
+#pop .ai-look-chunks .ai-look-exh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-bottom:4px}
+#pop .ai-look-chunks .ai-look-exh b{color:var(--ink);font-weight:600}
+#pop .chk-all{margin-left:auto;border:1px solid var(--line);background:#faf8f3;color:var(--accent);border-radius:5px;min-height:20px;font-size:10px;font-weight:600;padding:0 7px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .chk-all:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .chk-all[data-chk-bulk="write"]{color:var(--tag-write-ink);border-color:var(--tag-write-line)}
 #pop .chk-all[data-chk-bulk="write"]:hover{background:var(--tag-write-bg,var(--tag-write-line))}
 #pop .chk-all[disabled]{opacity:.7;cursor:default;color:var(--ink-2);background:var(--surface-2);border-color:var(--line)}
-#pop .ai-chunk{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:default;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s}
-#pop .chk-list{display:flex;flex-direction:column;gap:5px}
+#pop .ai-chunk{background:#faf7f1;border:1px solid #e5ddcd;border-radius:5px;padding:5px 7px;cursor:default;display:flex;flex-direction:column;gap:2px;transition:border-color .15s,background .15s}
+#pop .chk-list{display:flex;flex-direction:column;gap:4px}
+#pop .ai-chunk-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;width:100%}
 #pop .ai-chunk:hover{border-color:var(--accent)}
 #pop .ai-chunk.tg-rec{border-color:var(--tag-rec-line);background:#fff9e0}
 #pop .ai-chunk.tg-write{border-color:var(--tag-write-line);background:#fff0ee}
-#pop .ai-chunk-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;font-size:13px;line-height:1.55}
+#pop .ai-chunk-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;font-size:12px;line-height:1.5;flex:1;min-width:0}
 #pop .ai-chunk-t b{color:var(--ink);font-weight:650;word-break:break-word}
-#pop .ai-chunk-m{color:var(--ink-2);font-size:12.5px}
-#pop .ai-chunk-ex{font-size:12px;color:var(--muted);line-height:1.55;word-break:break-word}
-#pop .ai-chunk-ex i{font-style:normal;color:var(--ink-2)}
-#pop .chk-add{align-self:flex-start;margin-top:3px;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:7px;min-height:22px;font-size:var(--fs-xs);font-weight:600;padding:0 8px;cursor:pointer;font-family:inherit;white-space:nowrap}
+#pop .ai-chunk-m{color:#3d3830;font-size:11.5px;line-height:1.55}
+#pop .ai-chunk-ex{font-size:11px;color:var(--muted);line-height:1.55;word-break:break-word}
+#pop .ai-chunk-ex i{font-style:normal;color:#3d3830}
+#pop .chk-add{align-self:flex-start;margin-top:2px;border:1px solid var(--line);background:#faf8f3;color:var(--accent);border-radius:5px;min-height:20px;font-size:10px;font-weight:600;padding:0 6px;cursor:pointer;font-family:inherit;white-space:nowrap}
 #pop .chk-add:hover{border-color:var(--accent);background:var(--accent-soft)}
 #pop .ai-chunk.tg-rec .chk-add{background:#fff3c4;border-color:var(--tag-rec-line);color:var(--ink)}
 #pop .ai-chunk.tg-write .chk-add{background:#ffcdc6;border-color:var(--tag-write-line);color:var(--tag-write-ink)}
@@ -994,7 +990,7 @@ body.note-open #notePanel{display:flex}
   .done-row{grid-template-columns:1fr 1fr;gap:6px 10px}
   .rem-li{grid-template-columns:84px 1fr}
   .rem-li .rem-c{display:none}
-  #vocabPanel,#vEdit,#aiCfg,#mcpCfg{align-items:flex-start;padding:12px;padding-top:16px}
+  #vocabPanel,#vEdit,#aiCfg,#mcpCfg,#logCfg{align-items:flex-start;padding:12px;padding-top:16px}
   .vocab-box,.ve-box,.ac-box{max-height:calc(100vh - 32px)}
 }
 @media(max-width:600px){
@@ -1081,36 +1077,17 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 }
 
 /* ===== 弹窗卡片：顶部译文 / 模型切换 + 左目录 / 右详情 ===== */
-#pop{max-width:520px;padding:11px 12px 12px}
-#pop.wide{max-width:680px}
-#pop .sel{max-width:100%;margin-bottom:5px}
-#pop .pop-top{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:4px 6px;margin:0 0 8px;max-height:none;overflow:visible;scrollbar-width:thin}
-#pop .pop-top .ol-srcs{margin:0 0 5px}
+#pop .pop-top{margin:0 0 5px}
+#pop .pop-top .ol-srcs{margin:0}
 #pop .pop-top .sec{margin-top:4px}
-#pop .pop-top .sec-h{font-size:11px;margin-bottom:2px}
+#pop .pop-top .sec-h{font-size:10px;margin-bottom:2px}
 #pop .pop-top .ol-box{margin-top:0}
 #pop .pop-top .ref-box{margin-top:4px;padding-top:4px}
 #pop .sent-top:empty{display:none}
-#pop .pop-main{display:flex;align-items:flex-start;gap:10px;min-height:0}
-#pop .pop-toc{flex:none;width:68px;display:flex;flex-direction:column;gap:3px;border-right:1px solid var(--line);padding-right:7px;max-height:260px;overflow:auto;scrollbar-width:thin}
-#pop.wide .pop-toc{max-height:min(410px,60vh)}
-#pop .toc-btn{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:4px 6px;font-size:11.5px;font-weight:600;line-height:1.4;cursor:pointer;font-family:inherit;white-space:normal;word-break:break-word;transition:background var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
-#pop .toc-btn:hover{background:var(--surface-3);color:var(--ink)}
-#pop .toc-btn.on{background:var(--accent-soft);color:var(--accent)}
-#pop .pbody{flex:1;min-width:0;position:relative;max-height:260px;overflow:auto;padding-right:2px;scrollbar-width:thin}
-#pop.wide .pbody{max-height:min(410px,60vh)}
-#pop .psec{margin-top:10px}
-#pop .psec:first-child{margin-top:0}
-/* 意群 / 词块：每条同时提供「会看」「会写」按钮 */
-#pop .chk-acts{flex:none;display:flex;flex-wrap:nowrap;gap:3px;margin:0 0 0 auto;align-self:flex-start}
-#pop .ai-chunk .chk-acts .chk-add{align-self:auto;margin-top:0;background:var(--surface);border-color:var(--line);color:var(--accent)}
-#pop .ai-chunk .chk-acts .chk-add:hover{background:var(--accent-soft);border-color:var(--accent)}
-#pop .ai-chunk .chk-acts .chk-add[data-chk-tag="rec"].on{background:#ffd84d;border-color:var(--tag-rec-line);color:var(--tag-rec-ink);font-weight:700}
-#pop .ai-chunk .chk-acts .chk-add[data-chk-tag="write"].on{background:#f2625f;border-color:var(--tag-write-line);color:#fff;font-weight:700}
-#pop .ai-look-chunks .ai-look-exh .chk-all{margin-left:0}
-#pop .ai-look-chunks .ai-look-exh>span{margin-right:auto}
+#pop .pop-toc{max-height:250px}
+#pop.wide .pop-toc{max-height:390px}
 @media(max-width:520px){
-  #pop .pop-toc{width:56px;padding-right:5px}
+  #pop .pop-toc{width:72px;padding-right:5px}
   #pop .toc-btn{font-size:11px;padding:3px 4px}
   #pop{max-width:calc(100vw - 24px)}
 }
@@ -1276,6 +1253,24 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
   body.dual-mode .box-grid>.cell.orig{border-right:0;border-bottom:1px solid var(--line)}
   body.dual-mode .box-grid>.cell.trans{padding-top:10px;padding-bottom:14px;font-size:15px}
 }
+
+/* ===== 运行日志弹窗（失败原因记录，保留最近 7 天） ===== */
+.lg-box{width:min(760px,100%)}
+.lg-body{gap:10px}
+.lg-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lg-info{flex:1;min-width:140px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.lg-bar .ghost-btn{min-height:32px;padding:0 12px;flex:none}
+.lg-list{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,460px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px;scrollbar-width:thin}
+.lg-empty{font-size:13px;color:var(--muted);line-height:1.7;padding:14px 10px;text-align:center}
+.lg-item{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.55}
+.lg-time{flex:none;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:1px}
+.lg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lg-meta{font-size:11.5px;font-weight:700;color:var(--accent);word-break:break-word}
+.lg-msg{color:var(--ink-2);word-break:break-word;white-space:pre-wrap}
+@media(max-width:600px){
+  .lg-item{flex-direction:column;gap:3px}
+  .lg-time{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -1299,6 +1294,7 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
     <button class="head-btn temp-btn" id="tempModeBtn" type="button" aria-pressed="false" title="临时翻译模式：左侧输入原文，中间选择目标语言，右侧显示译文；内容不保存到历史文章，生词与 AI 仍可正常使用"><span id="tempModeLab">临时翻译</span></button>
     <button class="head-btn dual-btn" id="dualBtn" type="button" aria-pressed="false" title="译文对照：点击打开（左侧英文原文、右侧中文译文，按句对齐），再点关闭">译文对照</button>
     <button class="head-btn" id="vocabBtn" title="生词积累 / 每日复习（长期保存）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.8h11a1 1 0 0 1 1 1v15.4l-6.5-4-6.5 4V4.8a1 1 0 0 1 1-1z"/></svg>生词积累<span class="badge" id="vocabCount">0</span><span class="badge rv zero" id="revCount" title="今天待复习">0</span></button>
+    <button class="head-btn log-btn" id="logBtn" type="button" title="运行日志：在线翻译 / 查词 / AI 失败的具体原因（仅保存在本机，保留最近 7 天，过期自动清除）" aria-label="打开运行日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3 3v13.4H6z"/><path d="M14.6 3.8v3.4h3.4"/><path d="M9 11h6M9 14.2h6M9 17.4h3.6"/></svg>日志<span class="badge log-badge" id="logCount" style="display:none">0</span></button>
     <button class="head-btn ai-btn" id="aiBtn" title="AI 助手（右侧侧边栏）：对话、翻译、AI 精读、识图并显示到主界面、操作生词 / 复习 / 提醒" aria-label="打开或关闭 AI 助手" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4-4.4-1.7 4.4-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI 助手</button>
   </div>
 </header>
@@ -1500,6 +1496,23 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
       <button class="ghost-btn" id="mcRegen" type="button" title="重新生成 Bearer Token（旧 Token 立即失效）">重新生成 Token</button>
       <button class="ghost-btn" id="mcCancel" type="button">关闭</button>
       <button class="primary-btn" id="mcSave" type="button">保存并应用</button>
+    </div>
+  </div>
+</div>
+<!-- ===== 运行日志弹窗（失败原因只记录在这里，保留最近 7 天） ===== -->
+<div id="logCfg" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+  <div class="ac-box lg-box">
+    <div class="ac-head">
+      <div><b id="lgTitle">运行日志</b><span class="ac-sub">在线翻译 / 查词 / AI 失败的具体原因记录在这里（界面只显示其它可用结果或通用提示）· 仅保存在本机 · 自动保留最近 7 天，过期自动清除</span></div>
+      <button class="ve-x" id="lgX" title="关闭" aria-label="关闭运行日志">×</button>
+    </div>
+    <div class="ac-body lg-body">
+      <div class="lg-bar"><span class="lg-info" id="lgInfo">暂无失败记录</span><button class="ghost-btn" id="lgCopy" type="button" title="复制全部日志">复制全部</button><button class="ghost-btn" id="lgClear" type="button" title="清空所有历史日志">清空日志</button></div>
+      <div class="lg-list" id="lgList"></div>
+    </div>
+    <div class="ac-foot">
+      <span class="ac-foot-tip">日志只记录接口失败原因（API Key 等敏感信息已自动隐藏）；超过 7 天的记录会在写入或打开日志时自动清除。</span>
+      <button class="ghost-btn" id="lgClose" type="button">关闭</button>
     </div>
   </div>
 </div>
@@ -3329,10 +3342,10 @@ function veLookupAuto(manual){
     }
     if(loc&&loc.mean&&!$("#veMean").value.trim()){
       $("#veMean").value=loc.mean;if(!$("#vePos").value.trim())$("#vePos").value=extractPos(loc.mean,kind)||"";
-      veSt("veMeanSt","在线接口暂不可用，已用本地离线词典 / 词典短语填入，可人工修改");
+      veSt("veMeanSt","在线接口暂未查到，已用本地离线词典 / 词典短语填入，可人工修改");
       return loc;
     }
-    veSt("veMeanSt","在线接口没有查到（可能网络不通），请人工填写译文");
+    veSt("veMeanSt","在线接口暂未查到，请人工填写译文");
     return null;
   }).catch(()=>{veSt("veMeanSt","在线接口暂时不可用，请人工填写译文");return null;});
 }
@@ -3349,7 +3362,7 @@ function fetchExamples(text){
     (Array.isArray(d)?d:[]).forEach(e=>{((e&&e.meanings)||[]).forEach(m=>{((m&&m.definitions)||[]).forEach(df=>{if(df&&df.example&&out.length<2&&!out.some(x=>x.en===df.example))out.push({en:olClean(df.example),zh:""});});});});
     if(!out.length)return {list:[],msg:"公开词典没有给出这个词的例句，请手动填写"};
     return Promise.all(out.map(x=>onlineLookup(x.en).then(r=>{x.zh=r&&r.mean?r.mean:"";return x;}).catch(()=>x))).then(list=>({list,msg:""}));
-  }).catch(()=>{return {list:[],msg:"例句接口暂时不可用（网络不通或被限流），请手动填写"};});
+  }).catch(()=>{appLog("公开例句接口","请求例句失败或返回无法解析",{source:"dictionaryapi.dev",code:"ex-fail"});return {list:[],msg:"例句接口暂时不可用，请手动填写"};});
 }
 function veLookupEx(){
   const head=$("#veHead").value.replace(/\s+/g," ").trim();
@@ -3377,7 +3390,7 @@ async function veSwapEx(){
       await aiGenExamples(cur.key,{avoid:old});
     }else{
       const res=await aiMakeExamples(head,{kind:kindOfText(head),mean:$("#veMean").value.trim(),pos:$("#vePos").value.trim(),avoid:old});
-      if(res.error||!res.items.length){veSt("veExSt",res.error||"AI 没有返回可用例句");return;}
+      if(res.error||!res.items.length){veSt("veExSt","AI 暂时没有返回可用例句，请稍后重试");return;}
       $("#veEx").value=aiExTextOf(res.items);
       veSt("veExSt","AI 已生成 "+res.items.length+" 条新例句，可继续编辑或保存");
     }
@@ -4532,7 +4545,8 @@ function dualFill(){
         dualSetSent(s);
       });
       runBatch();
-    }).catch(()=>{
+    }).catch(e=>{
+      appLog("译文对照","微软翻译批量翻译失败："+String(e&&e.message||e||"未知错误"),{source:"微软翻译",code:"dual-fail"});
       const aiOk=typeof aiReady==="function"&&aiReady()&&typeof aiLookupTrans==="function";
       if(!aiOk){batch.forEach(s=>{s.st="fail";dualSetSent(s);});return runBatch();}
       let k=0,doneN=0;
@@ -4943,11 +4957,13 @@ async function tempTranslateRun(){
     if(seq!==tempSeq)return;
     tempBusy=false;
     const msg=String(e&&e.message||e||"翻译失败");
-    tempSetStat("翻译失败："+msg,"bad");
+    /* 具体原因只写运行日志，界面只给通用提示 */
+    appLog("临时翻译",msg,{source:engine==="ms"?"微软翻译":"AI 大模型",code:"temp-fail"});
+    tempSetStat("翻译失败，请稍后重试","bad");
     art=null;unitsById.clear();
-    if(content)content.innerHTML=`<div class="empty temp-err"><b>翻译失败</b><br>${esc(msg)}<br><span class="temp-empty-tip">可在中间切换翻译引擎（例如改用 AI 大模型）或检查网络后重试；临时模式不会保存任何内容。</span></div>`;
+    if(content)content.innerHTML=`<div class="empty temp-err"><b>翻译失败</b><br>暂时没有返回译文，请稍后重试，或在中间切换翻译引擎（例如改用 AI 大模型）。<br><span class="temp-empty-tip">具体原因已记录到运行日志；临时模式不会保存任何内容。</span></div>`;
     updateInfo();
-    toast("翻译失败："+msg.slice(0,80));
+    toast("翻译失败，请稍后重试");
   }finally{
     if(seq===tempSeq){
       tempBusy=false;
@@ -5397,13 +5413,7 @@ function positionPop(pop,rect,force){
   pop.style.left=x+"px";pop.style.top=y+"px";
   pop._posLocked=true;
 }
-/* 三列表格行：第一列词汇（含发音按钮），第二列词性（可空），第三列译文解释 */
-function ptRow(word,pos,mean,opt){
-  opt=opt||{};
-  const say=opt.say===false?"":(opt.sayHtml!==undefined?opt.sayHtml:headSayBtnsHtml(word));
-  return `<div class="pop-tbl"><div class="pt-w">${esc(word)}${say}</div><div class="pt-pos" data-ptpos="1">${esc(pos||"")}</div><div class="pt-mean">${mean}</div></div>`;
-}
-const popTblHead=()=>`<div class="pop-tbl pop-tbl-h"><div>词汇</div><div>词性</div><div>译文解释</div></div>`;
+/* 弹窗内容采用「翻译卡片」形式（与试卷站 8788 卡片一致）：词头 + 在线释义 + 本地释义 + 分区内容，不再使用表格 */
 /* 把 AI 返回的「意群 / 词块」从释义区搬到目录最后一项，不冻结在卡片顶部；并重建目录 */
 function popMoveAiChunks(pop){
   if(!pop)return;
@@ -5535,6 +5545,89 @@ const headSayBtnsHtml=text=>{
   if(!t)return "";
   return `<span class="say-inline"><button data-act="say" data-acc="us" data-say="${esc(t)}" title="播放「${esc(t)}」的美式发音">▶ 美</button><button data-act="say" data-acc="uk" data-say="${esc(t)}" title="播放「${esc(t)}」的英式发音">▶ 英</button></span>`;
 };
+/* =====================================================================
+   ===== 失败日志（界面不显示具体失败原因，只写入这里，保留最近 7 天） =====
+   · 在线翻译 / 查词 / AI 请求失败时，界面只显示其它可用数据源的结果或通用兜底提示，
+     具体原因（HTTP 状态、网络错误、超时、返回无法解析等）记录在本机日志中。
+   · 日志存放在 localStorage 的 art_log_v1（与生词 / 文章同一份本机数据），最多保留 600 条。
+   · 只保留最近 7 天：写入、打开日志面板、启动与定时都会清理过期记录。
+   ===================================================================== */
+const APP_LOG_KEY="art_log_v1";
+const APP_LOG_DAYS=7;
+const APP_LOG_MAX=600;
+let appLogCache=null;
+function appLogNow(t){
+  const d=new Date(t||Date.now()),p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function appLogPrune(list){
+  const cut=Date.now()-APP_LOG_DAYS*86400000;
+  const out=(Array.isArray(list)?list:[]).filter(x=>x&&typeof x==="object"&&Number(x.t)>=cut);
+  if(out.length>APP_LOG_MAX)out.splice(0,out.length-APP_LOG_MAX);
+  return out;
+}
+function appLogAll(){
+  if(!appLogCache){
+    let arr=[];
+    try{const o=JSON.parse(localStorage.getItem(APP_LOG_KEY)||"[]");if(Array.isArray(o))arr=o;}catch(e){arr=[];}
+    appLogCache=appLogPrune(arr);
+  }
+  return appLogCache;
+}
+function appLogSave(){
+  const arr=appLogPrune(appLogAll());
+  appLogCache=arr;
+  try{localStorage.setItem(APP_LOG_KEY,JSON.stringify(arr));}catch(e){
+    try{appLogCache=arr.slice(-200);localStorage.setItem(APP_LOG_KEY,JSON.stringify(appLogCache));}catch(e2){}
+  }
+}
+function appLogUpdateBadge(){
+  const b=document.getElementById("logCount");
+  if(b){const n=appLogAll().length;b.textContent=n>99?"99+":String(n);b.style.display=n?"":"none";}
+}
+function appLog(scope,msg,opt){
+  opt=opt||{};
+  try{
+    let text=String(msg==null?"":msg);
+    try{if(typeof aiScrubSecrets==="function")text=aiScrubSecrets(text);}catch(e){}
+    appLogAll().push({t:Date.now(),s:String(scope||"系统").slice(0,60),m:String(opt.source||"").slice(0,60),c:String(opt.code||"").slice(0,40),x:text.replace(/\s+/g," ").slice(0,500)});
+    appLogSave();
+    appLogUpdateBadge();
+  }catch(e){}
+}
+function appLogClear(){
+  appLogCache=[];
+  try{localStorage.removeItem(APP_LOG_KEY);}catch(e){}
+  appLogUpdateBadge();
+}
+function renderLogPanel(){
+  appLogSave(); /* 打开时顺带清理 7 天前的过期记录 */
+  const list=$("#lgList"),info=$("#lgInfo");if(!list)return;
+  const arr=appLogAll().slice().reverse(),n=arr.length;
+  if(info)info.textContent=n?`共 ${n} 条 · 只保留最近 ${APP_LOG_DAYS} 天，过期自动清除`:`暂无失败记录`;
+  if(!n){list.innerHTML='<div class="lg-empty">暂无失败记录：在线翻译 / 查词 / AI 都正常返回时会保持空白。</div>';return;}
+  list.innerHTML=arr.map(x=>{
+    const meta=[x.s,x.m?"数据源："+x.m:"",x.c?"错误码："+x.c:""].filter(Boolean).join(" · ");
+    return `<div class="lg-item"><div class="lg-time">${esc(appLogNow(x.t))}</div><div class="lg-main"><div class="lg-meta">${esc(meta)}</div><div class="lg-msg">${esc(x.x||"")}</div></div></div>`;
+  }).join("");
+}
+function openLogPanel(){const m=$("#logCfg");if(!m)return;renderLogPanel();m.classList.add("open");}
+function closeLogPanel(){const m=$("#logCfg");if(m)m.classList.remove("open");}
+(function(){
+  const b=$("#logBtn");if(b)b.onclick=openLogPanel;
+  const m=$("#logCfg");if(!m)return;
+  m.addEventListener("click",e=>{if(e.target===m)closeLogPanel();});
+  const x=$("#lgX"),c=$("#lgClose");if(x)x.onclick=closeLogPanel;if(c)c.onclick=closeLogPanel;
+  const cl=$("#lgClear");if(cl)cl.onclick=()=>{appLogClear();renderLogPanel();toast("运行日志已清空");};
+  const cp=$("#lgCopy");if(cp)cp.onclick=()=>{
+    const arr=appLogAll();if(!arr.length){toast("暂无日志可复制");return;}
+    const txt=arr.map(x=>`${appLogNow(x.t)} [${x.s}${x.m?" · "+x.m:""}${x.c?" · "+x.c:""}] ${x.x||""}`).join("\n");
+    clipCopy(txt,()=>toast("已复制全部日志"));
+  };
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&m.classList.contains("open"))closeLogPanel();});
+  try{appLogSave();appLogUpdateBadge();}catch(e){}
+  setInterval(()=>{try{appLogSave();appLogUpdateBadge();}catch(e){}},30*60*1000);
+})();
 /* ===== 在线官方词典 / 在线翻译（多个公开免费数据源，卡片内 tab 可切换） =====
    · 单词、短语、整句统一默认使用微软免费翻译接口（Edge 浏览器内置翻译接口，免密钥，国内可直连，桌面版可走本机代理）；
      查不到时再回退有道词典 / AI 大模型等其它可用数据源，全部失败才回退本地离线结果。
@@ -5809,17 +5902,26 @@ function olSegFetch(text,maxLen,one){
     return arr.join("");
   });
 }
+/* 把某个数据源的失败原因写入运行日志（界面不再显示具体原因） */
+function olLogFail(sid,kind,err){
+  const e=err||{};
+  const code=e.code||"";
+  /* 「只支持单词/短语」「AI 未配置」不是请求失败，界面已有明确引导，不写入失败日志 */
+  if(code==="no-sent"||code==="unconfigured")return;
+  appLog("在线查词 / 翻译",olErrReason(sid,e)||e.detail||e.message||code||"未知错误",{source:(OL_SOURCES[sid]&&OL_SOURCES[sid].short)||sid||"在线接口",code,kind:kind||""});
+}
 function olAskSource(sid,raw,kind,onPart){
   const meta=OL_SOURCES[sid];if(!meta)return Promise.resolve(null);
   if(kind==="sent"&&!meta.sent){OL_ERR[sid]=olErr("no-sent");return Promise.resolve(null);}
-  const fail=e=>{OL_ERR[sid]=(e&&e.code)?e:olErr("network",String(e&&e.message||e||""));return null;};
+  const fail=e=>{const er=(e&&e.code)?e:olErr("network",String(e&&e.message||e||""));OL_ERR[sid]=er;olLogFail(sid,kind,er);return null;};
   if(sid==="ai"){
     /* 自定义大模型查询：译文与解释 / 意群 / 例句分成独立并发调用，谁先回来谁先显示 */
     if(typeof aiReady!=="function"||!aiReady()){OL_ERR[sid]=olErr("unconfigured");return Promise.resolve(null);}
-    if(typeof aiLookupAsk!=="function")return Promise.resolve(null).then(()=>{OL_ERR[sid]=olErr("ai-fail","AI 查询功能未加载");return null;});
+    if(typeof aiLookupAsk!=="function"){const er=olErr("ai-fail","AI 查询功能未加载");OL_ERR[sid]=er;olLogFail(sid,kind,er);return Promise.resolve(null);}
     return aiLookupAsk(raw,kind,onPart).then(r=>{
       if(!r||(!r.mean&&!(r.examples&&r.examples.length))){
-        OL_ERR[sid]=olErr("ai-fail",(typeof aiLookLastErr==="string"&&aiLookLastErr)||"");
+        const er=olErr("ai-fail",(typeof aiLookLastErr==="string"&&aiLookLastErr)||"");
+        OL_ERR[sid]=er;olLogFail(sid,kind,er);
         return null;
       }
       delete OL_ERR[sid];
@@ -5829,21 +5931,21 @@ function olAskSource(sid,raw,kind,onPart){
   }
   if(sid==="youdao"){
     return olYoudaoDict(raw).then(r=>{
-      if(!r){OL_ERR[sid]=olErr("empty");return null;}
+      if(!r){const er=olErr("empty");OL_ERR[sid]=er;olLogFail(sid,kind,er);return null;}
       delete OL_ERR[sid];
       return Object.assign({},r,{srcId:sid});
     }).catch(fail);
   }
   if(sid==="ms"){
     return olMsTranslate(raw).then(m=>{
-      if(!m){OL_ERR[sid]=olErr("empty");return null;}
+      if(!m){const er=olErr("empty");OL_ERR[sid]=er;olLogFail(sid,kind,er);return null;}
       delete OL_ERR[sid];
       return {mean:m,head:raw,related:[],src:meta.name,srcId:sid};
     }).catch(fail);
   }
   if(sid==="freedict"){
     return olFreeDict(raw).then(r=>{
-      if(!r||!r.mean){OL_ERR[sid]=olErr("empty");return null;}
+      if(!r||!r.mean){const er=olErr("empty");OL_ERR[sid]=er;olLogFail(sid,kind,er);return null;}
       delete OL_ERR[sid];
       return {mean:r.mean,head:raw,related:[],pos:r.pos||"",src:"FreeDictionaryAPI.com（Wiktionary CC BY-SA 4.0）"+(r.via==="mt"?" · 英文释义经机器翻译":""),srcId:sid};
     }).catch(fail);
@@ -5859,15 +5961,15 @@ function onlineLookup(text,opts){
   const kind=olKindOf(raw);
   const sel=(opts.src&&OL_SOURCES[opts.src])?opts.src:curTransSrc();
   const only=!!opts.only; /* 卡片内 tab：只请求所选源，失败不跨源回退，由卡片提示切换 */
-  const ckey=sel+"::"+(only?"only::":"")+kind+"::"+raw.toLowerCase();
+  const ckey=sel+"::"+kind+"::"+raw.toLowerCase();
   if(olCache[ckey]&&olCache[ckey].mean){
-    if(only)setSrcStatus(sel,true);
+    if(only||opts.onPart)setSrcStatus(sel,true);
     const cached=olCache[ckey];
     /* 缓存里可能只有主源译文（上次微软先返回、AI 详情晚到没写回），此时若 AI 可用，
        在后台补发一次 AI 详情请求（原形词形 / 意群搭配 / 例句），到达后通过 onPart 增量补全并写回缓存 */
     const aiMeta0=OL_SOURCES.ai;
     const hasAiDetail=!!(cached.ai&&((cached.ai.examples&&cached.ai.examples.length)||(cached.ai.chunks&&cached.ai.chunks.length)||(cached.ai.forms&&cached.ai.forms.length)||cached.ai.base||cached.ai.usage));
-    if(only&&sel!=="ai"&&!hasAiDetail&&typeof opts.onPart==="function"&&aiMeta0&&aiMeta0[kind]&&(!aiMeta0.exp||(prefs&&prefs.olExpSrc))&&typeof aiReady==="function"&&aiReady()){
+    if(sel!=="ai"&&!hasAiDetail&&typeof opts.onPart==="function"&&aiMeta0&&aiMeta0[kind]&&(!aiMeta0.exp||(prefs&&prefs.olExpSrc))&&typeof aiReady==="function"&&aiReady()){
       try{
         olAskSource("ai",raw,kind,opts.onPart).then(r=>{
           if(!r||!r.ai)return;
@@ -5943,8 +6045,10 @@ function onlineLookup(text,opts){
     p=Promise.race(lanes);
   }
   /* 总超时兜底：任何上游卡在排队 / 网络时都必须结束 loading，绝不无限转圈 */
-  const guarded=Promise.race([p,new Promise(resolve=>setTimeout(()=>resolve(null),22000))]).then(r=>{
+  let olTimedOut=false;
+  const guarded=Promise.race([p,new Promise(resolve=>setTimeout(()=>{olTimedOut=true;resolve(null);},22000))]).then(r=>{
     if(r&&r.mean){olCache[ckey]=r;olDirty=true;olSaveCache();}
+    else if(!r&&olTimedOut){appLog("在线查词 / 翻译","请求超过 22 秒仍未返回任何结果（总超时兜底）",{source:(OL_SOURCES[sel]&&OL_SOURCES[sel].short)||sel||"在线接口",code:"timeout",kind});}
     return r;
   }).catch(()=>null);
   const fin=()=>{olPending.delete(ckey);};
@@ -5990,13 +6094,14 @@ function aiLookHtml(res){
       const key=vocabKey(t),cur=key?findByKey(key):null;
       const posTxt=/^[a-z]+\./i.test(m)?"":(eg||egZh?"短语":"");
       rows+=`<div class="ai-chunk${cur?" "+vTagClass(cur):""}" data-aiex-chunk="1" data-head="${esc(t)}" data-mean="${esc(m)}" data-ctx-en="${esc(eg)}" data-ctx-zh="${esc(egZh)}" title="${esc(t+(m?"："+m:""))}">`
-        +ptRow(t,posTxt,`<div class="tail-row"><div class="tail-main"><div class="ai-chunk-m">${esc(m)}</div>`
-          +(eg||egZh?`<div class="ai-chunk-ex">${eg?`<i>${esc(eg)}</i>`:""}${egZh?`<span>${esc(egZh)}</span>`:""}</div>`:"")
-          +`</div><div class="chk-acts">`+tagBtnsHtml({head:t,key,mean:m,kind:"phrase",pos:"短语",origin:"chunk",ctxEn:eg,ctxZh:egZh,pid:"ai"})+`</div></div>`,{say:true})
+        +`<div class="ai-chunk-hd"><div class="ai-chunk-t"><b>${esc(t)}</b>${posTxt?`<span class="ai-pos">${esc(posTxt)}</span>`:""}${headSayBtnsHtml(t)}</div>`
+        +`<div class="chk-acts">`+tagBtnsHtml({head:t,key,mean:m,kind:"phrase",pos:"短语",origin:"chunk",ctxEn:eg,ctxZh:egZh,pid:"ai"})+`</div></div>`
+        +`<div class="ai-chunk-m">${esc(m)}</div>`
+        +(eg||egZh?`<div class="ai-chunk-ex">${eg?`<i>${esc(eg)}</i>`:""}${egZh?`<span>${esc(egZh)}</span>`:""}</div>`:"")
         +`</div>`;
     });
     if(rows){
-      h+=`<div class="ai-look-chunks" data-chunks="1"><div class="ai-look-exh">AI 意群 / 词块<span>${headTxt?`以 <b>${esc(headTxt)}</b> 为核心的常用组合，整块背比单背单词更高效 · 每条可选「会看」或「会写」`:`可以直接整块背的常用组合 · 每条可选「会看」或「会写」`}</span><button type="button" class="chk-all" data-aiex-allchunk="1" data-chk-bulk="rec">＋ 全部加入（会看）</button><button type="button" class="chk-all" data-aiex-allchunk="write" data-chk-bulk="write">＋ 全部加入（会写）</button></div><div class="chk-list">${rows}</div></div>`;
+      h+=`<div class="ai-look-chunks" data-chunks="1"><div class="ai-look-exh"><span>${headTxt?`以 <b>${esc(headTxt)}</b> 为核心的常用组合，整块背比单背单词更高效 · 每条可选「会看」或「会写」`:`可以直接整块背的常用组合 · 每条可选「会看」或「会写」`}</span><button type="button" class="chk-all" data-aiex-allchunk="1" data-chk-bulk="rec">＋ 全部加入（会看）</button><button type="button" class="chk-all" data-aiex-allchunk="write" data-chk-bulk="write">＋ 全部加入（会写）</button></div><div class="chk-list">${rows}</div></div>`;
     }
   }
   if(exs.length){
@@ -6108,14 +6213,11 @@ function olFailHtml(src,kind,o){
   if(src==="youdao"&&kind==="sent"){
     return `<div class="ol-st fail">有道词典只提供单词 / 短语释义，不翻译整句：请点上方其它数据源</div>`;
   }
-  /* 优先说明真实原因（超时 / 网络 / HTTP 状态 / 限流 / 额度 / 空返回 / AI 报错），没有记录时才用兜底文案 */
-  const why=olErrReason(src,OL_ERR[src]);
+  /* 界面不显示具体失败原因（超时 / 网络 / HTTP 状态 / 限流 / 空返回 / AI 报错等已写入运行日志），
+     只给出通用兜底提示 + 其它可用数据源按钮 */
+  const base=(o&&o.fail)||"在线翻译暂不可用";
   const tail=(o&&o.failTail!=null)?o.failTail:"可点上方其它数据源切换";
-  const ec=(OL_ERR[src]&&OL_ERR[src].code)||"";
-  const alt=(ec==="rate"||ec==="quota")?olAltHtml(src,kind):"";
-  if(why)return `<div class="ol-st fail">${esc(why)}${tail?`（${esc(tail)}）`:""}</div>`+alt;
-  const base=(o&&o.fail)||"所选数据源暂未返回结果";
-  return `<div class="ol-st fail">${esc(base)}（可点上方其它数据源切换）</div>`;
+  return `<div class="ol-st fail">${esc(base)}${tail?`（${esc(tail)}）`:""}</div>`+olAltHtml(src,kind);
 }
 /* 渲染一次在线查询结果（译文先出先显示；解释 / 意群 / 例句独立返回后再增量重绘） */
 function olRenderRes(pop,rb,res,src,kind,o){
@@ -6195,8 +6297,8 @@ function olFill(pop,text,o){
       }
     });
   }
-  const ckey=src+"::only::"+kind+"::"+String(olClean(text)||"").toLowerCase();
-  onlineLookup(text,{src:src,only:true,onPart:part=>{
+  const ckey=src+"::"+kind+"::"+String(olClean(text)||"").toLowerCase();
+  onlineLookup(text,{src:src,onPart:part=>{
     if(!part||part.type!=="detail"||pop._olTok!==tok)return;
     /* 解释 / 意群 / 例句独立返回：译文已出就直接增量显示，未出则暂存待合并 */
     const base=olCache[ckey];
@@ -6315,15 +6417,15 @@ function sentSecHtml(units){
   /* 只展示已有译文的句子（不自动额外发请求）；需要所在句译文时直接框选该句即可 */
   const list=(units||[]).filter(u=>zhOf(u));
   if(!list.length)return "";
-  let h="";
-  const secLab=(typeof tempMode!=="undefined"&&tempMode)?"原文":"所在句译文";
+  let h=`<div class="sec">`;
   list.forEach(u=>{
     const z=zhOf(u),has=!!z;
     const mean=has?esc(z):'<span class="ld"></span>正在请求在线翻译接口…';
     const srcNote=has&&u.src&&u.src!=="手动修改"&&!(typeof tempMode!=="undefined"&&tempMode)?"译文来自 "+esc(u.src)+"（在线接口）":"";
-    h+=ptRow(u.en,"",`<div class="zh-line" data-sbox="${u.id}">${mean}</div><div class="note" data-ssrc="${u.id}">${srcNote}${has&&u.fb?` <span class="ol-fb">${esc(u.fb)}</span>`:""}</div>`,{say:true});
+    h+=`<div class="zh-line" data-sbox="${u.id}">${mean}</div><div class="note" data-ssrc="${u.id}">${srcNote}${has&&u.fb?` <span class="ol-fb">${esc(u.fb)}</span>`:""}</div>`;
   });
-  return h?`<div class="sec-h">${secLab}</div>${popTblHead()}${h}`:"";
+  h+=`</div>`;
+  return h;
 }
 /* 把一次在线翻译结果写进「所在句译文」对应行；返回是否成功写入 */
 function sentBoxApply(pop,u,res,srcLabel){
@@ -6339,10 +6441,12 @@ function sentBoxApply(pop,u,res,srcLabel){
   }
   const sid=srcLabel||"";
   const unready=sid==="ai"&&!(typeof aiReady==="function"&&aiReady());
-  const why=unready
-    ?"AI 未配置"
-    :((sid&&OL_ERR[sid]?olErrReason(sid,OL_ERR[sid]):"")||(sid&&OL_SOURCES[sid]?OL_SOURCES[sid].short:"所选数据源")+"暂未返回译文")+"（可稍后重试，或在上方切换其它数据源）";
-  box.innerHTML=`<span class="ol-st fail">${esc(why)}</span>`+(unready&&typeof openAiCfg==="function"?` <button type="button" class="ol-cfg" data-aicfg="1">去配置</button>`:"");
+  /* 界面不显示具体失败原因（已写入运行日志）：AI 未配置给出配置引导，其余只给通用兜底提示 */
+  if(unready){
+    box.innerHTML=`<span class="ol-st fail">AI 未配置</span>`+(typeof openAiCfg==="function"?` <button type="button" class="ol-cfg" data-aicfg="1">去配置</button>`:"");
+  }else{
+    box.innerHTML=`<span class="ol-st fail">暂未取到译文，可稍后重试</span>`;
+  }
   if(srcEl)srcEl.textContent="";
   return false;
 }
@@ -6360,11 +6464,12 @@ function fillSentSecs(pop,units){
     if(!box||zhOf(u))return;
     const tok=(box._sentTok=(box._sentTok||0)+1);
     if(!OL_SOURCES[src]||!OL_SOURCES[src].sent){
-      box.innerHTML=`<span class="ol-st fail">${esc(OL_SOURCES[src]?OL_SOURCES[src].short:"所选数据源")}只提供单词 / 短语释义，不翻译整句：可在上方切换其它数据源</span>`;
+      box.innerHTML=`<span class="ol-st fail">暂不支持整句翻译，可在上方切换其它数据源</span>`;
       const srcEl=pop.querySelector(`[data-ssrc="${u.id}"]`);if(srcEl)srcEl.textContent="";
       return;
     }
-    onlineLookup(u.en,{src:src,only:true}).then(res=>{
+    /* 所选源失败时自动改用其它可用源（AI 大模型等）的结果，不把失败原因显示在界面 */
+    onlineLookup(u.en,{src:src}).then(res=>{
       if(!pop.contains(box)||box._sentTok!==tok)return;
       if(OL_SOURCES[src]&&OL_SOURCES[src].sent&&effSrc()!==src)return;
       sentBoxApply(pop,u,res,src);
@@ -6403,14 +6508,16 @@ function popBuildToc(pop){
     });
   }
 }
-/* 框选单词 / 短语：统一「释义 → 所在句译文 → 意群」目录 + 三列表格 */
+/* 框选单词 / 短语：统一「释义 → 所在句译文 → 意群」目录 + 翻译卡片 */
 function showPop(text,units,rect,termHit,zhMarked){
   const pop=$("#pop");pop.className="";pop._src="";
   const entry=buildVocabEntry(text,units,termHit);
   const head=(termHit&&(termHit.head||termHit.word))||text;
-  const pos=termHit?extractPos(termHit.mean||"","word"):"";
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
-  body+=`<section class="psec" data-toc="释义">${popTblHead()}${ptRow(head,pos,`<div class="ol-box" data-ol="1" data-ailook-host="1"></div><div class="loc" data-loc="1">${termHit?wordLocalHtml(termHit):""}</div>`)}</section>`;
+  body+=`<section class="psec" data-toc="释义">`
+    +(termHit?wordHeadHtml(termHit):`<div class="word">${esc(head)}${headSayBtnsHtml(head)}</div>`)
+    +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div>`
+    +`<div class="loc" data-loc="1">${termHit?wordLocalHtml(termHit):""}</div></section>`;
   {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
@@ -6422,7 +6529,7 @@ function showPop(text,units,rect,termHit,zhMarked){
   olFill(pop,text,{
     loading:"正在请求在线词典（单词 / 短语）…",
     fail:"在线词典暂不可用，已显示本地离线词典结果",
-    failTail:"已显示本地离线词典结果，可点上方其它数据源切换",
+    failTail:"可点上方其它数据源切换",
     onOk(res){
       olEntryUpdate(pop,res);
       const loc=pop.querySelector("[data-loc]");
@@ -6432,12 +6539,11 @@ function showPop(text,units,rect,termHit,zhMarked){
     }
   });
 }
-/* 单击单个单词：合并为「释义 → 所在句译文 → 意群」目录，三列表格呈现 */
+/* 单击单个单词：合并为「释义 → 所在句译文 → 意群」目录，翻译卡片呈现 */
 function showPopClick(word,hit,unit,rect){
   const pop=$("#pop");pop.className="";pop._src="";
   const head=(hit&&hit.head)||word;
   const sameHead=String(head).toLowerCase()===String(word).toLowerCase();
-  const pos=hit?extractPos(hit.mean||"","word"):"";
   let entry=null;
   if(hit){
     const kind=hit.type==="phrase"?"phrase":"word";
@@ -6447,7 +6553,10 @@ function showPopClick(word,hit,unit,rect){
     entry={key:vocabKey(word),head:word,phonetic:"",mean:unit&&zhOf(unit)?zhOf(unit):"",note:unit?"本地词典未收录，暂取所在句译文":"本地词典未收录",kind:"word",pos:"",online:0,ctxEn:unit?unit.en:"",ctxZh:unit?zhOf(unit):"",pid:"article",uid:unit?unit.id:"",ts:Date.now()};
   }
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
-  body+=`<section class="psec" data-toc="释义">${popTblHead()}${ptRow(head,pos,`<div class="ol-box" data-ol="1" data-ailook-host="1"></div><div class="loc" data-loc="1">${hit?wordLocalHtml(hit):`<div class="note">本地词典未收录该词</div>`}</div>`)}`
+  body+=`<section class="psec" data-toc="释义">`
+    +`<div class="word">${esc(head)}${hit&&hit.phonetic?`<span class="ph">/${esc(hit.phonetic)}/</span>`:""}${headSayBtnsHtml(head)}</div>`
+    +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div>`
+    +`<div class="loc" data-loc="1">${hit?wordLocalHtml(hit):`<div class="note">本地词典未收录该词</div>`}</div>`
     +`<div class="note">拖选框选整句，可查看短语搭配、整句翻译与难词释义</div></section>`;
   {const sh=sentSecHtml(unit?[unit]:[]);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
@@ -6462,7 +6571,7 @@ function showPopClick(word,hit,unit,rect){
   olFill(pop,word,{
     loading:"正在请求在线翻译接口…",
     fail:"在线词典暂不可用，已显示本地离线词典结果",
-    failTail:"已显示本地离线词典结果，可点上方其它数据源切换",
+    failTail:"可点上方其它数据源切换",
     onOk(res){
       olEntryUpdate(pop,res);
       const loc=pop.querySelector("[data-loc]");
@@ -6528,32 +6637,36 @@ function showPopSentence(text,units,rect,extra){
   /* 顶部只保留翻译源切换；译文 / 意群全部纳入正文目录，不冻结在顶部 */
   const top=popTopHtml(units);
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
-  body+=`<section class="psec" data-toc="释义"><div class="sec-h">${(typeof tempMode!=="undefined"&&tempMode)?"原文":"整句译文"}</div>${popTblHead()}`
-      +ptRow(rawSel,"",`<div class="ol-box" data-ol="1" data-ailook-host="1"></div>`,{say:true})+`</section>`;
+  body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"整句译文"}">`
+      +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div></section>`;
   {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   if(collocs.length){
-    body+=`<section class="psec" data-toc="短语搭配"><div class="sec-h">自动识别的短语搭配</div>${popTblHead()}`;
+    body+=`<section class="psec" data-toc="短语搭配"><div class="chips">`;
     collocs.forEach(c=>{
       const k=vocabKey(c.phrase);
-      body+=ptRow(c.phrase,"短语",`<div class="tail-row"><span class="sent-chip-mean" data-cmean="1" title="${esc(c.phrase)}：${esc(c.mean)}">${esc(c.mean)}</span>`
-        +tagBtnsHtml({head:c.phrase,key:k,mean:c.mean,kind:"phrase",pos:"短语",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q:c.phrase})+`</div>`,{say:true});
+      body+=`<div class="chip chip-row" data-chiprow="1" data-chip="p" title="${esc(c.phrase)}：${esc(c.mean)}">`
+        +`<span class="chip-row-t"><b>${esc(c.phrase)}</b>${headSayBtnsHtml(c.phrase)}<span class="chip-row-m" data-cmean="1">${esc(c.mean)}</span></span>`
+        +tagBtnsHtml({head:c.phrase,key:k,mean:c.mean,kind:"phrase",pos:"短语",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q:c.phrase})
+        +`</div>`;
     });
-    body+=`</section>`;
+    body+=`</div></section>`;
   }
   /* AI 精读（智能体）：由 aiInsightRun 自动填充 短语搭配 / 优秀短语 / 谚语 · 习语 / 语法亮点 */
   body+=`<section class="psec ai-sec" data-toc="AI 精读"><div class="ai-ins-box" data-aiins="1"></div></section>`;
   if(hards.length){
-    body+=`<section class="psec" data-toc="难词释义"><div class="sec-h">难词释义</div>${popTblHead()}`;
+    body+=`<section class="psec" data-toc="难词释义"><div class="chips">`;
     hards.forEach(h=>{
       const q=h.head||h.word,showWord=h.word+(q&&q.toLowerCase()!==String(h.word||"").toLowerCase()?` (${q})`:"");
       const k=h.key||vocabKey(q);
-      body+=ptRow(showWord,extractPos(h.mean||"","word")||"",`<div class="tail-row"><span class="sent-chip-mean" data-cmean="1" title="${esc(h.word)}：${esc(h.mean)}">${esc(h.mean)}</span>`
-        +tagBtnsHtml({head:q,key:k,mean:h.mean||"",kind:"word",pos:extractPos(h.mean||"","word"),note:h.note||"",ph:h.phonetic||"",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q})+`</div>`,{say:true});
+      body+=`<div class="chip chip-row" data-chiprow="1" data-chip="w" title="${esc(h.word)}：${esc(h.mean)}">`
+        +`<span class="chip-row-t"><b>${esc(showWord)}</b>${h.phonetic?`<span class="ph">/${esc(h.phonetic)}/</span>`:""}${headSayBtnsHtml(q||showWord)}<span class="chip-row-m" data-cmean="1">${esc(h.mean)}</span></span>`
+        +tagBtnsHtml({head:q,key:k,mean:h.mean||"",kind:"word",pos:extractPos(h.mean||"","word"),note:h.note||"",ph:h.phonetic||"",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q})
+        +`</div>`;
     });
-    body+=`</section>`;
+    body+=`</div></section>`;
   }
   /* 手动组合短语：自动识别没找到想要的短语时，在句子里单击多个词合并成一个待背诵内容 */
-  body+=`<section class="psec" data-toc="手动组合"><div class="sec-h">手动组合短语 / 词组 <span class="mt-tip">单击句中单词（可多选，按原句顺序合并），再点「合并加入会看」或「合并加入会写」</span></div>`
+  body+=`<section class="psec" data-toc="手动组合"><div class="mt-tip-row"><span class="mt-tip">单击句中单词（可多选，按原句顺序合并），再点「合并加入会看」或「合并加入会写」</span></div>`
       +`<div class="mtoks" data-mtoks="1">${manualTokensHtml(rawSel)}</div>`
       +`<div class="mt-bar"><span class="mt-prev" data-mtprev="1">未选择（点上面句子里的单词）</span>`
       +`<button class="mt-go" data-mtgo="rec" disabled title="把选中的单词合并成一个待背诵内容，直接加入「会看」（黄色高亮）">合并加入会看</button>`
@@ -6576,7 +6689,7 @@ function showPopSentence(text,units,rect,extra){
     onOk(res){ if(entry)olEntryUpdate(pop,res); },
     onSrc(sid){
       pop.querySelectorAll("[data-q]").forEach(el=>{
-        onlineLookup(el.dataset.q,{src:sid,only:true}).then(res=>{
+        onlineLookup(el.dataset.q,{src:sid}).then(res=>{
           if(!res||!res.mean||pop._src!==sid)return;
           el.dataset.mean=res.mean;
           if(el.hasAttribute("data-vtag")){
@@ -6615,7 +6728,7 @@ function showPopSentence(text,units,rect,extra){
 }
 /* 切换翻译源更新短语搭配 / 难词释义译文：同步更新显示文本与「会看 / 会写」按钮的 data-mean */
 function boxSyncChipBtns(btn,mean){
-  const wrap=btn.closest(".pt-mean");if(!wrap)return;
+  const wrap=btn.closest("[data-chiprow]")||btn.closest(".pt-mean");if(!wrap)return;
   const m=wrap.querySelector("[data-cmean]");if(m)m.textContent=mean;
   wrap.querySelectorAll("[data-vtag]").forEach(b=>{b.dataset.mean=mean;});
 }
@@ -7092,24 +7205,24 @@ function qkRun(text){
       if(tok!==qkState.tok)return;
       qkState.aiLoading=false;
       if(a){qkState.ai=a;qkState.aiErr="";}
-      else{qkState.ai=null;qkState.aiErr=err||"AI 未返回有效结果（可在右侧「模型设置」里测试连接或稍后重试）";}
+      else{qkState.ai=null;qkState.aiErr="AI 暂时没有返回结果";}
       if(freeDone&&!qkState.ai&&!(qkState.res&&qkState.res.mean)&&!(local&&local.mean)){
-        qkShow(raw,null,{local:local||null,res:null,error:"公开免费接口与 AI 大模型都没有返回结果：请稍后重试、检查网络，或在「模型设置」里测试大模型连接"});
+        qkShow(raw,null,{local:local||null,res:null,error:"暂时没有查到结果，请稍后重试"});
       }else qkShow(raw,undefined,{});
     };
-    qkAskAI(raw,qkKind(raw)).then(a=>aiFin(a)).catch(()=>aiFin(null,"AI 请求失败（网络或接口错误）"));
+    qkAskAI(raw,qkKind(raw)).then(a=>aiFin(a)).catch(()=>aiFin(null,"AI 暂时没有返回结果"));
   }
   onlineLookup(raw).then(res=>{
     if(tok!==qkState.tok)return;fin();freeDone=true;
     if(res&&res.mean){qkShow(raw,res,{local:local||null,res});return;}
     if(qkState.ai||qkState.aiLoading){qkShow(raw,null,{local:local||null,res:null});return;}
-    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"公开在线接口暂时没有返回结果，以下为本地离线词典结果（可稍后重试）"});
-    else qkShow(raw,null,{local:null,res:null,error:"公开接口暂时不可用或没有查到结果：稍后再试，或在文章里点词 / 框选句子弹出的卡片顶部切换翻译源"});
+    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"在线翻译暂时没有返回结果，以下为本地离线词典结果"});
+    else qkShow(raw,null,{local:null,res:null,error:"暂时没有查到结果：可稍后重试，或在文章里点词 / 框选句子后切换翻译源"});
   }).catch(()=>{
     if(tok!==qkState.tok)return;fin();freeDone=true;
     if(qkState.ai||qkState.aiLoading){qkShow(raw,null,{local:local||null,res:null});return;}
-    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"公开在线接口请求失败（网络不通？），以下为本地离线词典结果"});
-    else qkShow(raw,null,{local:null,res:null,error:"公开接口请求失败，请检查网络后重试"});
+    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"在线翻译暂时不可用，以下为本地离线词典结果"});
+    else qkShow(raw,null,{local:null,res:null,error:"在线翻译暂时不可用，请稍后重试"});
   });
 }
 function qkCopyText(){
@@ -7339,6 +7452,10 @@ function aiHttpPost(url,body,extSignal,timeout){
 }
 function aiIpcPost(url,body){if(window.artDesktop&&typeof window.artDesktop.postJson==="function")return window.artDesktop.postJson(url,JSON.stringify(body),aiHeaders()).then(r=>r&&r.error?{error:r.error}:{status:r&&r.status,body:r&&r.body});return Promise.resolve({error:"当前环境不支持网络请求"});}
 /* 非流式 Chat Completions：返回 {ok, content, toolCalls:[{id,name,args,argsRaw}], model, error, aborted} */
+/* 把 AI 请求的真实失败原因写入运行日志（界面只显示通用兜底提示） */
+function aiLogFail(msg,code){
+  try{appLog("AI 大模型",String(msg||"AI 请求失败"),{source:"AI 请求",code:code||""});}catch(e){}
+}
 function aiReq(messages,opts){
   opts=opts||{};
   const body={model:opts.model||aiCfgState.model||"gpt-4o-mini",messages:Array.isArray(messages)?messages:[{role:"user",content:String(messages)}],temperature:opts.temperature!=null?Number(opts.temperature):Number(aiCfgState.temp),max_tokens:Math.max(64,Math.min(32000,parseInt(opts.maxTokens||aiCfgState.maxTokens,10)||1600))};
@@ -7346,14 +7463,16 @@ function aiReq(messages,opts){
   const hadThink=opts.noThink?false:aiApplyThink(body,!!opts.forceNoThink);
   return aiHttpPost(aiEndpoint(),body,opts.signal,opts.timeout||120000).then(res=>{
     if(res.aborted)return {ok:false,aborted:true,error:"已停止"};
-    if(res.error)return {ok:false,error:res.error};
+    if(res.error){aiLogFail(res.error,"network");return {ok:false,error:res.error};}
     if(!res.status||res.status<200||res.status>=300){
       /* 接口不认识思考开关字段 → 去掉后自动重发一次 */
       if(res.status===400&&hadThink&&!opts._retried)return aiReq(messages,Object.assign({},opts,{noThink:true,_retried:true}));
-      return {ok:false,error:aiErrText(res.status,res.body),status:res.status};
+      const em=aiErrText(res.status,res.body);
+      aiLogFail(em,"http-"+res.status);
+      return {ok:false,error:em,status:res.status};
     }
-    let j=null;try{j=JSON.parse(res.body);}catch(e){return {ok:false,error:"接口返回的不是合法 JSON（请检查 Base URL 是否为 OpenAI 兼容的 chat/completions 接口）"};}
-    if(j&&j.error)return {ok:false,error:"接口返回错误："+aiScrubSecrets(j.error.message||j.error.code||JSON.stringify(j.error)).slice(0,300)};
+    let j=null;try{j=JSON.parse(res.body);}catch(e){const em="接口返回的不是合法 JSON（请检查 Base URL 是否为 OpenAI 兼容的 chat/completions 接口）";aiLogFail(em,"bad-json");return {ok:false,error:em};}
+    if(j&&j.error){const em="接口返回错误："+aiScrubSecrets(j.error.message||j.error.code||JSON.stringify(j.error)).slice(0,300);aiLogFail(em,"api-error");return {ok:false,error:em};}
     const ch=j&&j.choices&&j.choices[0],msg=(ch&&ch.message)||{};
     let content=msg.content;if(Array.isArray(content))content=content.map(p=>typeof p==="string"?p:(p&&p.text)||"").join("");
     const tcs=Array.isArray(msg.tool_calls)?msg.tool_calls.map((tc,i)=>{
@@ -7389,7 +7508,9 @@ async function aiReqStream(messages,onDelta,opts){
       if(r.ok){onDelta(r.content||"");return {ok:true,content:r.content||""};}
       return r;
     }
-    return {ok:false,error:aiErrText(res.status,t),status:res.status};
+    const em=aiErrText(res.status,t);
+    aiLogFail(em,"http-"+res.status);
+    return {ok:false,error:em,status:res.status};
   }
   const ct=String((res.headers&&res.headers.get&&res.headers.get("content-type"))||"");
   if(/application\/json/i.test(ct)||!res.body||typeof res.body.getReader!=="function"){
@@ -7411,7 +7532,7 @@ async function aiReqStream(messages,onDelta,opts){
         if(!data||data==="[DONE]")continue;
         try{
           const j=JSON.parse(data);
-          if(j&&j.error)return {ok:false,error:"接口返回错误："+aiScrubSecrets(j.error.message||j.error.code||"").slice(0,300)};
+          if(j&&j.error){const em="接口返回错误："+aiScrubSecrets(j.error.message||j.error.code||"").slice(0,300);aiLogFail(em,"api-error");return {ok:false,error:em};}
           const c0=j.choices&&j.choices[0],d=(c0&&(c0.delta||c0.message))||{};
           const piece=d&&typeof d.content==="string"?d.content:"";
           if(piece){out+=piece;onDelta(piece);}
@@ -7421,7 +7542,9 @@ async function aiReqStream(messages,onDelta,opts){
   }catch(e){
     if(signal&&signal.aborted)return {ok:false,aborted:true,content:out};
     if(out)return {ok:true,content:out};
-    return {ok:false,error:"读取流式响应失败："+String(e&&e.message||e)};
+    const em="读取流式响应失败："+String(e&&e.message||e);
+    aiLogFail(em,"stream");
+    return {ok:false,error:em};
   }
   return {ok:true,content:out};
 }
@@ -7556,7 +7679,7 @@ async function aiAskJson(sys,user,opts,extract){
     Object.assign({},opts,{noTools:true,maxTokens:baseTokens,forceNoThink:!!strict},extra||{},strict?{temperature:0,maxTokens:Math.max(baseTokens,Number((extra&&extra.maxTokens)||0))}:{}));
   const run=async(strict,extra)=>{
     const r=await req(strict,extra);
-    if(!r||!r.ok)return {error:(r&&r.error)||"AI 请求失败"};
+    if(!r||!r.ok){const em=(r&&r.error)||"AI 请求失败";if(!r)aiLogFail(em,"empty");return {error:em};}
     const raw=String(r.content||""),body=aiJsonStripThink(raw);
     let d=null;try{d=extract(body);}catch(e){d=null;}
     if(d)return {data:d};
@@ -7578,11 +7701,15 @@ async function aiAskJson(sys,user,opts,extract){
     const c=await run(true,{maxTokens:6144,forceNoThink:true});
     if(c.data||c.error)return c;
     const why=emptyReason(c)||emptyReason(b)||emptyReason(a);
-    return {error:"AI 没能返回可解析的 JSON："+why};
+    const em="AI 没能返回可解析的 JSON："+why;
+    aiLogFail(em,"parse");
+    return {error:em};
   }
   const last=b.body?b:a;
   const tip=aiJsonStripThink(last.content||"").replace(/\s+/g," ").trim().slice(0,80);
-  return {error:"AI 返回的内容不是有效 JSON，请重试"+(tip?`（实际返回：${tip}…）`:"（已按 JSON 格式声明输出，仍未得到合法对象）")};
+  const em="AI 返回的内容不是有效 JSON，请重试"+(tip?`（实际返回：${tip}…）`:"（已按 JSON 格式声明输出，仍未得到合法对象）");
+  aiLogFail(em,"parse");
+  return {error:em};
 }
 /* ===== AI 查询（卡片里的「AI 大模型」翻译源）：词性 / 音标 / 释义 / 用法 / 参考例句（含重点短语） ===== */
 let aiLookLastErr="";
@@ -7815,11 +7942,15 @@ const AI_INS_GROUPS=[
   {k:"phrases",t:"优秀短语 / 句型",kind:"phrase"},
   {k:"proverbs",t:"谚语 · 习语",kind:"sentence"}
 ];
-function aiInsHeadHtml(){return `<div class="sec-h ai-ins-h"><span>AI 精读 · 重点识别</span><button class="ai-ins-re" data-aiins-re="1" title="重新让 AI 识别这句话的重点（短语搭配 / 优秀短语 / 谚语）">重新识别</button></div>`;}
+function aiInsHeadHtml(){return `<div class="sec-h ai-ins-h"><span>重点识别</span><button class="ai-ins-re" data-aiins-re="1" title="重新让 AI 识别这句话的重点（短语搭配 / 优秀短语 / 谚语）">重新识别</button></div>`;}
 function aiInsightRender(pop,box,raw,r){
   if(!r||!r.ok){
-    const failTxt=aiReady()?((r&&r.error)||"AI 识别失败"):"AI 未配置";
-    box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-fail">${esc(failTxt)}${aiReady()?` <button class="ai-ins-link" data-aiins-re="1">重试</button>`:` <button class="ai-ins-link" data-aiins-cfg="1">去配置</button>`}</div>`;
+    /* 具体失败原因只写日志（aiReq / aiAskJson 已记录），界面只给通用提示与重试按钮 */
+    if(!aiReady()){
+      box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-fail">AI 未配置 <button class="ai-ins-link" data-aiins-cfg="1">去配置</button></div>`;
+      return;
+    }
+    box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-fail">AI 暂时没有识别出结果 <button class="ai-ins-link" data-aiins-re="1">重试</button></div>`;
     return;
   }
   const d=aiInsightClean(r.data||{},raw);let h=aiInsHeadHtml(),any=false;
@@ -7844,7 +7975,7 @@ function aiInsightRender(pop,box,raw,r){
     let li="";gr.slice(0,4).forEach(x=>{const p=String(x.point||"").trim(),e2=String(x.explain||"").trim();if(p||e2)li+=`<li><b>${esc(p)}</b>${e2?" — "+esc(e2):""}</li>`;});
     if(li){any=true;h+=`<div class="ai-ins-grp ai-ins-gram"><div class="ai-ins-sh"><em>语法 · 句型亮点</em></div><ul class="ai-ins-ul">${li}</ul></div>`;}
   }
-  h+=`<div class="ai-ins-tip">${any?"每条重点直接点「会看」或「会写」；谚语 / 整句按「句子」保存；删除请到生词表最后一列点「删除」":"AI 没有识别出明显重点，可点「重新识别」或把句子加入 AI 对话提问"}${r.partial?" · 其余内容仍在识别中…":""}</div>`;
+  h+=`<div class="ai-ins-tip">${any?"每条重点直接点「会看」或「会写」；谚语 / 整句按「句子」保存；删除请到生词表最后一列点「删除」":"AI 暂时没有识别出明显重点，可点「重新识别」或把句子加入 AI 对话提问"}${r.partial?" · 其余内容仍在识别中…":""}</div>`;
   box.innerHTML=h;
 }
 function aiInsightBind(pop,box,raw){
@@ -8014,7 +8145,7 @@ async function aiMakeExamples(head,opt){
     (hit?items:loose).push({en,zh});
   });
   if(!items.length&&loose.length)loose.slice(0,2).forEach(x=>items.push(x));
-  if(!items.length)return {items:[],error:(kind==="sentence"||!re)?"AI 没有返回可用例句，请重试":"AI 返回的例句没有包含「"+head+"」或缺少中文译文，请重试"};
+  if(!items.length)return {items:[],error:"AI 暂时没有返回可用例句，请重试"};
   return {items:items.slice(0,3)};
 }
 function aiExTextOf(items){return items.map(x=>x.en+"\n"+x.zh).join("\n\n").slice(0,4000);}
@@ -8031,8 +8162,9 @@ async function aiGenExamples(key,opts){
   const res=await aiMakeExamples(v.head,{kind:v.kind,mean:v.mean,pos:posOf(v),avoid:opts.avoid||v.ex});
   delete exAiBusy[key];
   if(res.error||!res.items.length){
-    exAiErr[key]=res.error||"AI 生成例句失败";
-    refresh();toast("AI 生成例句失败："+exAiErr[key]);
+    /* 具体原因已由 aiReq / aiAskJson 写入运行日志，界面只给通用提示 */
+    exAiErr[key]="AI 暂时没有返回可用例句";
+    refresh();toast("AI 生成例句失败，请稍后重试");
     return;
   }
   const v2=findByKey(key)||v;
@@ -8760,6 +8892,7 @@ function aiShrinkImg(dataUrl,maxSide){
     }catch(e){resolve(dataUrl);}
   });
 }
+const AI_GENERIC_ERR="AI 暂时没有返回结果，请稍后重试（详情已记录到「日志」）";
 async function aiRunTurn(){
   aiSetBusyUi(true);aiAbort=new AbortController();
   const asst={role:"assistant",content:"",tools:[],pending:true,t:Date.now()};
@@ -8769,18 +8902,20 @@ async function aiRunTurn(){
     if(aiUsesTools()){
       const r=await aiAgentLoop(asst,ctrl.signal);
       if(r.content)asst.content=r.content;
-      if(r.error&&!asst.content)asst.err=r.error;
-      else if(r.error&&asst.content)asst.err="（注意："+r.error+"）";
+      /* 具体失败原因已由 aiReq 写入运行日志，界面只显示通用提示 */
+      if(r.error&&!asst.content)asst.err=AI_GENERIC_ERR;
+      else if(r.error&&asst.content)asst.err="（回复可能不完整，可稍后重试）";
     }else{
       const msgs=aiApiHistory();
       const r=await aiReqStream(msgs,d=>{asst.content+=d;aiLiveStream(asst);},{signal:ctrl.signal,maxTokens:aiCfgState.maxTokens,temperature:aiCfgState.temp});
       if(r.ok){if(!asst.content&&r.content)asst.content=r.content;}
       else if(r.aborted){asst.content=asst.content||"（已停止）";}
-      else{asst.err=r.error||"请求失败";}
+      else{asst.err=AI_GENERIC_ERR;}
     }
     if(!asst.content&&!asst.err)asst.content=asst.tools.length?"（操作已完成）":"（模型没有返回内容）";
   }catch(e){
-    asst.err=String(e&&e.message||e);
+    try{appLog("AI 对话",String(e&&e.message||e||"未知异常"),{source:"AI 大模型",code:"exception"});}catch(e2){}
+    asst.err=AI_GENERIC_ERR;
   }finally{
     asst.pending=false;aiAbort=null;aiSetBusyUi(false);
     aiSaveChat();aiRender();
@@ -8942,7 +9077,7 @@ function aiBindUi(){
       const t0=Date.now();
       aiReq([{role:"user",content:"请只回复：OK"}],{maxTokens:16,temperature:0,noTools:true,timeout:30000}).then(r=>{
         if(r.ok){aiCfgMsg("✓ 连接成功 · 模型 "+aiModelName()+" · "+(Date.now()-t0)+" ms · 回复「"+String(r.content||"").trim().slice(0,20)+"」 · 思考模式："+(aiCfgState.thinking?"开启":"关闭")+"（"+aiThinkDesc()+"）","ok");saveAiCfg();aiUpdateHead();aiRender();aiRefreshVocabPanel();}
-        else aiCfgMsg("✗ "+(r.error||"连接失败"),"bad");
+        else aiCfgMsg("✗ 连接失败，请检查 Base URL / API Key / 模型名称（详细原因已记录到「日志」）","bad");
       });
     };
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&mc.classList.contains("open"))closeAiCfg();});

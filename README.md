@@ -1,14 +1,14 @@
-# 文章精读 · 点击查词（v1.2.7）
+# 文章精读 · 点击查词（v1.2.8）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.7.exe`（安装版）、`ArticleJingdu-Portable-1.2.7.exe`（便携版）与 `article-jingdu-1.2.7-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.8.exe`（安装版）、`ArticleJingdu-Portable-1.2.8.exe`（便携版）与 `article-jingdu-1.2.8-source.zip`（完整源码）。
 
 ## 界面预览
 
-| 主界面：左输入右精读 + 文章备注 | 框选查词 / 整句：三列表格 + 左目录右详情 |
+| 主界面：左输入右精读 + 文章备注 | 框选查词 / 整句：翻译卡片 + 左目录右详情 |
 | --- | --- |
 | ![主界面](docs/screenshots/01-main.png) | ![框选整句弹窗](docs/screenshots/02-popup.png) |
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，顶栏开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.8 更新：**查词 / 翻译卡片重做**——弹窗由三列表格改为与试卷站一致的翻译卡片（词头 + 音标 + 发音、释义卡、所在句译文、词条行），字体与卡片样式统一；保留左侧目录并加宽到 84px，每个分区加上醒目的标题条（左侧主色竖条 + 虚线分隔），内容再多也能一眼分清；句子弹窗底部重复的「美音 / 英音」按钮已去掉（卡片顶部已有发音）。**界面不再显示网络错误 / 接口失败的具体原因**——在线查词、整句翻译、所在句译文、AI 精读、AI 对话、快速查询、临时翻译、手动添加查词、译文对照、AI 例句等位置失败时，自动改用回退链里其它可用数据源的结果（微软 / 有道 / 维基词典 / AI 之间自动切换），全部不可用时只给通用提示（如「在线翻译接口暂不可用（可点上方其它数据源切换）」+「改用 AI 大模型」按钮、「暂未取到译文，可稍后重试」），不再把 HTTP 状态、超时、接口名等原始报错抛到界面上；AI 未配置等引导性提示保持不变。**新增「运行日志」**——顶栏新增「日志」按钮（带未读数量角标），记录每次失败的详细原因（时间、来源 / 数据源 / 错误码、原因详情），支持「复制全部」「清空日志」，仅保存在本机、敏感信息自动脱敏、最多 600 条；**日志自动保留最近 7 天**，超过 7 天的记录在写入、打开面板及定时任务中自动清除。
 
 v1.2.7 修复与调整：**修复维基词典「没有返回可用的中文译文」**——FreeDictionaryAPI v1 的中文译文往往只写在子义项（`subsenses`）里、常用词条甚至完全没写中文，现在递归 `senses` + `subsenses` 收集所有中文译文（兼容 zh / cmn / yue / wuu / hak / nan 等语言码），仍收集不到时改用「英文释义 → 微软翻译成中文」兜底并在来源处标注「英文释义经机器翻译」，维基词典数据源不再空手而归；**修复复习排期莫名冒出一堆「逾期」**——此前 D+1 / D+3 / D+7 / D+14 的到期日固定按加入生词的日期计算，晚几天才补做前一环节时后续环节的到期日早已落在过去，一达标就集体变成逾期；现在达标后会把下一轮到期日按「今天 + 两轮间隔」往后顺延（只推不拉），并在启动时自动修复已有排期链，未完成前置环节的真逾期与答错顺延 1 天的行为保持不变。
 
@@ -71,9 +73,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.7/
+article-jingdu-1.2.8/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.7 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.8 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -108,8 +110,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.7.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.7.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.8.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.8.exe
 npm run dist              # 两个一起打
 ```
 
