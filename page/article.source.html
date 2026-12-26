@@ -433,6 +433,10 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .vm-edit-box{min-width:0}
 .vm-edit{width:100%;min-height:56px;border:1px solid var(--accent);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:var(--surface);resize:vertical;outline:none;box-shadow:0 0 0 3px rgba(168,65,44,.14);white-space:pre-wrap}
 .vm-edit-tip{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+/* 卡片右上角「问AI」按钮：展开右侧 AI 对话框，并把卡片内容作为上下文带入 */
+.card-ai-btn{position:absolute;top:5px;right:8px;z-index:9;border:1px solid var(--line-2);background:var(--surface);color:var(--accent);border-radius:8px;font-size:11px;font-weight:700;padding:2px 9px;cursor:pointer;font-family:inherit;line-height:1.6;box-shadow:none}
+.card-ai-btn:hover{border-color:var(--accent);box-shadow:0 0 0 2px rgba(168,65,44,.10)}
+
 .vocab-ctx{font-size:var(--fs-xs);color:var(--ink-2);line-height:1.55;margin-top:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;word-break:break-word;cursor:pointer;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
 .vocab-ctx:hover{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px #ecd3c8}
 .vocab-ctx:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
@@ -1133,6 +1137,10 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-head .ph{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
 #quickRev .qr-mean{font-size:22px;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-word;white-space:pre-wrap}
 #quickRev .qr-mean .pos{display:inline-block;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface-3);border-radius:5px;padding:0 6px;margin-right:7px;vertical-align:2px}
+#quickRev [data-qr-lookup]{cursor:pointer}
+#quickRev .qr-head[data-qr-lookup],#quickRev .qr-reveal-en[data-qr-lookup]{text-decoration:underline dotted rgba(168,65,44,.45);text-underline-offset:5px}
+#quickRev [data-qr-lookup]:hover{opacity:.82}
+#pop.qr-ctx{z-index:70}
 #quickRev .qr-input-row{display:flex;gap:8px;align-items:center;margin-top:14px}
 #quickRev .qr-in{flex:1;min-width:0;height:44px;border:1.5px solid var(--line-2);border-radius:11px;background:var(--surface);padding:0 13px;font-size:16px;color:var(--ink);outline:none;transition:border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease),background var(--dur-1) var(--ease)}
 #quickRev .qr-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,65,44,.14)}
@@ -1331,18 +1339,35 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
   .set-sec>.ac-foot{bottom:-14px}
 }
 
-/* ===== 全局划词翻译卡片小窗口（app/index.html?quicklook=1：无边框、透明背景，只显示快速查询卡片） ===== */
-body.ql-mode{background:#f4f1ea;overflow:hidden}
+/* ===== 全局划词翻译迷你悬浮窗（app/index.html?quicklook=1） =====
+   默认极小尺寸，只显示中文意思 + 右下角「完整精读」；点完整精读后展开为完整卡片 */
+html:has(body.ql-mode){background:transparent}
+/* body 默认 8px margin 会把 #qlRoot 顶出一条透明缝，CSS 阴影画进缝里被窗口
+   矩形裁剪成直角阴影带——悬浮条下必须归零 */
+body.ql-mode{background:transparent;overflow:hidden;margin:0!important}
 body.ql-mode>*{display:none!important}
 body.ql-mode>#qlRoot{display:flex!important;flex-direction:column;height:100vh;box-sizing:border-box;padding:9px 9px 11px;gap:8px}
 body.ql-mode>#toast{display:block!important}
-#qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
-#qlRoot .qk-lab{display:none}
-#qlRoot .qk-res{position:static;display:none;width:100%;max-height:none;flex:1;min-height:0;overflow:auto;margin:0;box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:11px 13px 9px;font-size:12.5px;background:var(--surface)}
-#qlRoot .qk-res.open{display:block}
-#qlRoot .qk-head{font-size:16px}
-#qlRoot .qk-mean{font-size:14px}
-#qlRoot .qk-hint{margin-top:6px}
+/* 背景不能放 body 上：CSS 会把 body 背景扩散到整块画布且不受圆角裁剪，
+   透明窗口四角就露出矩形白底；圆角背景/边框/阴影统一放到内层 #qlRoot */
+body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden;background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15)}
+body.ql-mode.ql-full>#qlRoot{background:#f4f1ea;border-radius:12px}
+body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden}
+body.ql-mode:not(.ql-full) #qlRoot .qk{display:none!important}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:7px 10px 20px 12px;display:block!important;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res>*{display:none!important}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;word-break:break-word}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st{display:block!important;font-size:11px;color:var(--muted);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st.fail{color:var(--accent)}
+#qlExpandBtn{display:none;position:absolute;right:10px;bottom:3px;z-index:5;border:0;background:transparent;color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 2px;font-family:inherit;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlExpandBtn{display:block}
+body.ql-mode.ql-full #qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
+body.ql-mode.ql-full #qlRoot .qk-lab{display:none}
+body.ql-mode.ql-full #qlRoot .qk-res{position:static;display:none;width:100%;max-height:none;flex:1;min-height:0;overflow:auto;margin:0;box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:11px 13px 9px;font-size:12.5px;background:var(--surface)}
+body.ql-mode.ql-full #qlRoot .qk-res.open{display:block}
+body.ql-mode.ql-full #qlRoot .qk-head{font-size:16px}
+body.ql-mode.ql-full #qlRoot .qk-mean{font-size:14px}
+body.ql-mode.ql-full #qlRoot .qk-hint{margin-top:6px}
 
 /* ===== 生词「原文」查看弹窗（原文句子随生词独立保存，不再跳转历史文章） ===== */
 #ctxDlg{position:fixed;inset:0;z-index:78;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:48px 18px 24px}
@@ -1659,19 +1684,19 @@ body.temp-mode #editArtBtn{display:none}
         </section>
         <!-- 全局划词翻译 -->
         <section class="set-sec" data-set-pane="ql" role="tabpanel" aria-label="全局划词翻译">
-          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里划词或按快捷键即可弹出翻译卡片，可直接加入生词积累</span></div>
+          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里选中文字后按 Alt+Q 弹出迷你中文小窗，点「完整精读」展开完整功能</span></div>
           <div class="set-card">
             <div class="set-card-t">全局划词翻译（仅桌面版）</div>
-            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
-            <div class="ac-row"><label for="setQlMode">触发方式</label><select id="setQlMode"><option value="both">划词即弹出 ＋ 快捷键（推荐，绕开快捷键冲突）</option><option value="auto">仅划词即弹出（完全不用按键）</option><option value="hotkey">仅快捷键唤起（传统模式）</option></select></div>
-            <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Ctrl+Alt+Space" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
+            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子，按一下快捷键即可弹出迷你悬浮窗（只显示中文意思）；点右下角「完整精读」才展开完整卡片，可加入「会看 / 会写」、AI 精读、短语搭配等，点别处自动收起</small></span></label>
+            <div class="ac-row"><label for="setQlMode">触发方式</label><select id="setQlMode"><option value="hotkey">仅快捷键唤起（默认：选中后按 Alt+Q）</option><option value="both">划词即弹出 ＋ 快捷键（选中即自动弹）</option><option value="auto">仅划词即弹出（完全不用按键）</option></select></div>
+            <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Alt+Q" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
             <div class="set-ql-state" id="setQlState">正在读取状态…</div>
             <div class="set-ql-state" id="setQlDiag"></div>
-            <div class="set-hint" id="setQlHint">Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），建议使用 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+Q 等；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。</div>
+            <div class="set-hint" id="setQlHint">默认快捷键 Alt+Q；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。即使 Alt+Q 被其它程序占用，也会由低级键盘钩子接管。</div>
           </div>
           <div class="set-card">
             <div class="set-card-t">使用说明与排障</div>
-            <div class="set-hint">· <b>推荐「划词即弹出」</b>：基于 selection-hook 的系统无障碍接口（UIA / IAccessible）直接读取选中文字，不污染剪贴板，也不依赖全局快捷键，从根源上避开输入法、截图软件、显卡面板抢占热键的问题。<br>· 快捷键模式：在任意软件里选中文字后按下「实际生效的快捷键」；若该键被其它程序占用，会自动改用备用键并在此处提示。<br>· 无障碍接口读不到时（如部分 PDF、自绘界面、管理员权限窗口），自动回退到模拟 Ctrl+Insert / Ctrl+C 读取剪贴板并恢复原内容；终端里优先 Ctrl+Insert 以免发出中断信号。<br>· 若按了快捷键没反应，请看上方「运行诊断」里的触发次数与取词方式；Windows 下普通权限程序无法读取「以管理员身份运行」的窗口，请对齐权限或改用划词即弹出。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
+            <div class="set-hint">· <b>默认只认快捷键</b>：在任意软件里选中文字后按一下 Alt+Q 才会弹出，单纯划选不会打扰你；默认弹出的是很迷你的小悬浮窗，只显示中文意思，右下角有「完整精读」。<br>· 点「完整精读」后才展开完整卡片，与文章精读主程序一致：可点「＋ 会看 / ＋ 会写」加入生词、查看 AI 精读 / 短语搭配 / 例句 / 复制。<br>· 取词优先走系统无障碍接口（UIA / IAccessible）直接读选中文字，不污染剪贴板；读不到时回退到模拟 Ctrl+Insert / Ctrl+C 并恢复原剪贴板。<br>· 热键采用「系统热键 + 低级键盘钩子」双通道：即使 Alt+Q 被输入法、截图、显卡面板等程序注册占用，低级钩子仍能捕获；若按了没反应，请看上方「运行诊断」里的按键命中与取词方式。<br>· Windows UIPI 限制：普通权限程序无法读取「以管理员身份运行」的窗口，需权限对齐。</div>
           </div>
         </section>
         <!-- MCP 与 Web 服务 -->
@@ -1904,6 +1929,16 @@ function gradeNode(v,node,ok,manual){
     const base=node.due>t?node.due:t;
     node.due=addDays(base,1);
     v.err=true;delete v.doneAt;
+    /* 级联顺延：本轮延后 1 天，后面所有待复习轮次（D+3 / D+7 / D+14）也统一顺延 1 天，
+       整个后续排期跟着最新的日期走；之后再次答错时，全部轮次再各顺延一天 */
+    try{
+      const rs=v.revs||[];
+      const idx=rs.indexOf(node);
+      for(let j=idx+1;j<rs.length;j++){
+        const nx=rs[j];if(!nx||nx.st==="done")continue;
+        nx.due=addDays(nx.due||todayStr(),1);
+      }
+    }catch(e){}
   }
   v.u=Date.now();
   saveVocab();
@@ -2021,25 +2056,33 @@ function connOf(v){
   return c;
 }
 function origTextOf(v){return [v.ctxEn,v.ctxZh].filter(Boolean).join(" — ");}
-/* 生词表行内编辑：译文 / 例句 直接在列表里点开修改（Enter 保存、Esc 取消、失焦保存） */
+/* 生词表行内编辑：译文 / 例句 直接在列表里点开修改（Enter 保存、Esc 取消、点击编辑框外面才保存退出） */
 function vocabInlineEdit(wrap,v,field){
   const cur=findByKey(v.key)||v;
+  /* 编辑框不塌陷：先记下显示内容的实际高度，作为编辑框的最小高度，并随输入自动增高 */
+  const prevH=wrap.getBoundingClientRect().height;
   const box=document.createElement("div");box.className="vm-edit-box";
   const ta=document.createElement("textarea");ta.className="vm-edit";ta.rows=field==="ex"?4:2;
   ta.value=field==="ex"?(cur.ex||""):(cur.mean||"");
   ta.setAttribute("aria-label",field==="ex"?"修改例句":"修改译文");
+  const minH=Math.max(field==="ex"?96:56,Math.min(360,Math.ceil(prevH||0)));
+  ta.style.minHeight=minH+"px";
   const tip=document.createElement("div");tip.className="vm-edit-tip";
   tip.textContent=field==="ex"?"英文例句 + 中文翻译（各占一行，多条之间空一行）· Enter 保存 · Esc 取消（Shift+Enter 换行）":"中文译文 · Enter 保存 · Esc 取消（Shift+Enter 换行）";
   box.append(ta,tip);
   wrap.innerHTML="";wrap.appendChild(box);
-  setTimeout(()=>{try{ta.focus();ta.select();}catch(e){}},20);
+  const grow=()=>{try{ta.style.height="auto";ta.style.height=Math.max(ta.scrollHeight,minH)+"px";}catch(e){}};
+  ta.addEventListener("input",grow);
+  setTimeout(()=>{try{ta.focus();grow();}catch(e){}},20);
   let done=false;
-  const cancel=()=>{if(done)return;done=true;afterVocabChanged();};
-  const save=()=>{
-    if(done)return;
+  /* 只有点击编辑框以外的地方才保存退出；在框内点来点去（移动光标 / 选中文字 / 看 tip）都保持编辑态 */
+  const outsideSave=(e)=>{if(done)return;if(!box.contains(e.target)){done=true;cleanup();saveCore();}};
+  const cleanup=()=>{document.removeEventListener("mousedown",outsideSave,true);};
+  document.addEventListener("mousedown",outsideSave,true);
+  const cancel=()=>{if(done)return;done=true;cleanup();afterVocabChanged();};
+  const saveCore=()=>{
     const val=ta.value.replace(/\r\n?/g,"\n").replace(/[ \t]+\n/g,"\n").trim();
-    if(field==="mean"&&!val){toast("译文不能为空，可先填写再保存");try{ta.focus();}catch(e){}return;}
-    done=true;
+    if(field==="mean"&&!val){toast("译文不能为空，可先填写再保存");done=false;document.addEventListener("mousedown",outsideSave,true);try{ta.focus();}catch(e){}return;}
     if(field==="ex"){
       cur.ex=val;cur.u=Date.now();
       saveVocab();afterVocabChanged();toast(val?"例句已保存":"已清空例句");
@@ -2048,13 +2091,44 @@ function vocabInlineEdit(wrap,v,field){
       saveVocab();afterVocabChanged();toast("译文已保存");
     }
   };
+  const save=()=>{if(done)return;done=true;cleanup();saveCore();};
   ta.addEventListener("keydown",e=>{
     if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.stopPropagation();save();}
     else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();cancel();}
   });
-  ta.addEventListener("blur",()=>{if(!done)save();});
 }
 /* 生词表例句：把当前生词（含常见变形 / 短语）高亮；记录 AI 生成例句的进行中与失败状态 */
+/* ===== 卡片右上角「问AI」：展开右侧 AI 对话框，并把当前卡片全部内容作为上下文带入 ===== */
+function cardAiBtn(host,title,offsetRight){
+  if(!host)return null;
+  try{
+    const st=getComputedStyle(host);
+    if(st&&st.position==="static")host.style.position="relative";
+  }catch(e){}
+  let b=host.querySelector(":scope > .card-ai-btn");
+  if(!b){
+    b=document.createElement("button");
+    b.type="button";b.className="card-ai-btn";b.textContent="问AI";
+    host.appendChild(b);
+  }
+  if(offsetRight)b.style.right=offsetRight;
+  b.title="就这张卡片的内容问 AI（展开右侧 AI 对话框）";
+  b.onclick=ev=>{
+    ev.stopPropagation();ev.preventDefault();
+    const t=(host.innerText||"").replace(/[ \t]+\n/g,"\n").trim().slice(0,2400);
+    askAiAboutCard(title||"卡片",t);
+  };
+  return b;
+}
+function askAiAboutCard(title,text){
+  if(typeof aiToggle!=="function"||!$("#aiInput")){toast("当前界面不支持卡片问AI");return;}
+  aiToggle(true);
+  const inp=$("#aiInput");
+  const ctx="以下是「"+title+"」卡片的内容：\n【\n"+(text||"（卡片为空）")+"\n】\n\n我的问题：";
+  inp.value=ctx;
+  try{inp.focus();inp.setSelectionRange(ctx.length,ctx.length);}catch(e){}
+  toast("卡片内容已带入 AI 对话框，输入问题后回车发送");
+}
 const exAiBusy={},exAiErr={};
 const EX_IRREG={be:["am","is","are","was","were","been"],become:["became"],begin:["began","begun","beginning"],break:["broke","broken"],bring:["brought"],build:["built"],buy:["bought"],catch:["caught"],choose:["chose","chosen"],come:["came"],cost:["cost"],cut:["cutting"],deal:["dealt"],do:["did","done"],draw:["drew","drawn"],drink:["drank","drunk"],drive:["drove","driven"],eat:["ate","eaten"],fall:["fell","fallen"],feed:["fed"],feel:["felt"],fight:["fought"],find:["found"],fly:["flew","flown"],forget:["forgot","forgotten","forgetting"],get:["got","gotten","getting"],give:["gave","given","giving"],go:["went","gone"],grow:["grew","grown"],have:["has","had"],hear:["heard"],hold:["held"],keep:["kept"],know:["knew","known"],lead:["led"],leave:["left"],lend:["lent"],let:["letting"],lie:["lay","lain","lying"],lose:["lost"],make:["made"],mean:["meant"],meet:["met"],pay:["paid"],put:["putting"],ride:["rode","ridden"],ring:["rang","rung"],rise:["rose","risen"],run:["ran","running"],say:["said"],see:["saw","seen"],sell:["sold"],send:["sent"],set:["setting"],shake:["shook","shaken"],shine:["shone"],shoot:["shot"],show:["showed","shown"],shut:["shutting"],sing:["sang","sung"],sit:["sat","sitting"],sleep:["slept"],speak:["spoke","spoken"],spend:["spent"],stand:["stood"],steal:["stole","stolen"],stick:["stuck"],strike:["struck"],swim:["swam","swum"],take:["took","taken"],teach:["taught"],tear:["tore","torn"],tell:["told"],think:["thought"],throw:["threw","thrown"],understand:["understood"],wake:["woke","woken"],wear:["wore","worn"],win:["won"],write:["wrote","written"]};
 function exWordForms(w){
@@ -2365,6 +2439,7 @@ function gotoVocab(v){openCtxView(v);}
   const close=()=>dlg.classList.remove("open");
   dlg.addEventListener("click",e=>{if(e.target===dlg)close();});
   const x=$("#ctxX"),c=$("#ctxClose");if(x)x.onclick=close;if(c)c.onclick=close;
+  if(typeof cardAiBtn==="function")cardAiBtn(dlg.querySelector(".ctx-box"),"原文卡片","38px");
   const cp=$("#ctxCopy");if(cp)cp.onclick=()=>{
     const v=dlg._v;const t=[String(v&&v.ctxEn||"").trim(),String(v&&v.ctxZh||"").trim()].filter(Boolean).join("\n");
     if(!t){toast("没有可复制的原文");return;}
@@ -2635,7 +2710,7 @@ function applyCardResult(card,v,node,ok,manual,silent){
     }else{
       msg.className="rv-msg show bad";
       const cm=rvCurMask(),ansTxt=cm==="zh"?`参考译文 <b>${esc(v.mean||"—")}</b>`:`正确答案 <b>${esc(v.head)}</b>`;
-      msg.innerHTML=`已判定为<b>易错</b>：${ansTxt} · 本次复习顺延 1 天到 ${node.due.slice(5)}（${relDay(node.due)}），并进入易错的后续复习流程。`;
+      msg.innerHTML=`已判定为<b>易错</b>：${ansTxt} · 本次复习顺延 1 天到 ${node.due.slice(5)}（${relDay(node.due)}），后续轮次（D+3 / D+7 / D+14）也已同步顺延一天；再次答错会继续顺延。`;
     }
   }
   if(!ok&&!silent)showRevUndo(card,v,node);
@@ -2779,7 +2854,7 @@ function checkAnswer(card,inp){
      并把卡片排到当前这一轮最后的错题队列重来。第一次判错后可在当场点「不需要加入易错（改为答对）」撤销易错与延后。
    · 同一张卡在一次快速复习里错一次或多次，只执行一次易错流程（延期 / 易错 / 统计都只算一次）；重来仅用于当场巩固，不再改排期。
    · 全部卡片（含重来的错题）两轮都通过后结束；中途 Esc / × 退出，已判定结果保留。 */
-let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrLastSection="";
+let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrRetried=new Set(),qrLastSection="";
 const QR_ROUNDS=["看英文写中文","看中文写英文"];
 const QR_SECTIONS={rec:"第一段 · 会认（会看）",write:"第二段 · 会写",err:"第三段 · 易错巩固",retry:"错题重来 · 最后巩固"};
 function qrShuffle(arr){
@@ -2910,7 +2985,7 @@ function openQuickRev(scopeSel){
   /* 先整轮看英文写中文，整轮完成后再整轮看中文写英文 */
   qrRound=0;qrDeck=qrEntriesForRound(0);
   if(!qrDeck.length){qrRound=1;qrDeck=qrEntriesForRound(1);}
-  qrIdx=0;qrErrSet=new Set();qrRetryDeck=[];qrLastSection="";
+  qrIdx=0;qrErrSet=new Set();qrRetryDeck=[];qrRetried=new Set();qrLastSection="";
   qrStats={total:qrAll.length,ok:0,bad:0,retryOk:0};
   qrScope=scope;qrScopeLabel=built.label;qrDirty=false;
   const el=$("#quickRev");if(el)el.classList.add("open");
@@ -2957,9 +3032,10 @@ function qrRenderCard(){
   const mean=qrMeanOf(v);
   const pos=posOf(v);
   const headHtml=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
+  const lkAttr=(v&&v.kind==="sentence")?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`;
   const prompt=phase==="en2zh"
-    ? `<div class="qr-prompt-lab">英文</div><div class="qr-head">${headHtml}</div>`
-    : `<div class="qr-prompt-lab">中文</div><div class="qr-mean">${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
+    ? `<div class="qr-prompt-lab">英文</div><div class="qr-head"${lkAttr}>${headHtml}</div>`
+    : `<div class="qr-prompt-lab">中文</div><div class="qr-mean"${lkAttr}>${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   const sec=cur.section||(cur.isRetry?"retry":"rec");
   const roundLab=QR_ROUNDS[qrRound];
@@ -3022,8 +3098,8 @@ function qrAskJudge(){
       <div class="qr-your-ans"><span class="qr-your-lab">你的答案</span><span class="qr-your-val">${typed?esc(typed):"（未填写）"}</span></div>
       <div class="qr-reveal-top">
         <div class="qr-reveal-lab">正确答案</div>
-        <div class="qr-reveal-en">${esc(v.head)}</div>
-        <div class="qr-reveal-zh">${esc(mean)}</div>
+        <div class="qr-reveal-en"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(v.head)}</div>
+        <div class="qr-reveal-zh"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(mean)}</div>
       </div>
       <div class="qr-reveal-pos"><span class="qr-reveal-pos-lab">词性</span><span class="qr-reveal-pos-val">${esc(pos)}</span></div>
       <div class="qr-reveal-say">
@@ -3104,10 +3180,11 @@ function qrOnWrong(reason){
     try{updateVocabBadge();}catch(e){}
   }
   /* 错的卡片自动排到本轮最后的错题队列并单独打乱；同一张多次答错也只按一次易错流程处理。
-     已经是「错题重来」的卡片又答错时不再重复入队（避免无限循环），直接进入下一题/下一张。 */
+     整个复习会话（两轮）内每张卡最多重来一次：本轮重来过（或已在重来卡上）就不再入队，避免无休止重复 */
   const alreadyRetry=!!cur.isRetry;
+  const canRetry=!alreadyRetry&&!qrRetried.has(v.key);
   const retryEntry={v:v,node:node,isRetry:true,section:"retry"};
-  if(!alreadyRetry){qrRetryDeck.push(retryEntry);qrRetryDeck=qrShuffle(qrRetryDeck);}
+  if(canRetry){qrRetried.add(v.key);qrRetryDeck.push(retryEntry);qrRetryDeck=qrShuffle(qrRetryDeck);}
   if(reason!=="peek"){
     /* 点「我答错了」：不展示提醒页，直接跳到下一题（不弹悬浮提示）；已判定结果立即落盘，等切换下一张时再保存进度。
        点「忘记了」仍走下面的答案展示流程，方便查看正确答案 */
@@ -3126,10 +3203,12 @@ function qrOnWrong(reason){
   msg+=first
     ?(alreadyRetry
       ?" · 本次错题重来仍答错：不再重复排到末尾（避免反复循环），已按易错流程顺延 1 天，继续下一题。"
-      :" · 已记为<b>易错</b>，本次复习顺延 1 天；卡片已排到本轮最后的错题队列，稍后单独打乱重来。")
+      :(canRetry
+        ?" · 已记为<b>易错</b>，本次复习顺延 1 天；卡片已排到本轮最后的错题队列，稍后单独打乱重来（整次复习每张卡最多重来这一次）。"
+        :" · 已记为<b>易错</b>，本次复习顺延 1 天；本卡此前已重来过一次，不再重复排队（整次复习每张卡最多重来一次）。"))
     :(alreadyRetry
       ?" · 本次错题重来仍答错：不再重复排到末尾（避免反复循环），继续下一题。"
-      :" · 卡片已排到本轮最后的错题队列，稍后重来（同一张多次答错不重复延期，只按一次易错流程处理）。");
+      :" · 本次复习顺延 1 天；本卡此前已重来过一次，不再重复排到队尾（整次复习每张卡最多重来一次）。");
   const stage=$("#qrStage");
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   if(stage){
@@ -3222,6 +3301,19 @@ function qrShowSummary(){
   </div>`;
   qrRefreshPanel();
 }
+/* 复习卡：点击单词 / 中文答案 → 弹出查词卡片（释义 / 原形 / 词形变化 / 短语搭配 / 例句），卡片显示在复习弹层之上 */
+function qrShowWordCard(head,el){
+  if(!qrOpen)return;
+  head=String(head||"").replace(/\s+/g," ").trim();
+  if(!head)return;
+  const isPhrase=/\s/.test(head);
+  let hit=null;
+  try{hit=isPhrase?lookupPhrase(head):lookupWord(head.toLowerCase());}catch(e){hit=null;}
+  let rect=el&&el.getBoundingClientRect?el.getBoundingClientRect():null;
+  if(!rect||!Number.isFinite(rect.left))rect={left:Math.round(innerWidth/2-220),right:Math.round(innerWidth/2+220),width:440,top:120,bottom:180,height:60};
+  showPopClick(head,hit||null,null,rect);
+  const pop=$("#pop");if(pop)pop.classList.add("qr-ctx");
+}
 (function(){
   const el=$("#quickRev");if(!el)return;
   const entry=$("#quickRevBtn");if(entry)entry.onclick=()=>openQuickRev("today");
@@ -3232,6 +3324,8 @@ function qrShowSummary(){
   if(stage)stage.addEventListener("click",e=>{
     const sayB=e.target.closest?e.target.closest("[data-qr-say]"):null;
     if(sayB){e.preventDefault();e.stopPropagation();const w=sayB.dataset.qrWord||"";if(w)try{say(w,sayB.dataset.qrSay==="uk"?"uk":"us",sayB);}catch(err){}return;}
+    const lkB=e.target.closest?e.target.closest("[data-qr-lookup]"):null;
+    if(lkB){e.preventDefault();e.stopPropagation();qrShowWordCard(lkB.dataset.qrWord||"",lkB);return;}
     const undoB=e.target.closest?e.target.closest("[data-qr-undo]"):null;
     if(undoB){e.preventDefault();e.stopPropagation();qrUndoError();return;}
     const judgeB=e.target.closest?e.target.closest("[data-qr-judge]"):null;
@@ -5782,18 +5876,22 @@ function positionPop(pop,rect,force){
   pop._posLocked=true;
 }
 /* 弹窗内容采用「翻译卡片」形式（与试卷站 8788 卡片一致）：词头 + 在线释义 + 本地释义 + 分区内容，不再使用表格 */
-/* 把 AI 返回的「意群 / 词块」从释义区搬到目录最后一项，不冻结在卡片顶部；并重建目录 */
+/* 把 AI 返回的 词形(data-aiword) / 意群词块(.ai-look-chunks) / 参考例句(.ai-look-exs) 从释义区
+   分别搬到独立目录分区（词形 → data-forms-host，意群 → data-chunk-host，例句 → data-exs-host），
+   各分区没有内容时自动隐藏；最后重建左侧目录 */
 function popMoveAiChunks(pop){
   if(!pop)return;
-  const host=pop.querySelector("[data-ailook-host]"),dest=pop.querySelector("[data-chunk-host]");
-  if(!host||!dest)return;
-  const chunks=host.querySelector(".ai-look-chunks");
-  if(chunks){
-    dest.innerHTML="";dest.appendChild(chunks);dest.style.display="";
-    try{aiExSync(pop);}catch(e){}
-  }else{
-    dest.innerHTML="";dest.style.display="none";
-  }
+  const host=pop.querySelector("[data-ailook-host]");
+  const move=(sel,destSel)=>{
+    const dest=pop.querySelector(destSel);if(!dest)return;
+    const el=host?host.querySelector(sel):null;
+    if(el){dest.innerHTML="";dest.appendChild(el);dest.style.display="";}
+    else{dest.innerHTML="";dest.style.display="none";}
+  };
+  move(".ai-word-info","[data-forms-host]");
+  move(".ai-look-chunks","[data-chunk-host]");
+  move(".ai-look-exs","[data-exs-host]");
+  try{aiExSync(pop);}catch(e){}
   try{popBuildToc(pop);}catch(e){}
 }
 function popBind(pop,ctx){
@@ -6057,19 +6155,19 @@ function renderSetQl(st){
   if(chk)chk.checked=!!st.enabled;
   const want=st.hotkey||st.activeHotkey||"";
   if(hkIn&&document.activeElement!==hkIn)hkIn.value=want;
-  if(modeSel&&document.activeElement!==modeSel)modeSel.value=["both","hotkey","auto"].includes(st.triggerMode)?st.triggerMode:"both";
+  if(modeSel&&document.activeElement!==modeSel)modeSel.value=["both","hotkey","auto"].includes(st.triggerMode)?st.triggerMode:"hotkey";
   if(diag){
     const s=st.stats||{};
     const eng=st.hookStarted?"系统无障碍接口（UIA / IAccessible）+ 剪贴板兜底":"剪贴板模拟复制兜底"+(st.hookError?"（原生引擎启动失败："+st.hookError+"）":"");
-    diag.innerHTML='<span class="ql-dot '+(st.hookStarted?"on":"off")+'"></span><span>运行诊断 · 取词引擎：'+esc(eng)+'；触发 '+Number(s.triggers||0)+' 次，成功 '+Number(s.ok||0)+' 次，无选区 '+Number(s.empty||0)+' 次，异常 '+Number(s.errors||0)+' 次'+(s.lastMethod&&s.lastMethod!=="none"?"；最近取词方式 "+esc(s.lastMethod):"")+(s.lastErr?"；最近错误 "+esc(s.lastErr):"")+'</span>';
+    diag.innerHTML='<span class="ql-dot '+(st.hookStarted?"on":"off")+'"></span><span>运行诊断 · 取词引擎：'+esc(eng)+'；按键命中 '+Number(s.hotkeyHits||0)+' 次，触发 '+Number(s.triggers||0)+' 次，成功 '+Number(s.ok||0)+' 次，无选区 '+Number(s.empty||0)+' 次，异常 '+Number(s.errors||0)+' 次'+(s.lastMethod&&s.lastMethod!=="none"?"；最近取词方式 "+esc(s.lastMethod):"")+(s.lastErr?"；最近错误 "+esc(s.lastErr):"")+'</span>';
   }
   if(hint){
     hint.textContent=st.platform==="win32"
-      ?"Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），当前默认使用 Ctrl+Alt+Space；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
-      :"支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12（默认 Alt+Space），保存后立即生效。";
+      ?"默认 Alt+Q：选中文字后按一下即弹出迷你中文小窗，点右下角「完整精读」展开完整卡片；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
+      :"默认 Alt+Space；支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12，保存后立即生效。";
   }
   if(!st.enabled){
-    box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关并保存后，在任意软件里选中英文按快捷键即可弹出翻译卡片。</span>';
+    box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关并保存后，在任意软件里选中英文按 '+(st.hotkeyLabel||qlHotkeyText(want))+' 即可弹出迷你中文小窗。</span>';
     return;
   }
   if(st.activeHotkey){
@@ -6085,7 +6183,7 @@ function renderSetQl(st){
 function qlSaveHotkey(){
   const inp=$("#setQlHotkey");if(!inp||!qlStateAvailable())return;
   const hk=String(inp.value||"").trim();
-  if(!hk){toast("请先填写快捷键，例如 Ctrl+Alt+Space 或 Alt+Q");if(inp.focus)try{inp.focus();}catch(e){}return;}
+  if(!hk){toast("请先填写快捷键，例如 Alt+Q 或 Ctrl+Alt+Space");if(inp.focus)try{inp.focus();}catch(e){}return;}
   const box=$("#setQlState");if(box)box.innerHTML='<span class="ql-dot off"></span><span>正在应用快捷键…</span>';
   const btn=$("#setQlHotkeySave");if(btn)btn.disabled=true;
   Promise.resolve().then(()=>window.artDesktop.qlUpdate({hotkey:hk})).then(st=>{
@@ -6104,19 +6202,19 @@ function renderSetQlAsync(){
   if(!qlStateAvailable()){renderSetQl(null);return;}
   Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>renderSetQl(st)).catch(e=>renderSetQl({available:false,error:String((e&&e.message)||e)}));
 }
-/* 首次就绪提示（尤其是 Windows 上从 Alt+空格 迁移到 Ctrl+Alt+空格 时），同一快捷键只提示一次 */
+/* 首次就绪提示（尤其是旧快捷键迁移到 Alt+Q 时），同一快捷键只提示一次 */
 function qlFirstHint(){
   if(!qlStateAvailable())return;
   Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>{
     if(!st||st.available===false||!st.enabled||!st.activeHotkey)return;
-    const sig=String(st.activeHotkey||"")+"|"+String(st.migratedFrom||"");
-    let seen="";try{seen=localStorage.getItem("art_ql_hint_v1")||"";}catch(e){}
+    const sig=String(st.activeHotkey||"")+"|"+String(st.migratedFrom||"")+"|"+String(st.triggerMode||"");
+    let seen="";try{seen=localStorage.getItem("art_ql_hint_v2")||"";}catch(e){}
     if(seen===sig)return;
-    try{localStorage.setItem("art_ql_hint_v1",sig);}catch(e){}
+    try{localStorage.setItem("art_ql_hint_v2",sig);}catch(e){}
     const lab=st.hotkeyLabel||qlHotkeyText(st.activeHotkey);
-    let msg="全局划词翻译已就绪：选中英文后按 "+lab+" 弹出翻译卡片";
-    if(st.migratedFrom)msg="Alt+空格 被 Windows 系统占用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
-    else if(st.fallback)msg="原快捷键不可用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
+    let msg="全局划词已就绪：选中文字后按 "+lab+" 弹出迷你中文小窗，点「完整精读」展开完整卡片";
+    if(st.migratedFrom)msg="全局划词快捷键已更新为 "+lab+"：选中后按一下弹出迷你中文小窗（可在设置里修改）";
+    else if(st.fallback)msg="原快捷键不可用，全局划词已改用 "+lab+"（可在设置里修改）";
     toast(msg);
   }).catch(()=>{});
 }
@@ -7106,11 +7204,13 @@ function showPop(text,units,rect,termHit,zhMarked){
     +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div>`
     +`<div class="loc" data-loc="1">${termHit?wordLocalHtml(termHit):""}</div></section>`;
   {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
-  body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-forms-sec" data-toc="词形" data-forms-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-chunk-sec" data-toc="短语搭配" data-chunk-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-exs-sec" data-toc="例句" data-exs-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
   let html=`<div class="sel">选中：${esc(text)}</div>`+popTopHtml(units)+body;
   html+=`<div class="acts">`+vocabActHtml(entry)+`<button data-act="copy">复制译文</button><button data-act="aiattach" title="把选中的词 / 短语作为上下文加入右侧 AI 对话">加入 AI 对话</button><button data-act="close">关闭</button></div>`;
-  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);
+  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);if(typeof cardAiBtn==="function")cardAiBtn(pop,"查词卡片");
   popBind(pop,{entry,units,termHit,speakText:text});
   popBuildToc(pop);
   olFill(pop,text,{
@@ -7146,13 +7246,15 @@ function showPopClick(word,hit,unit,rect){
     +`<div class="loc" data-loc="1">${hit?wordLocalHtml(hit):`<div class="note">本地词典未收录该词</div>`}</div>`
     +`<div class="note">拖选框选整句，可查看短语搭配、整句翻译与难词释义</div></section>`;
   {const sh=sentSecHtml(unit?[unit]:[]);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
-  body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-forms-sec" data-toc="词形" data-forms-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-chunk-sec" data-toc="短语搭配" data-chunk-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-exs-sec" data-toc="例句" data-exs-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
   let html=`<div class="sel">单词：${esc(word)}${hit&&hit.head&&hit.head.toLowerCase()!==String(word).toLowerCase()?` → ${esc(hit.head)}`:""}</div>`+popTopHtml(unit?[unit]:[])+body;
   /* 原文是变形词（如 women→woman）：词头旁已有「原形」发音按钮；底部按钮专门读原文形式并写明「原文」 */
   const origSayBtns=sameHead?"":`<button data-act="say" data-acc="us" class="say" data-say="${esc(word)}" title="播放原文「${esc(word)}」的美式发音">▶ 原文·美</button><button data-act="say" data-acc="uk" class="say" data-say="${esc(word)}" title="播放原文「${esc(word)}」的英式发音">▶ 原文·英</button>`;
   html+=`<div class="acts">`+vocabActHtml(entry)+origSayBtns+`<button data-act="copy">复制词义</button><button data-act="aiattach" title="把该词作为上下文加入右侧 AI 对话">加入 AI 对话</button><button data-act="close">关闭</button></div>`;
-  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);
+  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);if(typeof cardAiBtn==="function")cardAiBtn(pop,"查词卡片");
   popBind(pop,{entry,units:unit?[unit]:[],termHit:hit,copyText:olEnKeyText(entry),speakText:word});
   popBuildToc(pop);
   olFill(pop,word,{
@@ -7175,44 +7277,6 @@ function shortMean(m){
   return t?" · "+t:"";
 }
 /* 框选句子/多句：短语搭配 + 整句翻译 + 难词释义 */
-/* 句子 → 可单击的词块（保留原句顺序与标点），用于手动多选合并为短语 / 词组 */
-function manualTokensHtml(raw){
-  const src=String(raw||"").replace(/[’]/g,"'").replace(/\s+/g," ").trim();
-  const re=/[A-Za-z][A-Za-z'\-]*/g;let out="",last=0,m;
-  while((m=re.exec(src))){
-    if(m.index>last)out+=esc(src.slice(last,m.index));
-    out+=`<span class="mtok" data-mt="1">${esc(m[0])}</span>`;
-    last=m.index+m[0].length;
-  }
-  if(last<src.length)out+=esc(src.slice(last));
-  return out;
-}
-/* 把手动选中的多个单词合并成一个待背诵内容（显式「会看 / 会写」，绝不循环移除） */
-function addComposedVocab(phrase,units,pop,tag){
-  const head=String(phrase||"").replace(/[’]/g,"'").replace(/\s+/g," ").trim();
-  const key=vocabKey(head);if(!key)return;
-  const want=tag==="write"?"write":"rec";
-  const cur=findByKey(key);
-  if(cur){
-    if(vTagOf(cur)===want){toast(`已在「${VTAG_LABEL[want]}」中（如需删除请在生词表最后一列点「删除」）`);return;}
-    cur.tag=want;cur.u=Date.now();saveVocab();afterVocabChanged();toast(`已改为「${VTAG_LABEL[want]}」（${VTAG_COLOR[want]}高亮）`);
-    return;
-  }
-  const toks=head.split(" ").filter(Boolean);
-  const kind=toks.length>1?"phrase":"word";
-  const hit=kind==="phrase"?lookupPhrase(head):lookupWord(head);
-  const u0=units&&units.length?units[0]:null;
-  const en=mkVocabItem({key,head,phonetic:hit&&hit.phonetic||"",mean:hit&&hit.mean||"",note:hit&&hit.mean?(hit.note||"手动组合短语"):"手动组合短语，保存后自动在线翻译",kind,pos:kind==="phrase"?"短语":(hit&&hit.mean?extractPos(hit.mean,"word"):""),online:0,tag:want,ctxEn:u0?u0.en:"",ctxZh:u0?zhOf(u0):"",pid:"article",uid:u0?u0.id:"",ts:Date.now(),ex:""});
-  en.u=Date.now();
-  vocab.unshift(en);
-  saveVocab();afterVocabChanged();
-  if(!en.mean||!/[\u4e00-\u9fa5]/.test(String(en.mean))){
-    toast(`已合并加入「${VTAG_LABEL[want]}」：${head}（正在自动查询译文…）`);
-    fillVocabOnline(en);
-  }else{
-    toast(`已合并加入「${VTAG_LABEL[want]}」：${head} — ${shortMean(en.mean).replace(/^ · /,"").slice(0,26)}`);
-  }
-}
 function showPopSentence(text,units,rect,extra){
   const pop=$("#pop");pop.className="wide";pop._src="";
   const collocs=extra.collocs||[],hards=extra.hards||[];
@@ -7258,19 +7322,13 @@ function showPopSentence(text,units,rect,extra){
     });
     body+=`</div></section>`;
   }
-  /* 手动组合短语：自动识别没找到想要的短语时，在句子里单击多个词合并成一个待背诵内容 */
-  body+=`<section class="psec" data-toc="手动组合"><div class="mt-tip-row"><span class="mt-tip">单击句中单词（可多选，按原句顺序合并），再点「合并加入会看」或「合并加入会写」</span></div>`
-      +`<div class="mtoks" data-mtoks="1">${manualTokensHtml(rawSel)}</div>`
-      +`<div class="mt-bar"><span class="mt-prev" data-mtprev="1">未选择（点上面句子里的单词）</span>`
-      +`<button class="mt-go" data-mtgo="rec" disabled title="把选中的单词合并成一个待背诵内容，直接加入「会看」（黄色高亮）">合并加入会看</button>`
-      +`<button class="mt-go mt-go-w" data-mtgo="write" disabled title="把选中的单词合并成一个待背诵内容，直接加入「会写」（红色高亮）">合并加入会写</button>`
-      +`<button class="mt-clr" data-mtclr="1" disabled title="清空已选单词">清空选择</button></div></section>`;
-  /* 意群 / 词块：目录最后一项，用背景色区分，不冻结在顶部 */
+  body+=`<section class="psec ai-forms-sec" data-toc="词形" data-forms-host="1" style="display:none"></section>`;
   body+=`<section class="psec ai-chunk-sec" data-toc="意群" data-chunk-host="1" style="display:none"></section>`;
+  body+=`<section class="psec ai-exs-sec" data-toc="例句" data-exs-host="1" style="display:none"></section>`;
   body+=`</div></div>`;
   let html=`<div class="sel">框选：${esc(String(text).replace(/\s+/g," ").slice(0,96))}</div>`+top+body;
   html+=`<div class="acts">`+vocabActHtml(entry)+`<button data-act="copy">复制译文</button><button data-act="aiattach" title="把选中的词 / 短语作为上下文加入右侧 AI 对话，向 AI 提问或让它操作">加入 AI 对话</button><button data-act="close">关闭</button></div>`;
-  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);
+  pop.innerHTML=html;pop.style.display="block";pop._rect=rect;pop._posLocked=false;positionPop(pop,rect);if(typeof cardAiBtn==="function")cardAiBtn(pop,"整句翻译卡片");
   popBind(pop,{entry,units,termHit:extra.hit||null,speakText:text});
   popBuildToc(pop);
   /* AI 精读（智能体）：自动识别这句话里的短语搭配 / 优秀短语 / 谚语 · 习语 / 语法亮点，可一键加入生词 */
@@ -7298,30 +7356,6 @@ function showPopSentence(text,units,rect,extra){
       });
     }
   });
-  /* 手动选词组合：单击切换选中，合并后分别提供「会看 / 会写」两个按钮 */
-  const mtBox=pop.querySelector("[data-mtoks]");
-  if(mtBox){
-    const prev=pop.querySelector("[data-mtprev]"),gos=[...pop.querySelectorAll("[data-mtgo]")],clr=pop.querySelector("[data-mtclr]");
-    const picked=()=>[...mtBox.querySelectorAll(".mtok.on")];
-    const sync=()=>{
-      const ws=picked().map(x=>x.textContent);
-      const phrase=ws.join(" ");
-      if(prev)prev.textContent=ws.length?(ws.length===1?`已选 1 个词：${phrase}（可继续点选更多词）`:`已选 ${ws.length} 个词：${phrase}`):"未选择（点上面句子里的单词）";
-      gos.forEach(g=>g.disabled=!ws.length);
-      if(clr)clr.disabled=!ws.length;
-    };
-    mtBox.onclick=e=>{
-      const t=e.target&&e.target.closest?e.target.closest(".mtok"):null;
-      if(!t)return;e.stopPropagation();
-      t.classList.toggle("on");sync();
-    };
-    if(clr)clr.onclick=()=>{picked().forEach(x=>x.classList.remove("on"));sync();};
-    gos.forEach(g=>g.onclick=()=>{
-      const ws=picked().map(x=>x.textContent);
-      if(!ws.length)return;
-      addComposedVocab(ws.join(" "),units,pop,g.dataset.mtgo||"rec");
-    });
-  }
 }
 /* 切换翻译源更新短语搭配 / 难词释义译文：同步更新显示文本与「会看 / 会写」按钮的 data-mean */
 function boxSyncChipBtns(btn,mean){
@@ -7537,6 +7571,7 @@ document.addEventListener("click",e=>{
   }
 },true);
 document.addEventListener("mouseup",e=>{
+  if(e.target&&e.target.closest&&e.target.closest("#aiPanel"))return; /* 在 AI 对话框里点：卡片保持 */
   const pop=$("#pop");if(pop.contains(e.target))return;
   if(e.target&&e.target.closest&&e.target.closest(".retry"))return;
   const sel=window.getSelection();
@@ -7680,7 +7715,7 @@ function qkParseJson(text){
   try{obj=JSON.parse(s);}catch(e){const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a>=0&&b>a){try{obj=JSON.parse(s.slice(a,b+1));}catch(e2){obj=null;}}}
   return obj&&typeof obj==="object"&&!Array.isArray(obj)?obj:null;
 }
-/* AI 查询：翻译 + 释义 + 词性 / 音标 + 用法 + 1~2 条例句（英文 + 中文） */
+/* AI 查询：翻译 + 释义 + 词性 / 音标 + 用法 + 1 条例句（英文 + 中文） */
 function qkAskAI(raw,kind){
   if(typeof aiReady!=="function"||!aiReady())return Promise.resolve(null);
   const sys="你是英语词典与翻译助手。用户会给出一个英文单词、短语或句子，请只输出严格的 JSON（不要 ``` 代码块，不要任何多余解释），字段如下："
@@ -7893,12 +7928,13 @@ function qkCopyText(){
   });
   document.addEventListener("mousedown",e=>{
     if(window.__qlMode)return;
+    if(e.target&&e.target.closest&&e.target.closest("#aiPanel"))return; /* AI 对话框内不收起 */
     const q=$("#qk");
     if(q&&!q.contains(e.target)){const r=$("#qkRes");if(r&&r.classList.contains("open"))qkClose(false);}
   });
 })();
 
-/* ===== 全局划词翻译卡片小窗口（桌面端主进程以 ?quicklook=1 打开本页：只显示快速查询卡片） ===== */
+/* ===== 全局划词翻译（桌面端主进程以 ?quicklook=1 打开：默认迷你小窗只显示中文意思，点「完整精读」展开完整卡片） ===== */
 (function(){
   let isQl=false;
   try{isQl=/[?&]quicklook=1(?:&|$)/.test(String(location.search||""));}catch(e){}
@@ -7911,22 +7947,41 @@ function qkCopyText(){
   if(qk)root.appendChild(qk);
   /* 结果区从 .qk 行内移出，作为 #qlRoot 的第二个纵向子项，铺满剩余高度并可滚动（须在移动 qk 之前取到） */
   if(qkRes)root.appendChild(qkRes);
+  const expandBtn=document.createElement("button");
+  expandBtn.id="qlExpandBtn";expandBtn.type="button";expandBtn.textContent="完整精读 →";
+  expandBtn.title="展开完整查词卡片：会看 / 会写、AI 精读、短语搭配等";
+  root.appendChild(expandBtn);
   document.body.appendChild(root);
   document.body.classList.add("ql-mode");
+  const applyMode=(m)=>{document.body.classList.toggle("ql-full",!!(m&&m.mode==="full"));};
+  expandBtn.addEventListener("click",e=>{
+    e.preventDefault();e.stopPropagation();
+    applyMode({mode:"full"});
+    try{if(d&&typeof d.qlExpand==="function")d.qlExpand();}catch(err){}
+  });
+  if(d&&typeof d.onQlMode==="function")d.onQlMode(applyMode);
   const qlSync=()=>{
     try{const o=JSON.parse(localStorage.getItem(KV_AI)||"{}")||{};Object.keys(AI_CFG_DEF).forEach(k=>{if(o[k]!==undefined)aiCfgState[k]=o[k];});}catch(e){}
     try{const p=JSON.parse(localStorage.getItem(KV_PREFS)||"{}")||{};if(p&&typeof p==="object")prefs=p;}catch(e){}
   };
-  const runText=(text)=>{
-    const raw=olClean(text||"");
+  const runText=(text,mode,pending)=>{
     qlSync();
     const inp=$("#qkInput");
+    const r=$("#qkRes");
+    if(pending){/* 占位态：主进程秒弹迷你条，正在后台取词 */
+      if(inp)inp.value="";
+      qkClose(false);
+      if(r){r.className="qk-res open";r.innerHTML='<div class="qk-st">正在读取选中文字…</div>';}
+      return;
+    }
+    const raw=olClean(text||"");
     if(raw){if(inp)inp.value=raw;qkRun(raw);}
     else{
       qkClose(false);
-      if(inp){inp.value="";try{inp.focus();}catch(e){}}
-      const r=$("#qkRes");
-      if(r){r.className="qk-res open";r.innerHTML='<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
+      if(inp)inp.value="";
+      if(r){r.className="qk-res open";r.innerHTML=mode==="mini"
+        ?'<div class="qk-st fail">未读到选中文字，选中后按 Alt+Q 重试</div>'
+        :'<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
     }
   };
   const hide=()=>{try{if(d&&typeof d.qlHide==="function")d.qlHide();}catch(e){}};
@@ -7934,9 +7989,12 @@ function qkCopyText(){
     if(e.key==="Escape"){const m=$("#setDlg");if(m&&m.classList.contains("open"))return;e.preventDefault();hide();}
   });
   if(d&&typeof d.onQlLookup==="function"){
-    d.onQlLookup(p=>{ if(p&&typeof p==="object")runText(p.text||""); else runText(String(p||"")); });
+    d.onQlLookup(p=>{
+      if(p&&typeof p==="object"){applyMode({mode:p.mode});runText(p.text||"",p.mode,!!p.pending);}
+      else runText(String(p||""));
+    });
   }
-  setTimeout(()=>{const inp=$("#qkInput");if(inp&&!inp.value){try{inp.focus();}catch(e){}}},120);
+  setTimeout(()=>{const inp=$("#qkInput");if(inp&&!inp.value&&document.body.classList.contains("ql-full")){try{inp.focus();}catch(e){}}},120);
 })();
 
 /* ===== 可访问性：弹窗键盘操作（打开聚焦、Tab 循环、Esc 关闭、关闭还原焦点） ===== */
@@ -8506,7 +8564,7 @@ function aiLookupDetail(raw,kind){
     +'{"base":"'+(isSent?"留空":"该词的原形（原形：如 went→go、women→woman；本身是原形可留空）")+'","formNote":"'+(isSent?"留空":"词形说明，如“过去式 / 复数 / 比较级 / 动词第三人称单数”，原形可留空")+'",'
     +'"forms":['+(isSent?"":"{\"word\":\"其它词性用法 / 词形变化 / 同根派生词，如 beauty→beautiful / beautifully；record 的名词与动词\",\"pos\":\"n. / v. / adj. / adv. / 短语\",\"mean\":\"简体中文释义\",\"note\":\"用法或关系说明，可留空\"}")+'],'
     +'"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
-    +"。要求：单词 / 短语给 2~3 条例句，句子给 1~2 条；单词 / 短语的例句必须包含该词或其常见变形；每条例句给 1~3 个值得积累的短语，没有就给空数组；"
+    +"。要求：只给 1 条例句（用户要快速过词，一条就够）；单词 / 短语的例句必须包含该词或其常见变形；例句给 1~3 个值得积累的短语，没有就给空数组；"
     +"forms 只收录该词值得了解的其它词性用法（同拼写不同词性，如 record n. 记录 / v. 录制）、不规则或常用词形变化、以及与它紧密相关的同根派生词（如 beauty 的 beautiful / beautifully / beautify），最多 6 条，每条给出词、词性、简体中文释义与简要说明，不要收录不相关的词；句子查询时 forms 给空数组；"
     +"chunks 重质不重量，只收录 3~5 个真正固定、高频、值得整块背诵的搭配 / 动词短语 / 介词框架 / 习语（如 hesitate to do sth、without hesitation、take pride in），宁缺毋滥，最多 6 个；"
     +"不要收录 look at、go to、a lot of、very good、I think、in the morning、have a good time 这类过于普通的组合，也不要输出 mean / 译文字段；每个意群必须带中文意思和 1 条简短英文例句 + 中文翻译。";
@@ -8724,7 +8782,7 @@ function aiAttach(item){
    ===================================================================== */
 const AI_TOOLS=[
   {type:"function",function:{name:"get_app_state",description:"查看当前应用状态：今天日期、当前文章标题与句子数、生词统计（进行中 / 已完成 / 今天待复习 / 逾期 / 易错）、翻译数据源、提醒是否开启、视觉模型。用户问『今天要复习什么』或需要上下文时先调用。",parameters:{type:"object",properties:{},required:[]}}},
-  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+7 / D+14）。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的高质量英文例句 + 中文翻译（1~2 条，英文占一行、中文另起一行，多条之间空一行），没有合适例句可留空，之后可用「换例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1~2 条英文例句 + 中文翻译，英文与中文各占一行，多条之间空一行；可省略"}},required:["head","mean"]}}},required:[]}}},
+  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+7 / D+14）。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的 1 条高质量英文例句 + 中文翻译（英文占一行、中文另起一行），没有合适例句可留空，之后可用「换例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1 条英文例句 + 中文翻译，英文与中文各占一行；可省略"}},required:["head","mean"]}}},required:[]}}},
   {type:"function",function:{name:"update_vocab",description:"批量修改或删除生词积累里已有的一条或多条内容（改译文 / 词性 / 分类 / 备注 / 例句，或删除）。一次改多条时用 items 数组，每条带 head 及要修改的字段，避免逐条调用。",parameters:{type:"object",properties:{head:{type:"string",description:"要修改的词条英文（单词 / 短语 / 句子）；用 items 批量时可省略"},tag:{type:"string",enum:["rec","write"],description:"改为 会看 / 会写"},mean:{type:"string",description:"新的中文释义或译文"},pos:{type:"string",description:"新的词性"},note:{type:"string",description:"新的备注 / 用法提示"},ex:{type:"string",description:"新的例句（英文、换行、中文翻译；不是文章原句）"},remove:{type:"boolean",description:"true=从生词积累删除该条"},items:{type:"array",description:"批量修改：每项含 head 及上述要改的字段（tag / mean / pos / note / ex / remove）",items:{type:"object",properties:{head:{type:"string"},tag:{type:"string",enum:["rec","write"]},mean:{type:"string"},pos:{type:"string"},note:{type:"string"},ex:{type:"string"},remove:{type:"boolean"}},required:["head"]}}},required:[]}}},
   {type:"function",function:{name:"add_examples",description:"给生词积累里已有的一条或多条单词 / 短语批量追加『英文例句 + 中文翻译』到例句列（不是原文列）。支持 items 数组一次给多个词添加例句，避免逐条调用；先自己编写 1~3 条高质量例句，再调用本工具写入。",parameters:{type:"object",properties:{head:{type:"string",description:"单个词条英文（须与列表中的 head 一致；单词用原形）；批量时用 items 可省略"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string",description:"英文例句"},zh:{type:"string",description:"中文翻译"}},required:["en","zh"]},description:"1~3 个例句（与 head 搭配使用）"},items:{type:"array",description:"批量添加例句：每项含 head 和 examples",items:{type:"object",properties:{head:{type:"string"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string"},zh:{type:"string"}},required:["en","zh"]}}},required:["head","examples"]}}},required:[]}}},
   {type:"function",function:{name:"list_vocab",description:"查看生词积累列表（可按分类 / 关键词 / 是否今天要复习筛选）。",parameters:{type:"object",properties:{filter:{type:"string",enum:["all","rec","write","active","done","due"],description:"all 全部；rec 会看；write 会写；active 进行中；done 已完成；due 今天及之前要复习"},query:{type:"string",description:"按英文或译文模糊筛选，可省略"},limit:{type:"integer",description:"最多返回多少条，默认 30，最大 80"}},required:[]}}},
@@ -8761,16 +8819,16 @@ async function aiMakeExamples(head,opt){
   const unit=kind==="sentence"?"句子":kind==="phrase"?"短语":"单词";
   const sys="你是资深的英语写作与考研英语老师，擅长为单词、短语编写高质量、地道、可直接积累复用的英文例句。请只输出一个 JSON 对象（不要 Markdown 代码块，不要任何多余解释），结构为："
     +'{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
-    +"要求：1）"+(kind==="sentence"?"给出 1~2 条与原句意思相近、表达更地道的同义改写例句":"给出 2~3 条例句")+"；"
-    +(kind==="sentence"?"":"2）每条例句必须真实、连续地包含该"+unit+"本身或其常见变形（时态、单复数、比较级、副词形式），不得用其他词替换；")
-    +"3）每条例句 12~26 个单词，语境具体、信息完整、自然地道，体现真实用法；不同例句尽量覆盖不同义项或不同搭配，不要重复同一句型；"
-    +"4）每条英文例句配准确、通顺的简体中文译文，译文只翻译例句本身，不要解释或标注；"
+    +"要求：1）只给出 1 条例句（用户要快速过词，一条就够，不要多给）；"
+    +(kind==="sentence"?"":"2）该例句必须真实、连续地包含该"+unit+"本身或其常见变形（时态、单复数、比较级、副词形式），不得用其他词替换；")
+    +"3）例句 12~26 个单词，语境具体、信息完整、自然地道，体现真实用法；"
+    +"4）配准确、通顺的简体中文译文，译文只翻译例句本身，不要解释或标注；"
     +"5）英文例句用常规大小写与标点，不要编号、不要加引号。";
   const oldEx=String(opt.avoid||"").trim();
   const user="请为下面这个英文"+unit+"生成高质量例句：\n"+head+(kind!=="sentence"&&pos?"（"+pos+"）":"")+(kind!=="sentence"&&mean?"\n中文释义："+mean:"")
-    +(oldEx?"\n\n请换一批与下列已有例句完全不同的新例句（不要重复句型和用词）：\n"+oldEx.slice(0,600):"");
+    +(oldEx?"\n\n请换一条与下列已有例句完全不同的新例句（不要重复句型和用词）：\n"+oldEx.slice(0,600):"");
   let r=null;
-  try{r=await aiAskJson(sys,user,{temperature:0.85,maxTokens:1600,timeout:90000},c=>aiJsonParse(c,["examples"]));}
+  try{r=await aiAskJson(sys,user,{temperature:0.85,maxTokens:700,timeout:60000},c=>aiJsonParse(c,["examples"]));}
   catch(e){r={error:String((e&&e.message)||e)};}
   if(!r||r.error)return {items:[],error:String((r&&r.error)||"AI 请求失败").slice(0,160)};
   const arr=r.data&&Array.isArray(r.data.examples)?r.data.examples:[];
@@ -8791,7 +8849,7 @@ async function aiMakeExamples(head,opt){
   });
   if(!items.length&&loose.length)loose.slice(0,2).forEach(x=>items.push(x));
   if(!items.length)return {items:[],error:"AI 暂时没有返回可用例句，请重试"};
-  return {items:items.slice(0,3)};
+  return {items:items.slice(0,1)};
 }
 function aiExTextOf(items){return items.map(x=>x.en+"\n"+x.zh).join("\n\n").slice(0,4000);}
 /* 按词条生成新例句并替换 v.ex（供生词表 / 复习模式 / 快速复习的「换例句」按钮调用） */
@@ -8991,7 +9049,7 @@ function aiToolAddVocab(args){
   }
   const out={ok:true,added,updated,skipped,total:vocab.length};
   let note="新加入的按「首次学习="+todayStr()+"」自动排期 D+1 / D+3 / D+7 / D+14，首次复习 "+addDays(todayStr(),1);
-  if(missingEx.length){out.missingEx=missingEx;note+="；以下词条还缺例句："+missingEx.join("、")+"——可在生词表点例句旁的「换例句」按钮用 AI 生成，或自己编写 1~2 条英文例句 + 简体中文翻译后调用 update_vocab（head + ex）补写";}
+  if(missingEx.length){out.missingEx=missingEx;note+="；以下词条还缺例句："+missingEx.join("、")+"——可在生词表点例句旁的「换例句」按钮用 AI 生成，或自己编写 1 条英文例句 + 简体中文翻译后调用 update_vocab（head + ex）补写";}
   if(missingMean.length){out.missingMean=missingMean;note+="；以下词条还缺中文译文："+missingMean.join("、")+"——请调用 update_vocab（head + mean）补上译文";}
   out.note=note;
   if(lineErrs.length)out.lineErrs=lineErrs;
@@ -9051,7 +9109,7 @@ function aiToolFillVocabExamples(args){
   const r=backfillVocabExFromArticle({head:only||"",online:args.online!==false});
   const filled=r.filled||[],still=r.stillMissing||[],needZh=r.needZh||[];
   let note=filled.length?("已从原文为 "+filled.length+" 个词条补上「原文」（原句 + 中文译文，并关联文章与句子 ID）"+(needZh.length?"，其中 "+needZh.length+" 条的原文暂无译文，正在后台在线翻译补中文":"")):"没有补到新原文";
-  if(still.length)note+="；以下 "+still.length+" 个在文章里没找到对应原句："+still.slice(0,12).join("、")+"，可自己编写 1~2 条英文例句+中文翻译后用 update_vocab（head + ex）写入例句列";
+  if(still.length)note+="；以下 "+still.length+" 个在文章里没找到对应原句："+still.slice(0,12).join("、")+"，可自己编写 1 条英文例句+中文翻译后用 update_vocab（head + ex）写入例句列";
   return {ok:true,filled,stillMissing:still,needZh,note};
 }
 function aiToolListVocab(args){
@@ -9309,7 +9367,7 @@ function aiSysPrompt(){
     +"【工作规则】\n"
     +"1. 只要用户想让你「操作应用」（加生词、改生词、生成 / 写入例句、识别短语搭配、精读句子、翻译文章、替换主界面文章、识别图片文字并显示、查看或调整复习计划与提醒），你必须调用提供的工具真正完成，而不是只在文字里说已做；可以连续调用多个工具。\n"
     +"2. 加生词前先确认「会看 / 会写」：用户要求把词句加入生词积累，但没说明要「会看」还是「会写」时，先不要调用 add_vocab，先用一句话问用户「这些要加入『会看（看到能认出即可，黄色高亮）』还是『会写（需要能拼写默写，红色高亮）』？可同时选两类」，等用户回答后再写入；用户已经明确说明（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec），就按对应分类直接写入，不要再追问。一次调用可同时混合两类：items 里每条单独带 tag:\"rec\"|\"write\"；lines 每行前加 [会看] 或 [会写] 前缀（未加的行用外层 tag，缺省 rec），例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望。单词用原形作 head；固定搭配用 kind=phrase；整句、谚语用 kind=sentence；批量添加用 lines（一行一个，英文逗号分隔「单词原文,词性,翻译」），需要同时带例句用 items。\n"
-    +"3. 字段语义必须分清：「原文」= 文章里含该词的句子 + 译文（由程序自动匹配后独立写入词条 ctxEn/ctxZh，不再关联文章位置，不要自己把文章原句写进 ex）；「例句」= 你自己编写的英文例句 + 中文翻译（英文一行、中文另起一行，多条空行分隔，写入 ex）；「备注」= 简短用法提示（note）。加入生词必须带中文译文 mean；ex 请自己编写 1~2 条贴合语境、英语自考与日常的高质量英文例句并配简体中文翻译，不要把文章原句写进 ex。工具返回 missingEx / missingMean 时，必须一次批量补写：用 update_vocab 的 items 数组（或 add_examples 的 items 数组）一次给多个词条补上，不要逐条调用；尚未加入的词条补进 add_vocab 的 items。用户说「补原文 / 让查看原文能跳转」→ 调用 fill_vocab_examples 从当前 / 历史文章自动补全原文字段；用户说「换例句 / 生成新例句」→ 在生词表点例句旁的「换例句」按钮让 AI 生成。\n"
+    +"3. 字段语义必须分清：「原文」= 文章里含该词的句子 + 译文（由程序自动匹配后独立写入词条 ctxEn/ctxZh，不再关联文章位置，不要自己把文章原句写进 ex）；「例句」= 你自己编写的英文例句 + 中文翻译（英文一行、中文另起一行，多条空行分隔，写入 ex）；「备注」= 简短用法提示（note）。加入生词必须带中文译文 mean；ex 请自己编写 1 条贴合语境、英语自考与日常的高质量英文例句并配简体中文翻译，不要把文章原句写进 ex。工具返回 missingEx / missingMean 时，必须一次批量补写：用 update_vocab 的 items 数组（或 add_examples 的 items 数组）一次给多个词条补上，不要逐条调用；尚未加入的词条补进 add_vocab 的 items。用户说「补原文 / 让查看原文能跳转」→ 调用 fill_vocab_examples 从当前 / 历史文章自动补全原文字段；用户说「换例句 / 生成新例句」→ 在生词表点例句旁的「换例句」按钮让 AI 生成。\n"
     +"4. 复习规则：加入当天为首次学习，之后按 D+1 / D+3 / D+7 / D+14 四轮复习；答错本次延后 1 天并标易错；四轮全部达标移入「已完成」。用户说「延后 / 推迟」→ update_review action=postpone（「今天没复习完的都延后」用 head=「*」）；说「这个已经会了 / 算通过」→ done；说「这个还是错的」→ error；说「判错了 / 改成达标」→ clear_error。\n"
     +"5. 用户发来图片时：若要求把图片内容显示到主界面 / 转成文章，调用 ocr_image（默认直接替换主界面文章并解析）；若只是问图片里的问题，直接根据图片回答；也可以先 ocr_image 取文字再处理。\n"
     +"6. 需要了解当前文章内容时调用 get_article / search_article，不要凭空编造文章里没有的句子。用户提到「这句话 / 这个单词」而上下文里附带了引用的单词、短语或句子时，以附带的引用为准。解释某个单词 / 短语时，除了释义，只给真正固定、高频、值得整块背的「意群 / 词块」（如 hesitate to do sth、take pride in、without hesitation，一次 3~5 个即可，宁缺毋滥；不要给 look at、go to、a lot of、very good、I think 这类普通基础组合；每个带中文意思和一句简短例句；用户想批量背短语时用 add_vocab 以 kind=phrase 加入生词积累，按规则 2 先确认会看 / 会写）。\n"
