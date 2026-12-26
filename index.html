@@ -8185,15 +8185,21 @@ function qkCopyText(){
     try{const o=JSON.parse(localStorage.getItem(KV_AI)||"{}")||{};Object.keys(AI_CFG_DEF).forEach(k=>{if(o[k]!==undefined)aiCfgState[k]=o[k];});}catch(e){}
     try{const p=JSON.parse(localStorage.getItem(KV_PREFS)||"{}")||{};if(p&&typeof p==="object")prefs=p;}catch(e){}
   };
-  const runText=(text,mode)=>{
-    const raw=olClean(text||"");
+  const runText=(text,mode,pending)=>{
     qlSync();
     const inp=$("#qkInput");
+    const r=$("#qkRes");
+    if(pending){/* 占位态：主进程秒弹迷你条，正在后台取词 */
+      if(inp)inp.value="";
+      qkClose(false);
+      if(r){r.className="qk-res open";r.innerHTML='<div class="qk-st">正在读取选中文字…</div>';}
+      return;
+    }
+    const raw=olClean(text||"");
     if(raw){if(inp)inp.value=raw;qkRun(raw);}
     else{
       qkClose(false);
       if(inp)inp.value="";
-      const r=$("#qkRes");
       if(r){r.className="qk-res open";r.innerHTML=mode==="mini"
         ?'<div class="qk-st fail">未读到选中文字，选中后按 Alt+Q 重试</div>'
         :'<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
@@ -8205,7 +8211,7 @@ function qkCopyText(){
   });
   if(d&&typeof d.onQlLookup==="function"){
     d.onQlLookup(p=>{
-      if(p&&typeof p==="object"){applyMode({mode:p.mode});runText(p.text||"",p.mode);}
+      if(p&&typeof p==="object"){applyMode({mode:p.mode});runText(p.text||"",p.mode,!!p.pending);}
       else runText(String(p||""));
     });
   }

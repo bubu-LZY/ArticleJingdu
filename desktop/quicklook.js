@@ -28,6 +28,12 @@ const WIN_RESERVED = new Set(["Alt+Space"]);
 /* 迷你圆角悬浮解释条：只显示中文意思；点「完整精读」才展开完整卡片窗口 */
 const MINI_W = 246;
 const MINI_H = 62;
+/* 交互时序（对齐 pot-app / Cherry Studio 划词助手）：
+   按 Alt+Q 立即弹出占位迷你条（showInactive 不抢焦点），取词完成后回填结果；
+   结果展示 5 秒无交互自动隐藏（读词期间 8 秒硬超时兜底），不会一直挂在上层 */
+const PENDING_HIDE_MS = 8000;
+const RESULT_HIDE_MS = 5000;
+const CAPTURE_TIMEOUT_MS = 6000;
 const WIN_W = 470;
 const WIN_H = 540;
   // 低级键盘钩子上报的是左右变体 vk（如 Alt=0xA4/0xA5），需与通用键一同映射
@@ -90,7 +96,6 @@ function createQuickLook(opts) {
   let cfg = null;
   let activeHotkey = "";
   let lastErr = "";
-  let busy = false;
   let migratedFrom = "";
   let hook = null;
   let hookStarted = false;
@@ -376,7 +381,7 @@ function createQuickLook(opts) {
         ps.on("spawn", () => { spawned = true; });
         ps.on("error", () => { if (!spawned) trySpawn(i + 1); else fin(false); });
         ps.on("exit", () => fin(true));
-        setTimeout(() => { try { ps.kill(); } catch (e) { } fin(true); }, 3000);
+        setTimeout(() => { try { ps.kill(); } catch (e) { } fin(true); }, 1200);
       };
       trySpawn(0);
     });
@@ -407,13 +412,13 @@ function createQuickLook(opts) {
     /* 先模拟 Ctrl+Insert（比 Ctrl+C 更少与程序快捷键冲突，终端里也不会发中断信号），
        无变化再模拟 Ctrl+C，与 selection-hook 的 Windows 剪贴板回退策略一致 */
     const p1 = sendCopyKey("^{INSERT}");
-    let text = await waitClipboardChange(prev, 10, 45);
+    let text = await waitClipboardChange(prev, 6, 40);
     if (!text) {
       const p2 = sendCopyKey("^c");
-      text = await waitClipboardChange(prev, 56, 50);
-      await Promise.race([p2, new Promise((r) => setTimeout(r, 400))]);
+      text = await waitClipboardChange(prev, 12, 45);
+      await Promise.race([p2, new Promise((r) => setTimeout(r, 300))]);
     }
-    await Promise.race([p1, new Promise((r) => setTimeout(r, 400))]);
+    await Promise.race([p1, new Promise((r) => setTimeout(r, 300))]);
     if (text) {
       /* 恢复用户原来的剪贴板（原来为空则保留刚复制到的文字，方便用户继续粘贴） */
       if (prev && prev !== text) { try { clipboard.writeText(prev); } catch (e) { } }
@@ -447,6 +452,18 @@ function createQuickLook(opts) {
   }
 
   /* ============ 卡片窗口 ============ */
+  let miniHideTimer = null;
+  function clearMiniHide() {
+    if (miniHideTimer) { clearTimeout(miniHideTimer); miniHideTimer = null; }
+  }
+  function scheduleMiniHide(delay) {
+    clearMiniHide();
+    miniHideTimer = setTimeout(() => {
+      miniHideTimer = null;
+      try { if (win && !win.isDestroyed() && win.isVisible() && !win.isFocused()) hide(); } catch (e) { }
+    }, delay || RESULT_HIDE_MS);
+    if (miniHideTimer && miniHideTimer.unref) miniHideTimer.unref();
+  }
   function ensureWin() {
     if (win && !win.isDestroyed()) return win;
     win = new BrowserWindow({
@@ -480,6 +497,8 @@ function createQuickLook(opts) {
     win.on("blur", () => {
       try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
     });
+    /* 获得焦点（用户点了迷你条）说明用户正在看，取消自动隐藏倒计时 */
+    win.on("focus", () => clearMiniHide());
     win.on("close", (e) => {
       if (!isQuitting()) { e.preventDefault(); try { win.hide(); } catch (er) { } }
     });
@@ -528,16 +547,21 @@ function createQuickLook(opts) {
       log("expanded to full card");
     } catch (e) { log("expand err", e && e.message); }
   }
-  function showPopup(text, pt, mini) {
+  function showPopup(text, pt, mini, inactive, pending) {
     try {
       ensureWin();
       const isMini = mini !== false;
       const disp = screen.getDisplayNearestPoint(pt);
       const b = boundsFor(pt, isMini ? MINI_W : WIN_W, isMini ? MINI_H : WIN_H, disp.workArea, isMini);
       try { win.setBounds(b); } catch (e) { }
-      try { win.show(); win.focus(); } catch (e) { }
+      try {
+        /* 迷你条不抢焦点（showInactive）：源窗口焦点不被移走，UIA 才能读到选区；
+           展开完整卡片 / 手动 openPopup 时才需要真焦点 */
+        if (inactive) { win.showInactive(); if (isMini) scheduleMiniHide(pending ? PENDING_HIDE_MS : RESULT_HIDE_MS); }
+        else { win.show(); win.focus(); clearMiniHide(); }
+      } catch (e) { }
       setMode(isMini ? "mini" : "full");
-      send({ text: String(text == null ? "" : text), mode: isMini ? "mini" : "full", at: Date.now() });
+      send({ text: String(text == null ? "" : text), mode: isMini ? "mini" : "full", at: Date.now(), pending: !!pending, final: !pending });
     } catch (e) { log("openPopup err", e && e.message); }
   }
   function openPopup(text) {
@@ -554,25 +578,34 @@ function createQuickLook(opts) {
     showPopup(text, pt, true);
   }
   function hide() {
+    clearMiniHide();
     try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
   }
+  /* 带硬超时的取词：任何一级回退卡住都不会把 busy 卡死 */
+  function captureGuarded() {
+    return Promise.race([
+      capture(),
+      new Promise((res) => setTimeout(() => res(""), CAPTURE_TIMEOUT_MS))
+    ]);
+  }
   async function trigger() {
-    if (busy) return;
-    busy = true;
+    /* 先秒弹占位迷你条（不抢焦点），再后台取词回填 —— 对齐 pot-app 交互 */
+    const pt = screen.getCursorScreenPoint();
     stats.triggers++;
     stats.lastAt = Date.now();
     try {
       log("trigger");
-      const text = await capture();
+      showPopup("", pt, true, true, true);
+      const text = await captureGuarded();
       if (text) stats.ok++; else stats.empty++;
-      openPopup(text || "");
-      log("trigger popup", text ? "shown" : "shown-empty");
+      showPopup(text || "", pt, true, true, false);
+      log("trigger popup", text ? "ok len=" + text.length : "empty");
     } catch (e) {
       stats.errors++;
       stats.lastErr = String((e && e.message) || e);
       log("trigger err", stats.lastErr);
+      try { showPopup("", pt, true, true, false); } catch (er) { }
     }
-    finally { busy = false; }
   }
 
   /* ============ IPC（与 preload.js / 页面配合） ============ */
@@ -593,6 +626,7 @@ function createQuickLook(opts) {
     });
   }
   function stop() {
+    clearMiniHide();
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
     releaseHook();
     try { if (win && !win.isDestroyed()) { win.destroy(); } } catch (e) { }
