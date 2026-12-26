@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.10）
+# 文章精读 · 点击查词（v1.2.11）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.10.exe`（安装版）、`ArticleJingdu-Portable-1.2.10.exe`（便携版）与 `article-jingdu-1.2.10-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.11.exe`（安装版）、`ArticleJingdu-Portable-1.2.11.exe`（便携版）与 `article-jingdu-1.2.11-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，顶栏开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.11 更新：**修复全局划词 Alt+空格 无反应 + 支持自定义快捷键**——Windows 把 Alt+空格 保留给窗口系统菜单，全局快捷键注册会失败；现 Windows 默认热键改为 `Ctrl+Alt+空格`（旧配置自动迁移并写回），macOS / Linux 仍为 `Alt+空格`；「设置 → 全局划词翻译」新增快捷键输入框与保存按钮（支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12），保存后立即生效，状态区与首次提示明确显示实际生效键与回退原因；新增翻译类开源项目调研文档 `docs/translate-open-source.md`。
 
 v1.2.10 更新：**Agent 文档与后台联网 + 本机 MCP 整机智能体外部调用**——文档解析优先走大模型原生 API `file` 上传接口（不支持时自动降级本地 DocKit 解析 + 视觉模型 OCR），支持 PDF / 表格 / Word / PPT / TXT / 图片；新增后台联网搜索与隐藏无界面浏览器抓取；本机 MCP 服务同步暴露 `read_file / web_search / web_open` 与整机智能体入口 `agent_chat`，外部客户端可直接下达综合任务由本机智能体自主多轮执行（可在 MCP 设置里单独开关），并新增 `resources/list|read` 与 `prompts/list|get`；**文章历史按正文 / 句子签名判重**并新增「修改模式」，在当前文章内直接编辑保存不新增历史版本；生词原文独立保存为 `ctxEn / ctxZh`，不再关联原文章位置。
 
@@ -77,9 +79,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.10/
+article-jingdu-1.2.11/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.10 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.11 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -114,8 +116,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.10.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.10.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.11.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.11.exe
 npm run dist              # 两个一起打
 ```
 

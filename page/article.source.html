@@ -1654,12 +1654,14 @@ body.temp-mode #editArtBtn{display:none}
           <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里选中英文，按快捷键即可弹出翻译卡片，可直接加入生词积累</span></div>
           <div class="set-card">
             <div class="set-card-t">全局划词翻译（仅桌面版）</div>
-            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子，按 Alt+空格 即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
+            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子，按快捷键即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
+            <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Ctrl+Alt+Space" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
             <div class="set-ql-state" id="setQlState">正在读取状态…</div>
+            <div class="set-hint" id="setQlHint">Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），建议使用 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+Q 等；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。</div>
           </div>
           <div class="set-card">
             <div class="set-card-t">使用说明</div>
-            <div class="set-hint">· 选中文字后按 Alt+空格（如果被其它软件占用，会自动改用 Ctrl+Alt+空格 等备用快捷键，状态见上方）。<br>· 读取选中文字时会临时模拟一次 Ctrl+C，随后恢复你原来的剪贴板内容。<br>· 个别软件不允许自动读取选中文字时，弹窗里可直接粘贴或输入后回车查询。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
+            <div class="set-hint">· 先在任意软件里选中文字，再按上方「实际生效的快捷键」即可弹出翻译卡片；若快捷键被其它程序占用，会自动改用备用键并在此处提示。<br>· 读取选中文字时会临时模拟一次 Ctrl+C，随后恢复你原来的剪贴板内容。<br>· 个别软件不允许自动读取选中文字时，弹窗里可直接粘贴或输入后回车查询。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
           </div>
         </section>
         <!-- MCP 与 Web 服务 -->
@@ -6021,31 +6023,80 @@ function renderSetAiForm(){
   aiCfgMsg("","");
 }
 function renderSetQl(st){
-  const chk=$("#setQlEnabled"),box=$("#setQlState");
+  const chk=$("#setQlEnabled"),box=$("#setQlState"),hkIn=$("#setQlHotkey"),hkBtn=$("#setQlHotkeySave"),hint=$("#setQlHint");
   if(!box)return;
   if(!qlStateAvailable()){
     if(chk){chk.checked=false;chk.disabled=true;}
+    if(hkIn)hkIn.disabled=true;
+    if(hkBtn)hkBtn.disabled=true;
+    if(hint)hint.textContent="全局划词翻译仅在桌面版（安装版 / 便携版）中可用。";
     box.innerHTML='<span class="ql-dot off"></span><span>当前是浏览器页面：全局划词翻译仅在桌面版（安装版 / 便携版）中可用。</span>';
     return;
   }
   if(chk)chk.disabled=false;
+  if(hkIn)hkIn.disabled=false;
+  if(hkBtn)hkBtn.disabled=false;
   if(!st){box.innerHTML='<span class="ql-dot off"></span><span>正在读取状态…</span>';return;}
-  if(st.available===false){if(chk){chk.checked=false;chk.disabled=true;}box.innerHTML='<span class="ql-dot off"></span><span>'+esc(st.error||"全局划词翻译不可用")+'</span>';return;}
+  if(st.available===false){if(chk){chk.checked=false;chk.disabled=true;}if(hkIn)hkIn.disabled=true;if(hkBtn)hkBtn.disabled=true;box.innerHTML='<span class="ql-dot off"></span><span>'+esc(st.error||"全局划词翻译不可用")+'</span>';return;}
   if(chk)chk.checked=!!st.enabled;
-  if(!st.enabled){box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关后，在任意软件里选中英文按快捷键即可弹出翻译卡片。</span>';return;}
+  const want=st.hotkey||st.activeHotkey||"";
+  if(hkIn&&document.activeElement!==hkIn)hkIn.value=want;
+  if(hint){
+    hint.textContent=st.platform==="win32"
+      ?"Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），当前默认使用 Ctrl+Alt+Space；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
+      :"支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12（默认 Alt+Space），保存后立即生效。";
+  }
+  if(!st.enabled){
+    box.innerHTML='<span class="ql-dot off"></span><span>未开启：勾选上方开关并保存后，在任意软件里选中英文按快捷键即可弹出翻译卡片。</span>';
+    return;
+  }
   if(st.activeHotkey){
     const lab=st.hotkeyLabel||qlHotkeyText(st.activeHotkey);
-    let t=`<span class="ql-dot on"></span><span>运行中 · 快捷键 <b>${esc(lab)}</b></span>`;
-    if(st.fallback&&st.hotkey&&st.activeHotkey!==st.hotkey)t+=`<span>（原快捷键 ${esc(qlHotkeyText(st.hotkey))} 被占用，已自动改用备用键）</span>`;
+    let t=`<span class="ql-dot on"></span><span>运行中 · 实际生效快捷键 <b>${esc(lab)}</b></span>`;
+    if(st.note)t+=`<span>（${esc(st.note)}）</span>`;
+    else if(st.fallback&&st.hotkey&&st.activeHotkey!==st.hotkey)t+=`<span>（原快捷键 ${esc(qlHotkeyText(st.hotkey))} 无法注册或已被占用，已自动改用备用键）</span>`;
     box.innerHTML=t;
   }else{
-    box.innerHTML='<span class="ql-dot off"></span><span>已开启，但快捷键注册失败：'+esc(st.error||"可能被其它程序占用")+'</span>';
+    box.innerHTML='<span class="ql-dot off"></span><span>已开启，但快捷键注册失败：'+esc(st.error||"可能被其它程序占用")+'。请在下方换一个快捷键后点「保存快捷键」。</span>';
   }
+}
+function qlSaveHotkey(){
+  const inp=$("#setQlHotkey");if(!inp||!qlStateAvailable())return;
+  const hk=String(inp.value||"").trim();
+  if(!hk){toast("请先填写快捷键，例如 Ctrl+Alt+Space 或 Alt+Q");if(inp.focus)try{inp.focus();}catch(e){}return;}
+  const box=$("#setQlState");if(box)box.innerHTML='<span class="ql-dot off"></span><span>正在应用快捷键…</span>';
+  const btn=$("#setQlHotkeySave");if(btn)btn.disabled=true;
+  Promise.resolve().then(()=>window.artDesktop.qlUpdate({hotkey:hk})).then(st=>{
+    renderSetQl(st);
+    if(st&&st.ok===false){toast(st.error||"快捷键保存失败");return;}
+    if(st&&st.warning){toast(st.warning);return;}
+    if(st&&st.activeHotkey){toast("快捷键已保存："+(st.hotkeyLabel||qlHotkeyText(st.activeHotkey)));return;}
+    toast("快捷键保存失败，请换一个快捷键");
+  }).catch(e=>{
+    renderSetQlAsync();
+    toast("快捷键保存失败，请稍后重试");
+  }).finally(()=>{if(btn)btn.disabled=false;});
 }
 function renderSetQlAsync(){
   const box=$("#setQlState");if(box)box.innerHTML='<span class="ql-dot off"></span><span>正在读取状态…</span>';
   if(!qlStateAvailable()){renderSetQl(null);return;}
   Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>renderSetQl(st)).catch(e=>renderSetQl({available:false,error:String((e&&e.message)||e)}));
+}
+/* 首次就绪提示（尤其是 Windows 上从 Alt+空格 迁移到 Ctrl+Alt+空格 时），同一快捷键只提示一次 */
+function qlFirstHint(){
+  if(!qlStateAvailable())return;
+  Promise.resolve().then(()=>window.artDesktop.qlState()).then(st=>{
+    if(!st||st.available===false||!st.enabled||!st.activeHotkey)return;
+    const sig=String(st.activeHotkey||"")+"|"+String(st.migratedFrom||"");
+    let seen="";try{seen=localStorage.getItem("art_ql_hint_v1")||"";}catch(e){}
+    if(seen===sig)return;
+    try{localStorage.setItem("art_ql_hint_v1",sig);}catch(e){}
+    const lab=st.hotkeyLabel||qlHotkeyText(st.activeHotkey);
+    let msg="全局划词翻译已就绪：选中英文后按 "+lab+" 弹出翻译卡片";
+    if(st.migratedFrom)msg="Alt+空格 被 Windows 系统占用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
+    else if(st.fallback)msg="原快捷键不可用，全局划词翻译已改用 "+lab+"（可在 设置 → 全局划词翻译 里修改）";
+    toast(msg);
+  }).catch(()=>{});
 }
 function setPaneRefresh(pane){
   try{
@@ -6124,9 +6175,12 @@ window.__artOpenSettings=function(pane){openSettings(pane||"");};
     Promise.resolve().then(()=>window.artDesktop.qlUpdate({enabled:want})).then(st=>{
       renderSetQl(st);
       if(want&&st&&!st.activeHotkey)toast("快捷键注册失败："+((st&&st.error)||"可能被其它程序占用"));
-      else toast(want?"已开启全局划词翻译":"已关闭全局划词翻译");
+      else if(want&&st&&st.activeHotkey)toast("已开启全局划词翻译，按 "+(st.hotkeyLabel||qlHotkeyText(st.activeHotkey))+" 唤起");
+      else toast("已关闭全局划词翻译");
     }).catch(e=>{toast("操作失败："+String((e&&e.message)||e));renderSetQlAsync();}).then(()=>{qlEn.disabled=false;});
   };
+  const qlHkSave=$("#setQlHotkeySave");if(qlHkSave)qlHkSave.onclick=qlSaveHotkey;
+  const qlHkIn=$("#setQlHotkey");if(qlHkIn)qlHkIn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();qlSaveHotkey();}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dlg.classList.contains("open")){e.stopPropagation();closeSettings();}});
 })();
 /* ===== 在线官方词典 / 在线翻译（多个公开免费数据源，卡片内 tab 可切换） =====
@@ -9899,6 +9953,7 @@ function aiInit(){
     if(Array.isArray(o.msgs))aiMsgs=o.msgs.filter(m=>m&&(m.role==="user"||m.role==="assistant")).map(m=>({role:m.role,content:String(m.content||""),ctx:Array.isArray(m.ctx)?m.ctx:[],tools:Array.isArray(m.tools)?m.tools:[],imgs:Array.isArray(m.imgs)?m.imgs:undefined,files:Array.isArray(m.files)?m.files:undefined,err:m.err||"",imgN:m.imgN||0,t:m.t||Date.now()}));
   }catch(e){aiMsgs=[];}
   aiBindUi();aiRenderAtt();aiUpdateHead();aiRender();mcpBindUi();
+  setTimeout(()=>{try{qlFirstHint();}catch(e){}},1500);
 }
 /* ===== 外部 MCP 调用本机智能体：静默多轮执行（不污染本机聊天记录与界面） ===== */
 async function artMcpAgentChat(args){

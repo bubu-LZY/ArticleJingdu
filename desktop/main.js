@@ -532,7 +532,7 @@ function initWeb() {
   }).catch((e) => { dbg("web start error", e && e.message ? e.message : String(e)); return null; });
 }
 
-/* ============ 全局划词翻译（quicklook.js）：Alt+空格 在任意软件里唤起翻译卡片 ============ */
+/* ============ 全局划词翻译（quicklook.js）：默认 Ctrl+Alt+空格 在任意软件里唤起翻译卡片（Windows 占用 Alt+空格） ============ */
 function initQuickLook() {
   quickLook = quicklookLib.createQuickLook({
     appDir: __dirname,
@@ -554,9 +554,11 @@ function initQuickLook() {
   quickLook.bindIpc();
   const ok = quickLook.register();
   const st = quickLook.state();
-  dbg("quicklook init", ok, st.activeHotkey, st.error);
-  if (st.enabled && st.fallback) {
-    trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "（原快捷键 " + quicklookLib.hotkeyLabel(st.hotkey) + " 被其它程序占用，已自动改用备用快捷键；可在「设置 → 全局划词翻译」里查看）");
+  dbg("quicklook init", ok, st.activeHotkey, st.migratedFrom, st.error);
+  if (st.enabled && st.activeHotkey && (st.fallback || st.migratedFrom)) {
+    trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "（" + (st.note || "原快捷键不可用，已自动改用备用快捷键") + "；可在「设置 → 全局划词翻译」里修改）");
+  } else if (st.enabled && !st.activeHotkey) {
+    trayBalloon(APP_TITLE, "全局划词翻译快捷键注册失败：" + (st.error || "可能被其它程序占用") + "；可在「设置 → 全局划词翻译」里换一个快捷键");
   }
   /* 仅自动化测试用（平时不设这些环境变量）：直接打开划词卡片，不走模拟 Ctrl+C */
   if (process.env.ART_TEST_QL_TEXT) setTimeout(() => { try { quickLook.openPopup(process.env.ART_TEST_QL_TEXT); } catch (e) { } }, 1800);

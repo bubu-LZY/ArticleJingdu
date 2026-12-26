@@ -1,5 +1,14 @@
 # 变更说明（按版本倒序）
 
+# v1.2.10 → v1.2.11
+
+## v1.2.11：修复全局划词 Alt+空格 无反应 + 支持自定义快捷键
+- **修复 Alt+空格 无反应**：Windows 把 `Alt+Space` 保留给窗口系统菜单，Electron 全局快捷键注册会直接失败（实测 `register("Alt+Space")` 返回 false，真实生效的其实是备用键）。现 Windows 默认热键改为 **`Ctrl+Alt+空格`**（macOS / Linux 仍为 `Alt+空格`）；旧配置里的 `Alt+空格` 首次启动自动迁移为 `Ctrl+Alt+空格` 并写回配置文件，不再静默失效。
+- **设置页支持自定义快捷键**：「设置 → 全局划词翻译」新增快捷键输入框与「保存快捷键」按钮，支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12，保存后立即生效；格式非法或保存 Windows 保留键会给出明确提示，被其它程序占用时自动回退并提示实际生效键。
+- **状态与首次提示更清晰**：设置页显示「实际生效快捷键」及迁移 / 回退原因；启动后首次就绪在窗口内 toast 提示可用快捷键；托盘气泡同步说明为什么从 Alt+空格 改成了 Ctrl+Alt+空格。
+- **新增翻译类开源项目调研**：`docs/translate-open-source.md` 盘点 Pot / CopyTranslator / 沙拉查词 / Easydict / openai-translator / kiss-translator / eSearch / PDFMathTranslate / bilingual_book_maker / ECDICT / Tatoeba 等项目，给出可借鉴逻辑、可复用数据与许可证注意事项。
+- 桌面版便携版 / 安装版 exe、源码 zip 与 GitHub Pages 在线版同步更新至 1.2.11。
+
 # v1.2.9 → v1.2.10
 
 ## v1.2.10：Agent 文档 / 联网能力 + MCP 整机智能体外部调用 + 文章历史与修改模式

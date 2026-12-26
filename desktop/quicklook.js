@@ -12,16 +12,46 @@ const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
 
-const DEFAULT_HOTKEY = "Alt+Space";
-const FALLBACK_HOTKEYS = ["Ctrl+Alt+Space", "Alt+Shift+Space"];
+const IS_WIN = process.platform === "win32";
+/* Windows 把 Alt+Space 保留给窗口系统菜单，RegisterHotKey 必然失败（实测返回 false），
+   所以 Windows 默认改用 Ctrl+Alt+Space；其它平台仍用 Alt+Space */
+const DEFAULT_HOTKEY = IS_WIN ? "Ctrl+Alt+Space" : "Alt+Space";
+const FALLBACK_HOTKEYS = ["Ctrl+Alt+Space", "Alt+Shift+Space", "Ctrl+Shift+Space"];
+const WIN_RESERVED = new Set(["Alt+Space"]);
 const WIN_W = 470;
 const WIN_H = 540;
 
+const MOD_NAMES = {
+  ctrl: "Ctrl", control: "Ctrl", alt: "Alt", shift: "Shift",
+  commandorcontrol: "CommandOrControl", cmdorctrl: "CommandOrControl",
+  command: "Command", cmd: "Command", super: "Super", meta: "Super"
+};
+const KEY_RE = /^(?:[A-Za-z0-9]|Space|Enter|Tab|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Up|Down|Left|Right|F(?:[1-9]|1[0-2])|Plus|Minus|Comma|Period|Slash|Semicolon|Quote|BracketLeft|BracketRight|Backslash|Backquote)$/;
+
 function hotkeyLabel(hk) {
-  return String(hk || "")
-    .replace(/Alt\+Space/gi, "Alt+空格")
-    .replace(/Control\+/gi, "Ctrl+")
-    .replace(/Shift\+Space/gi, "Shift+空格");
+  const map = { Space: "空格", Enter: "回车", Tab: "Tab", Control: "Ctrl", Ctrl: "Ctrl", Alt: "Alt", Shift: "Shift", CommandOrControl: "Ctrl", CmdOrCtrl: "Ctrl", Command: "Win", Cmd: "Win", Super: "Win" };
+  return String(hk || "").split("+").map((x) => map[x] || x).join("+");
+}
+/* 规范并校验快捷键：至少一个修饰键 + 一个主键；非法返回 "" */
+function normalizeHotkey(hk) {
+  const raw = String(hk || "").trim();
+  if (!raw) return "";
+  const parts = raw.split("+").map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return "";
+  const key = parts.pop();
+  if (!KEY_RE.test(key)) return "";
+  const keyNorm = /^[a-z]$/.test(key) ? key.toUpperCase() : key;
+  const mods = [];
+  for (const m of parts) {
+    const n = MOD_NAMES[m.toLowerCase()];
+    if (!n) return "";
+    if (!mods.includes(n)) mods.push(n);
+  }
+  if (!mods.length) return "";
+  return mods.join("+") + "+" + keyNorm;
+}
+function isReservedOnWin(hk) {
+  return IS_WIN && WIN_RESERVED.has(String(hk || "").trim());
 }
 
 function createQuickLook(opts) {
@@ -39,19 +69,31 @@ function createQuickLook(opts) {
   let activeHotkey = "";
   let lastErr = "";
   let busy = false;
+  let migratedFrom = "";
 
   /* ============ 配置 ============ */
   function loadCfg() {
     if (cfg) return cfg;
     cfg = { enabled: true, hotkey: DEFAULT_HOTKEY };
+    let dirty = false;
     try {
       const raw = fs.readFileSync(cfgFile, "utf8");
       const j = JSON.parse(raw || "{}");
       if (j && typeof j === "object") {
         if (typeof j.enabled === "boolean") cfg.enabled = j.enabled;
-        if (typeof j.hotkey === "string" && j.hotkey.trim()) cfg.hotkey = j.hotkey.trim();
+        if (typeof j.hotkey === "string" && j.hotkey.trim()) {
+          const nk = normalizeHotkey(j.hotkey);
+          if (nk) cfg.hotkey = nk;
+        }
       }
     } catch (e) { /* 首次运行没有配置文件 */ }
+    /* Windows 把 Alt+Space 保留给窗口系统菜单，无法注册：旧配置自动迁移为 Ctrl+Alt+Space 并持久化 */
+    if (isReservedOnWin(cfg.hotkey)) {
+      migratedFrom = cfg.hotkey;
+      cfg.hotkey = DEFAULT_HOTKEY;
+      dirty = true;
+    }
+    if (dirty) saveCfg();
     return cfg;
   }
   function saveCfg() {
@@ -62,12 +104,20 @@ function createQuickLook(opts) {
   }
   function state() {
     const c = loadCfg();
+    const fallback = !!(activeHotkey && activeHotkey !== c.hotkey);
+    let note = "";
+    if (migratedFrom) note = "Windows 系统占用了 " + hotkeyLabel(migratedFrom) + "，已自动改用 " + hotkeyLabel(activeHotkey || c.hotkey);
+    else if (fallback) note = hotkeyLabel(c.hotkey) + " 被其它程序占用或系统保留，已自动改用 " + hotkeyLabel(activeHotkey);
     return {
       available: true,
       enabled: !!c.enabled,
+      platform: process.platform,
       hotkey: c.hotkey,
       activeHotkey: activeHotkey,
-      fallback: !!(activeHotkey && activeHotkey !== c.hotkey),
+      fallback: fallback,
+      migratedFrom: migratedFrom,
+      defaultHotkey: DEFAULT_HOTKEY,
+      note: note,
       error: lastErr,
       hotkeyLabel: hotkeyLabel(activeHotkey || c.hotkey)
     };
@@ -79,26 +129,47 @@ function createQuickLook(opts) {
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
     lastErr = "";
     if (!c.enabled) { log("hotkey disabled"); return false; }
-    const cands = [c.hotkey].concat(FALLBACK_HOTKEYS.filter((h) => h !== c.hotkey));
+    const seen = {};
+    const cands = [c.hotkey].concat(FALLBACK_HOTKEYS, [DEFAULT_HOTKEY]).map((h) => normalizeHotkey(h)).filter((h) => h && !seen[h] && (seen[h] = true));
+    let firstErr = "";
     for (const hk of cands) {
       let ok = false;
-      try { ok = globalShortcut.register(hk, () => { trigger(); }); } catch (e) { lastErr = String((e && e.message) || e); }
-      if (ok) { activeHotkey = hk; log("hotkey registered", hk, hk === c.hotkey ? "" : "(fallback)"); return true; }
+      try { ok = globalShortcut.register(hk, () => { trigger(); }); }
+      catch (e) { firstErr = String((e && e.message) || e); }
+      if (ok) {
+        activeHotkey = hk;
+        /* 主键注册失败属于降级而不是服务不可用，提示放在 note，error 只记录真正的注册异常 */
+        log("hotkey registered", hk, hk === c.hotkey ? "" : "(fallback)");
+        return true;
+      }
     }
-    if (!lastErr) lastErr = "快捷键被其它程序占用";
+    if (!firstErr) firstErr = "快捷键被其它程序占用";
+    lastErr = firstErr;
     log("hotkey register failed", c.hotkey, lastErr);
     return false;
   }
   function update(patch) {
     const c = loadCfg();
+    let wantHotkey = "";
     if (patch && typeof patch === "object") {
       if (typeof patch.enabled === "boolean") c.enabled = patch.enabled;
-      if (typeof patch.hotkey === "string" && patch.hotkey.trim()) c.hotkey = patch.hotkey.trim();
+      if (typeof patch.hotkey === "string" && patch.hotkey.trim()) {
+        const nk = normalizeHotkey(patch.hotkey);
+        if (!nk) return Object.assign(state(), { ok: false, error: "快捷键格式无效：请用「修饰键 + 主键」，例如 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+T" });
+        if (isReservedOnWin(nk)) return Object.assign(state(), { ok: false, error: "Alt+空格 被 Windows 系统占用，无法注册；请改用 Ctrl+Alt+空格、Alt+Q 或 Ctrl+Shift+空格" });
+        c.hotkey = nk;
+        wantHotkey = nk;
+        migratedFrom = "";
+      }
     }
     saveCfg();
     register();
     try { if (typeof o.onStateChanged === "function") o.onStateChanged(state()); } catch (e) { }
-    return state();
+    const st = state();
+    const res = Object.assign({ ok: true }, st);
+    if (wantHotkey && st.activeHotkey && st.activeHotkey !== wantHotkey) res.warning = hotkeyLabel(wantHotkey) + " 被其它程序占用，已自动改用 " + hotkeyLabel(st.activeHotkey);
+    else if (wantHotkey && !st.activeHotkey) res.warning = "快捷键注册失败：" + (st.error || "请换一个快捷键");
+    return res;
   }
 
   /* ============ 读取选中文字（模拟 Ctrl+C） ============ */
@@ -278,4 +349,4 @@ function createQuickLook(opts) {
   };
 }
 
-module.exports = { createQuickLook, DEFAULT_HOTKEY, hotkeyLabel };
+module.exports = { createQuickLook, DEFAULT_HOTKEY, hotkeyLabel, normalizeHotkey, isReservedOnWin, FALLBACK_HOTKEYS };
