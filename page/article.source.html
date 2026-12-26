@@ -2229,7 +2229,7 @@ function renderVocab(){
   });
 }
 /* 删除生词：整条移除（含复习计划），5 秒内可撤销 */
-function deleteVocab(key){
+function deleteVocab(key,reason){
   const idx=vocab.findIndex(x=>x.key===key);
   if(idx<0)return;
   const removed=vocab[idx];
@@ -2242,10 +2242,11 @@ function deleteVocab(key){
     }
     renderVocab();
     try{applyVocabMarks();}catch(e){}
+    try{if(window.__qlMode&&window.artDesktop&&typeof window.artDesktop.qlVocabChanged==="function")window.artDesktop.qlVocabChanged();}catch(e){}
   };
   refresh();
-  toast(`已删除「${removed.head}」`,{label:"撤销",onClick:()=>{
-    if(!findByKey(removed.key)){vocab.unshift(removed);saveVocab();refresh();toast("已撤销删除");}
+  toast((reason?`已取消加入「${reason}」：`:`已删除「`)+removed.head+(reason?"":"」"),{label:"撤销",onClick:()=>{
+    if(!findByKey(removed.key)){vocab.unshift(removed);saveVocab();refresh();if(pop0){updateVocabBtns(pop0);try{syncTagBtns(pop0,removed.key);}catch(e){}}toast("已撤销删除");}
   }});
 }
 function toggleCol(c){
@@ -5646,13 +5647,13 @@ function buildVocabEntry(text,units,termHit){
   return {key,head,phonetic,mean,note,kind,pos:extractPos(mean,kind),ctxEn:u0?u0.en:"",ctxZh:zh0,pid:"article",uid:u0?u0.id:"",ts:Date.now()};
 }
 /* 加入生词积累：两个显式标签按钮 —— 会看（仅识别，黄色高亮）/ 会写（红色高亮）
-   点击即设为该分类；已在该分类时不再移除（删除请到生词表最后一列「删除」） */
+   在原文框选弹窗内：已在该分类时再次点击同一按钮即取消加入（含撤销），点另一分类则切换 */
 function toggleVocab(b,en,tag){
   if(!en)return;
   tag=tag==="write"?"write":"rec";
   const cur=vocab.find(v=>v.key===en.key);
   if(cur){
-    if(vTagOf(cur)===tag){toast(`已在「${VTAG_LABEL[tag]}」中（如需删除请在生词表最后一列点「删除」）`);return;}
+    if(vTagOf(cur)===tag){deleteVocab(en.key,VTAG_LABEL[tag]);updateVocabBtns(pop0);return;}
     cur.tag=tag;cur.u=Date.now();
     toast(`已改为「${VTAG_LABEL[tag]}」（${VTAG_COLOR[tag]}高亮）`);
   }else{
@@ -5670,13 +5671,16 @@ function toggleVocab(b,en,tag){
   }
   applyVocabMarks();
 }
-/* 统一的「会看 / 会写」显式按钮行为：任意位置点按钮都直接设为该分类，绝不循环移除 */
-function upsertVocabTag(key,tag,mkItem,unitLabel){
+/* 统一的「会看 / 会写」显式按钮行为；allowOff=true（原文框选弹窗内）时同分类再点即取消加入 */
+function upsertVocabTag(key,tag,mkItem,unitLabel,allowOff){
   const want=tag==="write"?"write":"rec";
   const label=want==="write"?"会写（红色高亮）":"会看（黄色高亮）";
   const cur=findByKey(key);
   if(cur){
-    if(vTagOf(cur)===want){toast(`已在「${VTAG_LABEL[want]}」中（如需删除请在生词表最后一列点「删除」）`);return "same";}
+    if(vTagOf(cur)===want){
+      if(allowOff){deleteVocab(key,VTAG_LABEL[want]);return "removed";}
+      toast(`已在「${VTAG_LABEL[want]}」中（如需删除请在生词表最后一列点「删除」）`);return "same";
+    }
     cur.tag=want;cur.u=Date.now();
     if(!cur.mean&&typeof mkItem==="function"){const tmp=mkItem(want);if(tmp&&tmp.mean)cur.mean=tmp.mean;}
     saveVocab();afterVocabChanged();
@@ -5701,8 +5705,8 @@ function tagBtnsHtml(opt){
   const attrs=Object.keys(opt).filter(k=>k!=="key"&&opt[k]!=null&&opt[k]!=="")
     .map(k=>` data-${k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())}="${esc(String(opt[k]))}"`).join("");
   return `<span class="tag-btns" data-tagbtns="1">`
-    +`<button type="button" class="tb-btn tb-rec${tg==="rec"?" on":""}" data-vtag="rec" data-key="${esc(key)}"${attrs} title="直接加入 / 切换为「会看」（黄色高亮）：看到能认出即可">${tg==="rec"?"✓ 会看":"＋ 会看"}</button>`
-    +`<button type="button" class="tb-btn tb-write${tg==="write"?" on":""}" data-vtag="write" data-key="${esc(key)}"${attrs} title="直接加入 / 切换为「会写」（红色高亮）：需能拼写默写">${tg==="write"?"✓ 会写":"＋ 会写"}</button>`
+    +`<button type="button" class="tb-btn tb-rec${tg==="rec"?" on":""}" data-vtag="rec" data-key="${esc(key)}"${attrs} title="${tg==="rec"?"已加入「会看」，再次点击取消加入":"加入「会看」（黄色高亮）：看到能认出即可"}">${tg==="rec"?"✓ 会看":"＋ 会看"}</button>`
+    +`<button type="button" class="tb-btn tb-write${tg==="write"?" on":""}" data-vtag="write" data-key="${esc(key)}"${attrs} title="${tg==="write"?"已加入「会写」，再次点击取消加入":"加入「会写」（红色高亮）：需能拼写默写"}">${tg==="write"?"✓ 会写":"＋ 会写"}</button>`
     +`</span>`;
 }
 function syncTagBtns(root,key){
@@ -5740,7 +5744,7 @@ function handleVTagClick(btn,pop){
       aid:"",ex:"",ts:Date.now()
     });
   };
-  upsertVocabTag(key,tag,mkItem,unit);
+  upsertVocabTag(key,tag,mkItem,unit,!!pop);
   if(pop){
     syncTagBtns(pop,key);
     try{aiExSync(pop);}catch(e){}
@@ -5757,8 +5761,8 @@ function vocabBtnState(key,tag){
 function vocabActHtml(entry){
   if(!entry)return "";
   const a=vocabBtnState(entry.key,"rec"),b=vocabBtnState(entry.key,"write");
-  return `<button data-act="vocab" data-tag="rec" class="vrec${a.on?" on":""}" title="会看（仅识别）：看到能认出来即可（原文黄色高亮）">${a.label}</button>`+
-         `<button data-act="vocab" data-tag="write" class="vwrite${b.on?" on":""}" title="会写：需要能拼写默写（原文红色高亮）">${b.label}</button>`;
+  return `<button data-act="vocab" data-tag="rec" class="vrec${a.on?" on":""}" title="${a.on?"已加入「会看」，再次点击取消加入":"会看（仅识别）：看到能认出来即可（原文黄色高亮）"}">${a.label}</button>`+
+         `<button data-act="vocab" data-tag="write" class="vwrite${b.on?" on":""}" title="${b.on?"已加入「会写」，再次点击取消加入":"会写：需要能拼写默写（原文红色高亮）"}">${b.label}</button>`;
 }
 function updateVocabBtns(pop){
   if(!pop||!pop._entry)return;
