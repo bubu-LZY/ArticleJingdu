@@ -20,6 +20,10 @@ const { URL } = require("url");
 const path = require("path");
 const fs = require("fs");
 
+/* 激活 Chromium 渲染无障碍树：selection-hook 优先走 Windows UI Automation 读取选中文本，
+   不污染剪贴板；实测开启该开关后 UIA 取词稳定可用（关闭时 Chromium 精简树会返回空选区）。 */
+try { app.commandLine.appendSwitch("force-renderer-accessibility"); } catch (e) { }
+
 const APP_TITLE = "文章精读 · 点击查词";
 let dbgFile = "";
 const dbg = (...a) => {
@@ -156,7 +160,8 @@ function openSettingsFromMain(pane) {
 function buildTrayMenu() {
   if (!tray) return;
   const ql = quickLook ? quickLook.state() : null;
-  const qlLab = "全局划词翻译（" + (ql && ql.activeHotkey ? quicklookLib.hotkeyLabel(ql.activeHotkey) : "快捷键未注册，请到设置里修改") + "）";
+  const qlMode = ql && ql.triggerMode !== "hotkey" ? " · 划词即弹出已开启" : "";
+  const qlLab = "全局划词翻译（" + (ql && ql.activeHotkey ? quicklookLib.hotkeyLabel(ql.activeHotkey) : "快捷键未注册，请到设置里修改") + "）" + qlMode;
   tray.setToolTip(APP_TITLE + "（点击打开，右键菜单可退出）" + (ql && ql.enabled && ql.activeHotkey ? " · 划词快捷键 " + quicklookLib.hotkeyLabel(ql.activeHotkey) : ""));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "显示主窗口", click: () => showWin() },
@@ -558,7 +563,7 @@ function initQuickLook() {
   quickLook.bindIpc();
   const ok = quickLook.register();
   const st = quickLook.state();
-  dbg("quicklook init", ok, st.activeHotkey, st.migratedFrom, st.error);
+  dbg("quicklook init", ok, st.activeHotkey, st.triggerMode, "engine=" + st.engine, "hook=" + st.hookStarted, st.hookError, st.migratedFrom, st.error);
   if (st.enabled && st.activeHotkey && (st.fallback || st.migratedFrom)) {
     trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "（" + (st.note || "原快捷键不可用，已自动改用备用快捷键") + "；可在「设置 → 全局划词翻译」里修改）");
   } else if (st.enabled && !st.activeHotkey) {

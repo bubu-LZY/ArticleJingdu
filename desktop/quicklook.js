@@ -1,16 +1,25 @@
 /* 文章精读 · 全局划词翻译（Electron 主进程模块）
- * · 全局快捷键（默认 Alt+空格，被占用时自动改用备用快捷键）：在任意软件里选中英文后按下，
- *   主进程临时模拟一次 Ctrl+C 读取选中文字（随后恢复原剪贴板内容），再弹出无边框翻译卡片小窗口。
+ * · 参考 GitHub 成熟方案 selection-hook（MIT，UIA → IAccessible → 剪贴板三级回退）：
+ *   优先用系统无障碍 API 直接读取选中文本（不污染剪贴板），失败时才回退到模拟复制；
+ *   同时提供「划词即弹出」事件驱动模式，从根本上绕开全局热键被抢占 / 拦截的问题。
+ * · 全局快捷键：Windows 默认 Ctrl+Alt+Space（Alt+Space 被系统保留），支持自定义；
+ *   按下后调用 getCurrentSelection() 或剪贴板兜底读取选中文字，再弹出无边框翻译卡片小窗口。
  * · 卡片窗口加载的就是 app/index.html?quicklook=1（与主窗口同一份页面、同一个 localStorage），
  *   页面进入「划词卡片模式」后复用快速查询的卡片（释义 / 整句翻译 / AI 补充 / ＋ 会看 / ＋ 会写）。
  * · 卡片里加入生词后通过 onVocabChanged 通知主窗口重新读取生词（window.__artRemoteSync），
  *   避免主窗口内存里的旧生词列表把新加入的词条覆盖掉。
  * · 窗口失焦 / Esc / 点 × 自动隐藏（不销毁，下次秒开）；配置保存在 userData/quicklook-config.json。
+ * · state() 暴露诊断计数（触发次数、取词成功/空/异常、取词方式、最近错误），
+ *   让「快捷键是否真的到达」可观测，而不是只看 register() 的返回值。
  */
 const { BrowserWindow, clipboard, globalShortcut, screen, shell, ipcMain, app } = require("electron");
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
+
+let SelectionHookLib = null;
+try { SelectionHookLib = require("selection-hook"); } catch (e) { SelectionHookLib = null; }
+let sharedHook = null;
 
 const IS_WIN = process.platform === "win32";
 /* Windows 把 Alt+Space 保留给窗口系统菜单，RegisterHotKey 必然失败（实测返回 false），
@@ -20,6 +29,10 @@ const FALLBACK_HOTKEYS = ["Ctrl+Alt+Space", "Alt+Shift+Space", "Ctrl+Shift+Space
 const WIN_RESERVED = new Set(["Alt+Space"]);
 const WIN_W = 470;
 const WIN_H = 540;
+const TRIGGER_MODES = ["both", "hotkey", "auto"];
+const AUTO_DEBOUNCE_MS = 300;
+const METHOD_NAME = { 0: "none", 1: "UIA", 2: "FocusCtl", 3: "IAccessible", 11: "AXAPI", 21: "ATSPI", 22: "Primary", 99: "Clipboard" };
+const asText = (v) => (typeof v === "string" ? v : (v == null ? "" : String(v)));
 
 const MOD_NAMES = {
   ctrl: "Ctrl", control: "Ctrl", alt: "Alt", shift: "Shift",
@@ -70,11 +83,16 @@ function createQuickLook(opts) {
   let lastErr = "";
   let busy = false;
   let migratedFrom = "";
+  let hook = null;
+  let hookStarted = false;
+  let hookErr = "";
+  const stats = { triggers: 0, ok: 0, empty: 0, errors: 0, lastMethod: "", lastErr: "", lastAt: 0, lastTextLen: 0 };
+  let lastAutoAt = 0;
 
   /* ============ 配置 ============ */
   function loadCfg() {
     if (cfg) return cfg;
-    cfg = { enabled: true, hotkey: DEFAULT_HOTKEY };
+    cfg = { enabled: true, hotkey: DEFAULT_HOTKEY, triggerMode: "both" };
     let dirty = false;
     try {
       const raw = fs.readFileSync(cfgFile, "utf8");
@@ -85,6 +103,9 @@ function createQuickLook(opts) {
           const nk = normalizeHotkey(j.hotkey);
           if (nk) cfg.hotkey = nk;
         }
+        if (TRIGGER_MODES.includes(j.triggerMode)) cfg.triggerMode = j.triggerMode;
+        else if (j.triggerMode === "selection") cfg.triggerMode = "auto";
+        else if (j.triggerMode === "shortcut") cfg.triggerMode = "hotkey";
       }
     } catch (e) { /* 首次运行没有配置文件 */ }
     /* Windows 把 Alt+Space 保留给窗口系统菜单，无法注册：旧配置自动迁移为 Ctrl+Alt+Space 并持久化 */
@@ -117,10 +138,75 @@ function createQuickLook(opts) {
       fallback: fallback,
       migratedFrom: migratedFrom,
       defaultHotkey: DEFAULT_HOTKEY,
+      triggerMode: c.triggerMode,
       note: note,
       error: lastErr,
-      hotkeyLabel: hotkeyLabel(activeHotkey || c.hotkey)
+      hotkeyLabel: hotkeyLabel(activeHotkey || c.hotkey),
+      /* 运行诊断：让「按键是否到达 / 取词是否成功」可见 */
+      engine: hookStarted ? "selection-hook" : (SelectionHookLib ? "clipboard" : "clipboard"),
+      hookAvailable: !!SelectionHookLib,
+      hookStarted: hookStarted,
+      hookError: hookErr,
+      stats: Object.assign({}, stats)
     };
+  }
+
+  /* ============ 原生划词引擎（selection-hook，进程级共享单实例） ============ */
+  let onAutoSelection = null;
+  function syncHook() {
+    const c = loadCfg();
+    const wantAuto = !!c.enabled && c.triggerMode !== "hotkey" && o.allowNativeHook !== false && !!SelectionHookLib;
+    if (wantAuto && !sharedHook) {
+      try {
+        const h = new SelectionHookLib();
+        /* 默认非被动模式：监听 text-selection 事件实现「划词即弹出」；
+           快捷键触发时仍可通过 getCurrentSelection() 按需读取当前的选中文本 */
+        const started = h.start({ enableClipboard: true, selectionPassiveMode: false });
+        if (!started) throw new Error("start() 返回 false");
+        sharedHook = h;
+        hookErr = "";
+        log("selection-hook started");
+      } catch (e) {
+        hookErr = String((e && e.message) || e);
+        log("selection-hook start error", hookErr);
+        sharedHook = null;
+      }
+    }
+    hook = sharedHook;
+    hookStarted = !!sharedHook;
+    if (hookStarted && !onAutoSelection) {
+      onAutoSelection = (data) => {
+        const c2 = loadCfg();
+        if (!c2.enabled || c2.triggerMode === "hotkey") return;
+        const t = asText(data && data.text).trim();
+        if (!t) return;
+        const now = Date.now();
+        if (now - lastAutoAt < AUTO_DEBOUNCE_MS) return;
+        lastAutoAt = now;
+        stats.triggers++;
+        stats.lastMethod = METHOD_NAME[data && data.method] || ("hook:" + (data && data.method));
+        log("auto selection", "method=" + stats.lastMethod, "len=" + t.length);
+        try { openPopupAt(t, data); } catch (e) { stats.errors++; stats.lastErr = String((e && e.message) || e); }
+      };
+      try { sharedHook.on("text-selection", onAutoSelection); } catch (e) { }
+    }
+  }
+  function releaseHook() {
+    if (onAutoSelection && sharedHook) {
+      try { sharedHook.off("text-selection", onAutoSelection); } catch (e) { }
+    }
+    onAutoSelection = null;
+    if (sharedHook) {
+      const h = sharedHook;
+      sharedHook = null;
+      try { h.stop(); } catch (e) { }
+      /* 原生 MTA worker 停止需要短暂时间；紧接着 cleanup 在实测中偶发
+         napi_call_threadsafe_function(func==nullptr) 断言失败，因此延迟释放 */
+      const timer = setTimeout(() => { try { h.cleanup(); } catch (e) { } }, 300);
+      if (timer && typeof timer.unref === "function") timer.unref();
+    }
+    hook = null;
+    hookStarted = false;
   }
 
   /* ============ 全局快捷键 ============ */
@@ -128,6 +214,7 @@ function createQuickLook(opts) {
     const c = loadCfg();
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
     lastErr = "";
+    syncHook();
     if (!c.enabled) { log("hotkey disabled"); return false; }
     const seen = {};
     const cands = [c.hotkey].concat(FALLBACK_HOTKEYS, [DEFAULT_HOTKEY]).map((h) => normalizeHotkey(h)).filter((h) => h && !seen[h] && (seen[h] = true));
@@ -151,8 +238,13 @@ function createQuickLook(opts) {
   function update(patch) {
     const c = loadCfg();
     let wantHotkey = "";
+    let wantMode = "";
     if (patch && typeof patch === "object") {
       if (typeof patch.enabled === "boolean") c.enabled = patch.enabled;
+      if (typeof patch.triggerMode === "string" && TRIGGER_MODES.includes(patch.triggerMode)) {
+        c.triggerMode = patch.triggerMode;
+        wantMode = c.triggerMode;
+      }
       if (typeof patch.hotkey === "string" && patch.hotkey.trim()) {
         const nk = normalizeHotkey(patch.hotkey);
         if (!nk) return Object.assign(state(), { ok: false, error: "快捷键格式无效：请用「修饰键 + 主键」，例如 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+T" });
@@ -163,6 +255,7 @@ function createQuickLook(opts) {
       }
     }
     saveCfg();
+    syncHook();
     register();
     try { if (typeof o.onStateChanged === "function") o.onStateChanged(state()); } catch (e) { }
     const st = state();
@@ -172,7 +265,7 @@ function createQuickLook(opts) {
     return res;
   }
 
-  /* ============ 读取选中文字（模拟 Ctrl+C） ============ */
+  /* ============ 读取选中文字（分级回退：UIA/IAccessible → 剪贴板） ============ */
   function psCandidates() {
     const list = ["powershell.exe"];
     try {
@@ -181,13 +274,13 @@ function createQuickLook(opts) {
     } catch (e) { }
     return list;
   }
-  function sendCopyKey() {
+  function sendCopyKey(keys) {
     return new Promise((resolve) => {
       let done = false;
       const fin = (ok) => { if (!done) { done = true; resolve(ok); } };
       const args = [
         "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command",
-        "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^c')"
+        "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('" + (keys || "^c") + "')"
       ];
       const cands = psCandidates();
       const trySpawn = (i) => {
@@ -205,31 +298,68 @@ function createQuickLook(opts) {
       trySpawn(0);
     });
   }
-  async function capture() {
+  function waitClipboardChange(prev, ticks, interval) {
+    return new Promise((resolve) => {
+      let i = 0;
+      const step = () => {
+        if (i++ >= ticks) { resolve(""); return; }
+        setTimeout(() => {
+          let cur = "";
+          try { cur = asText(clipboard.readText()).trim(); } catch (e) { }
+          if (cur && cur !== prev) { resolve(cur); return; }
+          step();
+        }, interval);
+      };
+      step();
+    });
+  }
+  async function captureClipboard() {
     let prev = "";
     let otherFormats = false;
-    try { prev = clipboard.readText() || ""; } catch (e) { }
+    try { prev = asText(clipboard.readText()); } catch (e) { }
     try { otherFormats = !prev && (clipboard.availableFormats() || []).length > 0; } catch (e) { }
     /* 剪贴板里有图片 / 文件等非文字内容时不清空，避免破坏用户原有剪贴板 */
     const cleared = !otherFormats;
     if (cleared) { try { clipboard.writeText(""); } catch (e) { } }
-    const psDone = sendCopyKey();
-    let text = "";
-    for (let i = 0; i < 44; i++) {
-      await new Promise((r) => setTimeout(r, 45));
-      let cur = "";
-      try { cur = clipboard.readText() || ""; } catch (e) { }
-      if (cur && cur.trim()) { text = cur.trim(); break; }
+    /* 先模拟 Ctrl+Insert（比 Ctrl+C 更少与程序快捷键冲突，终端里也不会发中断信号），
+       无变化再模拟 Ctrl+C，与 selection-hook 的 Windows 剪贴板回退策略一致 */
+    const p1 = sendCopyKey("^{INSERT}");
+    let text = await waitClipboardChange(prev, 10, 45);
+    if (!text) {
+      const p2 = sendCopyKey("^c");
+      text = await waitClipboardChange(prev, 56, 50);
+      await Promise.race([p2, new Promise((r) => setTimeout(r, 400))]);
     }
-    /* 等 PowerShell 结束（最多再等 400ms），避免残留进程抢剪贴板 */
-    await Promise.race([psDone, new Promise((r) => setTimeout(r, 400))]);
+    await Promise.race([p1, new Promise((r) => setTimeout(r, 400))]);
     if (text) {
       /* 恢复用户原来的剪贴板（原来为空则保留刚复制到的文字，方便用户继续粘贴） */
       if (prev && prev !== text) { try { clipboard.writeText(prev); } catch (e) { } }
     } else if (prev && cleared) {
       try { clipboard.writeText(prev); } catch (e) { }
     }
-    log("capture", text ? ("ok len=" + text.length) : "empty");
+    return text;
+  }
+  async function capture() {
+    let text = "";
+    let method = "none";
+    /* 第一级：selection-hook（Windows UIA → IAccessible → 剪贴板回退，独立 MTA worker 线程） */
+    if (hook && hookStarted) {
+      try {
+        const sel = hook.getCurrentSelection();
+        text = asText(sel && sel.text).trim();
+        if (text) method = METHOD_NAME[sel && sel.method] || ("hook:" + (sel && sel.method));
+      } catch (e) {
+        log("capture hook err", e && e.message);
+      }
+    }
+    /* 第二级：模拟复制 + 剪贴板轮询（Hook 不可用或当前窗口未暴露无障碍选区时） */
+    if (!text) {
+      try { text = await captureClipboard(); } catch (e) { log("capture clipboard err", e && e.message); }
+      method = text ? "Clipboard" : "none";
+    }
+    stats.lastMethod = method;
+    stats.lastTextLen = text ? text.length : 0;
+    log("capture", text ? ("ok len=" + text.length + " method=" + method) : "empty");
     return text;
   }
 
@@ -288,10 +418,9 @@ function createQuickLook(opts) {
     if (wc.isLoading()) wc.once("did-finish-load", () => setTimeout(go, 80));
     else go();
   }
-  function openPopup(text) {
+  function showPopup(text, pt) {
     try {
       ensureWin();
-      const pt = screen.getCursorScreenPoint();
       const disp = screen.getDisplayNearestPoint(pt);
       const wa = disp.workArea || { x: 0, y: 0, width: 1280, height: 800 };
       const w = Math.min(WIN_W, Math.max(320, wa.width - 16));
@@ -306,17 +435,38 @@ function createQuickLook(opts) {
       send({ text: String(text == null ? "" : text), at: Date.now() });
     } catch (e) { log("openPopup err", e && e.message); }
   }
+  function openPopup(text) {
+    showPopup(text, screen.getCursorScreenPoint());
+  }
+  function openPopupAt(text, data) {
+    let pt = screen.getCursorScreenPoint();
+    try {
+      const p = data && (data.endBottom || data.mousePosEnd);
+      if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x !== -99999 && p.y !== -99999) {
+        pt = screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : pt;
+      }
+    } catch (e) { }
+    showPopup(text, pt);
+  }
   function hide() {
     try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
   }
   async function trigger() {
     if (busy) return;
     busy = true;
+    stats.triggers++;
+    stats.lastAt = Date.now();
     try {
       log("trigger");
       const text = await capture();
+      if (text) stats.ok++; else stats.empty++;
       openPopup(text || "");
-    } catch (e) { log("trigger err", e && e.message); }
+      log("trigger popup", text ? "shown" : "shown-empty");
+    } catch (e) {
+      stats.errors++;
+      stats.lastErr = String((e && e.message) || e);
+      log("trigger err", stats.lastErr);
+    }
     finally { busy = false; }
   }
 
@@ -338,15 +488,16 @@ function createQuickLook(opts) {
   }
   function stop() {
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
+    releaseHook();
     try { if (win && !win.isDestroyed()) { win.destroy(); } } catch (e) { }
     win = null;
   }
 
   return {
-    loadCfg, register, state, update, trigger, openPopup, hide, capture, send, bindIpc, stop,
+    loadCfg, register, state, update, trigger, openPopup, openPopupAt, hide, capture, send, bindIpc, stop,
     getWin: () => win,
     getActiveHotkey: () => activeHotkey
   };
 }
 
-module.exports = { createQuickLook, DEFAULT_HOTKEY, hotkeyLabel, normalizeHotkey, isReservedOnWin, FALLBACK_HOTKEYS };
+module.exports = { createQuickLook, DEFAULT_HOTKEY, hotkeyLabel, normalizeHotkey, isReservedOnWin, FALLBACK_HOTKEYS, TRIGGER_MODES };

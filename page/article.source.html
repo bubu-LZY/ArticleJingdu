@@ -1659,17 +1659,19 @@ body.temp-mode #editArtBtn{display:none}
         </section>
         <!-- 全局划词翻译 -->
         <section class="set-sec" data-set-pane="ql" role="tabpanel" aria-label="全局划词翻译">
-          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里选中英文，按快捷键即可弹出翻译卡片，可直接加入生词积累</span></div>
+          <div class="set-sec-head"><b>全局划词翻译</b><span>在任意软件里划词或按快捷键即可弹出翻译卡片，可直接加入生词积累</span></div>
           <div class="set-card">
             <div class="set-card-t">全局划词翻译（仅桌面版）</div>
-            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子，按快捷键即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
+            <label class="ac-chk"><input type="checkbox" id="setQlEnabled"><span><b>启用全局划词翻译</b><small>开启后，在浏览器、Word、PDF 等任意软件里选中单词 / 短语 / 句子即可弹出翻译卡片；卡片里点「＋ 会看 / ＋ 会写」直接加入生词积累，点别处自动收起</small></span></label>
+            <div class="ac-row"><label for="setQlMode">触发方式</label><select id="setQlMode"><option value="both">划词即弹出 ＋ 快捷键（推荐，绕开快捷键冲突）</option><option value="auto">仅划词即弹出（完全不用按键）</option><option value="hotkey">仅快捷键唤起（传统模式）</option></select></div>
             <div class="ac-row"><label for="setQlHotkey">唤起快捷键</label><div class="ac-inline"><input id="setQlHotkey" placeholder="Ctrl+Alt+Space" autocomplete="off" spellcheck="false"><button class="ghost-btn" id="setQlHotkeySave" type="button" title="保存并立即生效">保存快捷键</button></div></div>
             <div class="set-ql-state" id="setQlState">正在读取状态…</div>
+            <div class="set-ql-state" id="setQlDiag"></div>
             <div class="set-hint" id="setQlHint">Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），建议使用 Ctrl+Alt+Space、Alt+Q、Ctrl+Shift+Q 等；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。</div>
           </div>
           <div class="set-card">
-            <div class="set-card-t">使用说明</div>
-            <div class="set-hint">· 先在任意软件里选中文字，再按上方「实际生效的快捷键」即可弹出翻译卡片；若快捷键被其它程序占用，会自动改用备用键并在此处提示。<br>· 读取选中文字时会临时模拟一次 Ctrl+C，随后恢复你原来的剪贴板内容。<br>· 个别软件不允许自动读取选中文字时，弹窗里可直接粘贴或输入后回车查询。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
+            <div class="set-card-t">使用说明与排障</div>
+            <div class="set-hint">· <b>推荐「划词即弹出」</b>：基于 selection-hook 的系统无障碍接口（UIA / IAccessible）直接读取选中文字，不污染剪贴板，也不依赖全局快捷键，从根源上避开输入法、截图软件、显卡面板抢占热键的问题。<br>· 快捷键模式：在任意软件里选中文字后按下「实际生效的快捷键」；若该键被其它程序占用，会自动改用备用键并在此处提示。<br>· 无障碍接口读不到时（如部分 PDF、自绘界面、管理员权限窗口），自动回退到模拟 Ctrl+Insert / Ctrl+C 读取剪贴板并恢复原内容；终端里优先 Ctrl+Insert 以免发出中断信号。<br>· 若按了快捷键没反应，请看上方「运行诊断」里的触发次数与取词方式；Windows 下普通权限程序无法读取「以管理员身份运行」的窗口，请对齐权限或改用划词即弹出。<br>· 弹出的翻译卡片支持单词释义、整句翻译、AI 补充释义与例句，以及「＋ 会看 / ＋ 会写」加入生词（与主窗口生词积累实时同步）。</div>
           </div>
         </section>
         <!-- MCP 与 Web 服务 -->
@@ -6035,12 +6037,13 @@ function renderSetAiForm(){
   aiCfgMsg("","");
 }
 function renderSetQl(st){
-  const chk=$("#setQlEnabled"),box=$("#setQlState"),hkIn=$("#setQlHotkey"),hkBtn=$("#setQlHotkeySave"),hint=$("#setQlHint");
+  const chk=$("#setQlEnabled"),box=$("#setQlState"),hkIn=$("#setQlHotkey"),hkBtn=$("#setQlHotkeySave"),hint=$("#setQlHint"),modeSel=$("#setQlMode"),diag=$("#setQlDiag");
   if(!box)return;
   if(!qlStateAvailable()){
     if(chk){chk.checked=false;chk.disabled=true;}
     if(hkIn)hkIn.disabled=true;
     if(hkBtn)hkBtn.disabled=true;
+    if(modeSel)modeSel.disabled=true;
     if(hint)hint.textContent="全局划词翻译仅在桌面版（安装版 / 便携版）中可用。";
     box.innerHTML='<span class="ql-dot off"></span><span>当前是浏览器页面：全局划词翻译仅在桌面版（安装版 / 便携版）中可用。</span>';
     return;
@@ -6048,11 +6051,18 @@ function renderSetQl(st){
   if(chk)chk.disabled=false;
   if(hkIn)hkIn.disabled=false;
   if(hkBtn)hkBtn.disabled=false;
+  if(modeSel)modeSel.disabled=false;
   if(!st){box.innerHTML='<span class="ql-dot off"></span><span>正在读取状态…</span>';return;}
-  if(st.available===false){if(chk){chk.checked=false;chk.disabled=true;}if(hkIn)hkIn.disabled=true;if(hkBtn)hkBtn.disabled=true;box.innerHTML='<span class="ql-dot off"></span><span>'+esc(st.error||"全局划词翻译不可用")+'</span>';return;}
+  if(st.available===false){if(chk){chk.checked=false;chk.disabled=true;}if(hkIn)hkIn.disabled=true;if(hkBtn)hkBtn.disabled=true;if(modeSel)modeSel.disabled=true;box.innerHTML='<span class="ql-dot off"></span><span>'+esc(st.error||"全局划词翻译不可用")+'</span>';return;}
   if(chk)chk.checked=!!st.enabled;
   const want=st.hotkey||st.activeHotkey||"";
   if(hkIn&&document.activeElement!==hkIn)hkIn.value=want;
+  if(modeSel&&document.activeElement!==modeSel)modeSel.value=["both","hotkey","auto"].includes(st.triggerMode)?st.triggerMode:"both";
+  if(diag){
+    const s=st.stats||{};
+    const eng=st.hookStarted?"系统无障碍接口（UIA / IAccessible）+ 剪贴板兜底":"剪贴板模拟复制兜底"+(st.hookError?"（原生引擎启动失败："+st.hookError+"）":"");
+    diag.innerHTML='<span class="ql-dot '+(st.hookStarted?"on":"off")+'"></span><span>运行诊断 · 取词引擎：'+esc(eng)+'；触发 '+Number(s.triggers||0)+' 次，成功 '+Number(s.ok||0)+' 次，无选区 '+Number(s.empty||0)+' 次，异常 '+Number(s.errors||0)+' 次'+(s.lastMethod&&s.lastMethod!=="none"?"；最近取词方式 "+esc(s.lastMethod):"")+(s.lastErr?"；最近错误 "+esc(s.lastErr):"")+'</span>';
+  }
   if(hint){
     hint.textContent=st.platform==="win32"
       ?"Windows 系统占用了「Alt+空格」（会弹出窗口系统菜单），当前默认使用 Ctrl+Alt+Space；支持 Ctrl / Alt / Shift + 字母、数字、空格或 F1–F12，保存后立即生效。"
@@ -6190,6 +6200,14 @@ window.__artOpenSettings=function(pane){openSettings(pane||"");};
       else if(want&&st&&st.activeHotkey)toast("已开启全局划词翻译，按 "+(st.hotkeyLabel||qlHotkeyText(st.activeHotkey))+" 唤起");
       else toast("已关闭全局划词翻译");
     }).catch(e=>{toast("操作失败："+String((e&&e.message)||e));renderSetQlAsync();}).then(()=>{qlEn.disabled=false;});
+  };
+  const qlMode=$("#setQlMode");if(qlMode)qlMode.onchange=()=>{
+    if(!qlStateAvailable())return;
+    const want=qlMode.value;
+    Promise.resolve().then(()=>window.artDesktop.qlUpdate({triggerMode:want})).then(st=>{
+      renderSetQl(st);
+      toast(want==="hotkey"?"已切换为「仅快捷键唤起」":want==="auto"?"已切换为「仅划词即弹出」，不需要再按快捷键":"已开启「划词即弹出 ＋ 快捷键」");
+    }).catch(e=>{toast("切换触发方式失败："+String((e&&e.message)||e));renderSetQlAsync();});
   };
   const qlHkSave=$("#setQlHotkeySave");if(qlHkSave)qlHkSave.onclick=qlSaveHotkey;
   const qlHkIn=$("#setQlHotkey");if(qlHkIn)qlHkIn.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();qlSaveHotkey();}});

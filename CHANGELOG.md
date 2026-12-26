@@ -1,5 +1,15 @@
 # 变更说明（按版本倒序）
 
+# v1.2.12 → v1.2.13
+
+## v1.2.13：全局划词翻译重构（无障碍取词 + 划词即弹出 + 运行诊断）
+- **GitHub 开源方案调研与实证排障**：对比 `selection-hook`（MIT，UIA → IAccessible → 剪贴板三级回退）、`pot-app/Selection`、`LexTrail` 等成熟实现；真实按键 E2E 实测证实旧版存在两个硬断点——`globalShortcut.register()` 返回 true 但组合键未到达回调，以及 `capture()` 抛出 `cur.trim is not a function` 被静默吞掉导致卡片从不弹出。
+- **分级取词引擎**：`electron` 引入 `selection-hook@2.1.2`（MIT，Node-API 预编译二进制，进程级共享单实例）作为主取词通道，优先通过 Windows UI Automation / IAccessible 直接读取选中文本（零剪贴板副作用）；不可用时回退到改进后的剪贴板方案（`Ctrl+Insert` 优先 → `Ctrl+C`，轮询剪贴板变化并恢复原内容，`asText()` 类型防御）。
+- **新增「划词即弹出」触发模式**：设置页新增「触发方式」选择（划词即弹出 ＋ 快捷键 / 仅划词即弹出 / 仅快捷键），默认两者并用，从根源绕开全局热键被输入法、截图、显卡面板抢占的问题；原生引擎退出延迟 300ms cleanup，避开 v2.1.2 原生线程安全函数 teardown 竞态。
+- **运行诊断可观测**：`state()` 与设置页展示取词引擎、触发次数、成功 / 无选区 / 异常次数、最近取词方式与最近错误，不再只凭 `register()` 返回值判断功能可用；托盘菜单同步标注划词即弹出状态。
+- **主进程与打包修正**：启用 `force-renderer-accessibility` 激活 Chromium 无障碍树（实测 UIA 成功取到选中文本）；`asarUnpack` 解包 `node_modules/selection-hook/prebuilds/**`，`npmRebuild:false` 跳过无 Visual Studio 环境的原生重编译。
+- 桌面版便携版 / 安装版 exe、源码 zip 与 GitHub Pages 在线版同步更新至 1.2.13。
+
 # v1.2.11 → v1.2.12
 
 ## v1.2.12：「译文对照」按钮归入文章操作行 + 框选片段单独翻译
