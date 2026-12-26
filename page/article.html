@@ -723,6 +723,15 @@ body.note-open #notePanel{display:flex}
 .ai-md blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--line-2);color:var(--muted)}
 .ai-md .ai-hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .ai-md a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+/* Markdown 表格：独立滚动容器，支持左右拉动 + 上下滚动，表头吸顶 */
+.ai-md .ai-tbl-wrap{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;max-width:100%;max-height:min(340px,46vh);-webkit-overflow-scrolling:touch;cursor:grab;overscroll-behavior:contain}
+.ai-md .ai-tbl-wrap.dragging{cursor:grabbing;user-select:none}
+.ai-md .ai-tbl{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px;line-height:1.55}
+.ai-md .ai-tbl th,.ai-md .ai-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 11px;white-space:nowrap;text-align:left;vertical-align:top}
+.ai-md .ai-tbl th{background:var(--accent-soft);color:var(--ink);font-weight:700;position:sticky;top:0;z-index:1}
+.ai-md .ai-tbl tr:last-child td{border-bottom:0}
+.ai-md .ai-tbl th:last-child,.ai-md .ai-tbl td:last-child{border-right:0}
+.ai-md .ai-tbl tbody tr:nth-child(even){background:var(--surface-3)}
 .ai-tools{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .ai-tool{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--ink-2);word-break:break-word}
 .ai-tool-ic{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
@@ -1383,7 +1392,6 @@ body.temp-mode #editArtBtn{display:none}
   <div class="head-tools">
     <button class="head-btn" id="toggleInput" title="收起 / 展开左侧文章输入栏（窄屏抽屉）" aria-label="收起或展开输入栏" style="display:none">收起输入</button>
     <button class="head-btn temp-btn" id="tempModeBtn" type="button" aria-pressed="false" title="临时翻译模式：左侧输入原文，中间选择目标语言，右侧显示译文；内容不保存到历史文章，生词与 AI 仍可正常使用"><span id="tempModeLab">临时翻译</span></button>
-    <button class="head-btn dual-btn" id="dualBtn" type="button" aria-pressed="false" title="译文对照：点击打开（左侧英文原文、右侧中文译文，按句对齐），再点关闭">译文对照</button>
     <button class="head-btn" id="vocabBtn" title="生词积累 / 每日复习（长期保存）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.8h11a1 1 0 0 1 1 1v15.4l-6.5-4-6.5 4V4.8a1 1 0 0 1 1-1z"/></svg>生词积累<span class="badge" id="vocabCount">0</span><span class="badge rv zero" id="revCount" title="今天待复习">0</span></button>
     <button class="head-btn log-btn" id="logBtn" type="button" title="运行日志：在线翻译 / 查词 / AI 失败的具体原因（仅保存在本机，保留最近 7 天，过期自动清除）" aria-label="打开运行日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3 3v13.4H6z"/><path d="M14.6 3.8v3.4h3.4"/><path d="M9 11h6M9 14.2h6M9 17.4h3.6"/></svg>日志<span class="badge log-badge" id="logCount" style="display:none">0</span></button>
     <button class="head-btn set-btn" id="setBtn" type="button" title="设置：翻译与查词、AI 大模型、全局划词翻译、MCP 与 Web 服务、运行日志" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>设置</button>
@@ -1410,7 +1418,7 @@ body.temp-mode #editArtBtn{display:none}
     <div class="lb-status" id="tempStat" role="status" aria-live="polite">输入内容后点击「翻译」</div>
   </div>
   <section id="reader">
-    <div class="paper-bar"><h1 id="artTitle">文章原文</h1><div class="sub" id="artSub">在左侧粘贴英文文章，点击「解析文章」</div><span class="temp-badge" id="tempBadge" hidden>临时翻译 · 不保存</span><div class="hist-wrap" id="histWrap" title="每次解析的文章都会保存在这里（带已查过的译文），可随时切回继续读"><span>历史文章</span><select id="histSel"><option value="">（暂无历史）</option></select><button class="ghost-btn hist-mng" id="histMng" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="histPop" title="管理历史文章：查看全部历史，删除不再需要的文章">管理</button><div class="hist-pop" id="histPop" role="region" aria-label="历史文章列表与删除" hidden></div></div><button class="ghost-btn edit-art" id="editArtBtn" type="button" aria-pressed="false" title="修改当前文章的原文：修正换行、增删单词或句子；保存后只更新这一篇（沿用原历史记录与已有译文），不会新增历史版本">修改原文</button><button class="ghost-btn note-toggle" id="noteToggle" type="button" aria-pressed="false" title="打开 / 收起文章备注（随当前文章自动保存，独立滚动）">文章备注</button></div>
+    <div class="paper-bar"><h1 id="artTitle">文章原文</h1><div class="sub" id="artSub">在左侧粘贴英文文章，点击「解析文章」</div><span class="temp-badge" id="tempBadge" hidden>临时翻译 · 不保存</span><div class="hist-wrap" id="histWrap" title="每次解析的文章都会保存在这里（带已查过的译文），可随时切回继续读"><span>历史文章</span><select id="histSel"><option value="">（暂无历史）</option></select><button class="ghost-btn hist-mng" id="histMng" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="histPop" title="管理历史文章：查看全部历史，删除不再需要的文章">管理</button><div class="hist-pop" id="histPop" role="region" aria-label="历史文章列表与删除" hidden></div></div><button class="ghost-btn edit-art" id="editArtBtn" type="button" aria-pressed="false" title="修改当前文章的原文：修正换行、增删单词或句子；保存后只更新这一篇（沿用原历史记录与已有译文），不会新增历史版本">修改原文</button><button class="ghost-btn dual-btn" id="dualBtn" type="button" aria-pressed="false" title="译文对照：点击打开（左侧英文原文、右侧中文译文，按句对齐），再点关闭">译文对照</button><button class="ghost-btn note-toggle" id="noteToggle" type="button" aria-pressed="false" title="打开 / 收起文章备注（随当前文章自动保存，独立滚动）">文章备注</button></div>
     <div id="content"><div class="empty">还没有文章。<br>把英文文章粘贴到左侧输入框，点击「解析文章」，这里会显示原文；单击单词或框选词句即可查看翻译。</div></div>
   </section>
   <aside id="notePanel" aria-label="文章备注">
@@ -7438,14 +7446,15 @@ function showPopSentence(text,units,rect,extra){
   const ctxEn0=u0?u0.en:"",ctxZh0=u0?zhOf(u0):"";
   /* 顶部只保留翻译源切换；译文 / 意群全部纳入正文目录，不冻结在顶部 */
   const top=popTopHtml(units);
-  /* 只保留「所在句译文」一个翻译分区，并以整句译文的形式（整段显示）呈现：
-     框选整句 / 多句时翻译这些句子，框选句中片段时翻译片段所在的完整句子；不再逐句罗列，也不再单列「整句译文」 */
+  /* 只保留「所选译文」一个翻译分区：直接翻译用户框选的内容本身；
+     框选整句 / 多句时所选就是这些句子，框选句中小节时只翻译该小节，不再替换为所在句整句译文；
+     整句译文仍会在框选整句时同步回写到句子缓存（供译文对照复用） */
   const sentText=(()=>{
     const arr=(units||[]).map(u=>String(u&&u.en||"").replace(/\s+/g," ").trim()).filter(Boolean);
     return arr.length?arr.join(" "):String(text||"").replace(/\s+/g," ").trim();
   })();
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
-  body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"所在句译文"}">`
+  body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"所选译文"}">`
       +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div></section>`;
   if(collocs.length){
     body+=`<section class="psec" data-toc="短语搭配"><div class="chips">`;
@@ -7489,12 +7498,12 @@ function showPopSentence(text,units,rect,extra){
   popBuildToc(pop);
   /* AI 精读（智能体）：自动识别这句话里的短语搭配 / 优秀短语 / 谚语 · 习语 / 语法亮点，可一键加入生词 */
   if(typeof aiInsightRun==="function"){try{aiInsightRun(pop,rawSel);}catch(e){}}
-  olFill(pop,sentText,{
+  olFill(pop,rawSel,{
     loading:"正在请求在线翻译接口…",
     fail:"在线翻译接口暂不可用",
     failTail:"可点上方其它数据源切换",
     onOk(res){
-      /* 框选整句 / 多句（或所选就是所在句本身）时同步词条译文；只框选了句中片段时不把整句译文当成片段释义 */
+      /* 框选整句 / 多句（或所选就是所在句本身）时同步词条译文；只框选了句中片段时不把片段译文当成整句译文写回 */
       const normT=s=>String(s||"").replace(/\s+/g," ").trim().toLowerCase();
       if(entry&&(entry.kind==="sentence"||normT(text)===normT(sentText)))olEntryUpdate(pop,res);
     },
@@ -8241,8 +8250,9 @@ function aiThinkFields(model,forceOff){
   }
   if(/dashscope|aliyuncs|siliconflow|modelscope|qwen/.test(u+" "+m))return {enable_thinking:on};
   /* 通用 OpenAI 兼容网关（含 hy4 / 自建中转）：同时带 enable_thinking 与 thinking，
-     不少网关只认顶层 enable_thinking，忽略 thinking:{type:"disabled"} 导致思考吃光输出 tokens */
-  return {enable_thinking:on,thinking:{type:on?"enabled":"disabled"}};
+     不少网关只认顶层 enable_thinking，忽略 thinking:{type:"disabled"} 导致思考吃光输出 tokens；
+     强制禁思考时再带 reasoning_effort:"none"（接口不认时 aiReq 会自动去掉思考字段重发） */
+  return Object.assign({enable_thinking:on,thinking:{type:on?"enabled":"disabled"}},forceOff?{reasoning_effort:"none"}:{});
 }
 function aiApplyThink(body,forceOff){
   const f=aiThinkFields(body&&body.model,forceOff);const ks=Object.keys(f);
@@ -8546,7 +8556,7 @@ async function aiAskJson(sys,user,opts,extract){
   };
   const emptyReason=a=>{
     if(a.finishReason==="length"&&!a.body&&a.usedThink>0)
-      return `模型的思考过程占满了最大输出 tokens（约 ${a.usedThink} tokens），正文还没有开始生成，不是 JSON 格式问题。建议在「AI 助手 → 模型设置」把「最大输出 tokens」调到 4096 以上，或换用非思考模型后重试`;
+      return `模型的思考过程占满了输出额度（约 ${a.usedThink} tokens），正文还没有开始生成，不是 JSON 格式问题。已自动尝试关闭思考并放大额度；若仍失败，请在「AI 助手 → 模型设置」关闭「思考模式」、把「最大输出 tokens」调到 8192 以上，或换用非思考模型后重试`;
     if(!a.body)return "模型没有输出正文（可能思考过程占满了输出额度，或该模型不兼容当前接口）";
     return "";
   };
@@ -8556,7 +8566,7 @@ async function aiAskJson(sys,user,opts,extract){
   if(b.data||b.error)return b;
   /* 第三次：仍被思考吃光时，进一步放大输出额度并强制关闭思考参数 */
   if(!b.body&&(!a.body||a.finishReason==="length")){
-    const c=await run(true,{maxTokens:6144,forceNoThink:true});
+    const c=await run(true,{maxTokens:12288,forceNoThink:true,timeout:Math.max(Number(opts.timeout)||0,150000)});
     if(c.data||c.error)return c;
     const why=emptyReason(c)||emptyReason(b)||emptyReason(a);
     const em="AI 没能返回可解析的 JSON："+why;
@@ -9580,12 +9590,42 @@ function aiMd(src){
     x=x.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     return x;
   };
-  const lines=s.split("\n"),out=[];let list=null;
+  const splitTblRow=r=>{
+    let t=String(r||"").trim();
+    if(t.startsWith("|"))t=t.slice(1);
+    if(t.endsWith("|")&&!t.endsWith("\\|"))t=t.slice(0,-1);
+    return t.split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,"|"));
+  };
+  const isTblSep=r=>{
+    const cells=splitTblRow(r);
+    return cells.length>0&&cells.every(c=>/^:?-{3,}:?$/.test(c));
+  };
+  const lines=s.split("\n"),out=[];let list=null,skipUntil=-1;
   const closeList=()=>{if(list){out.push(list==="ul"?"</ul>":"</ol>");list=null;}};
-  lines.forEach(ln=>{
+  lines.forEach((ln,idx)=>{
+    if(idx<skipUntil)return;
     const bm=/^\u0000B(\d+)\u0000$/.exec(ln.trim());
     if(bm){closeList();out.push(blocks[+bm[1]]);return;}
     if(!ln.trim()){closeList();return;}
+    /* Markdown 表格：表头 + 分隔行 + 数据行，渲染成可左右/上下滚动的表格 */
+    if(ln.includes("|")&&idx+1<lines.length&&isTblSep(lines[idx+1])){
+      closeList();
+      const heads=splitTblRow(ln),seps=splitTblRow(lines[idx+1]);
+      const alignOf=c=>c.startsWith(":")&&c.endsWith(":")?"center":c.endsWith(":")?"right":c.startsWith(":")?"left":"";
+      const al=seps.map(alignOf);
+      let h='<div class="ai-tbl-wrap" tabindex="0" title="可左右拉动、上下滚动查看表格"><table class="ai-tbl"><thead><tr>';
+      heads.forEach((c,j)=>{h+='<th'+(al[j]?' style="text-align:'+al[j]+'"':"")+'>'+inline(c)+'</th>';});
+      h+='</tr></thead><tbody>';
+      let k=idx+2;
+      while(k<lines.length&&lines[k].trim()&&lines[k].includes("|")){
+        const cells=splitTblRow(lines[k]);
+        h+='<tr>';
+        for(let j=0;j<heads.length;j++)h+='<td'+(al[j]?' style="text-align:'+al[j]+'"':"")+'>'+inline(cells[j]||"")+'</td>';
+        h+='</tr>';k++;
+      }
+      h+='</tbody></table></div>';
+      out.push(h);skipUntil=k;return;
+    }
     let m;
     if((m=/^(#{1,4})\s+(.+)$/.exec(ln))){closeList();const lv=Math.min(6,m[1].length+2);out.push("<h"+lv+' class="ai-h">'+inline(m[2])+"</h"+lv+">");return;}
     if(/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(ln)){closeList();out.push('<hr class="ai-hr">');return;}
@@ -9629,6 +9669,26 @@ function aiRender(){
   const box=$("#aiMsgs");if(!box)return;
   box.innerHTML=aiMsgs.length?aiMsgs.map((m,i)=>aiMsgHtml(m,i)).join(""):aiEmptyHtml();
   box.scrollTop=box.scrollHeight;
+  /* Markdown 表格：按住拖动即可左右拉动 / 上下滚动（触屏直接用原生滑动） */
+  if(!box._tblDragBound){
+    box._tblDragBound=true;
+    let st=null;
+    box.addEventListener("mousedown",e=>{
+      const wrap=e.target&&e.target.closest?e.target.closest(".ai-tbl-wrap"):null;
+      if(!wrap||!box.contains(wrap)||e.button!==0)return;
+      st={wrap,x:e.clientX,y:e.clientY,l:wrap.scrollLeft,t:wrap.scrollTop,moved:false};
+    });
+    window.addEventListener("mousemove",e=>{
+      if(!st)return;
+      const dx=e.clientX-st.x,dy=e.clientY-st.y;
+      if(!st.moved&&Math.abs(dx)+Math.abs(dy)>3){
+        st.moved=true;st.wrap.classList.add("dragging");
+        try{window.getSelection().removeAllRanges();}catch(err){}
+      }
+      if(st.moved){st.wrap.scrollLeft=st.l-dx;st.wrap.scrollTop=st.t-dy;e.preventDefault();}
+    });
+    window.addEventListener("mouseup",()=>{if(st){st.wrap.classList.remove("dragging");st=null;}});
+  }
 }
 function aiRenderAtt(){
   const box=$("#aiAtt");if(!box)return;

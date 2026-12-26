@@ -716,6 +716,15 @@ body.note-open #notePanel{display:flex}
 .ai-md blockquote{margin:6px 0;padding:4px 10px;border-left:3px solid var(--line-2);color:var(--muted)}
 .ai-md .ai-hr{border:0;border-top:1px solid var(--line);margin:8px 0}
 .ai-md a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+/* Markdown 表格：独立滚动容器，支持左右拉动 + 上下滚动，表头吸顶 */
+.ai-md .ai-tbl-wrap{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:auto;max-width:100%;max-height:min(340px,46vh);-webkit-overflow-scrolling:touch;cursor:grab;overscroll-behavior:contain}
+.ai-md .ai-tbl-wrap.dragging{cursor:grabbing;user-select:none}
+.ai-md .ai-tbl{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12.5px;line-height:1.55}
+.ai-md .ai-tbl th,.ai-md .ai-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px 11px;white-space:nowrap;text-align:left;vertical-align:top}
+.ai-md .ai-tbl th{background:var(--accent-soft);color:var(--ink);font-weight:700;position:sticky;top:0;z-index:1}
+.ai-md .ai-tbl tr:last-child td{border-bottom:0}
+.ai-md .ai-tbl th:last-child,.ai-md .ai-tbl td:last-child{border-right:0}
+.ai-md .ai-tbl tbody tr:nth-child(even){background:var(--surface-3)}
 .ai-tools{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .ai-tool{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 8px;color:var(--ink-2);word-break:break-word}
 .ai-tool-ic{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--ok-bg);color:var(--ok)}

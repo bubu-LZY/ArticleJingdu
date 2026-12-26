@@ -156,7 +156,7 @@ function openSettingsFromMain(pane) {
 function buildTrayMenu() {
   if (!tray) return;
   const ql = quickLook ? quickLook.state() : null;
-  const qlLab = "全局划词翻译（" + (ql && ql.activeHotkey ? quicklookLib.hotkeyLabel(ql.activeHotkey) : "Alt+空格") + "）";
+  const qlLab = "全局划词翻译（" + (ql && ql.activeHotkey ? quicklookLib.hotkeyLabel(ql.activeHotkey) : "快捷键未注册，请到设置里修改") + "）";
   tray.setToolTip(APP_TITLE + "（点击打开，右键菜单可退出）" + (ql && ql.enabled && ql.activeHotkey ? " · 划词快捷键 " + quicklookLib.hotkeyLabel(ql.activeHotkey) : ""));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "显示主窗口", click: () => showWin() },
@@ -171,6 +171,10 @@ function buildTrayMenu() {
         if (st.enabled && st.activeHotkey) trayBalloon(APP_TITLE, "全局划词翻译已开启：" + quicklookLib.hotkeyLabel(st.activeHotkey) + "。在任意软件里选中英文后按下即可弹出翻译卡片。");
         else if (st.enabled) trayBalloon(APP_TITLE, "全局划词翻译没能开启：" + (st.error || "快捷键注册失败"));
       }
+    },
+    {
+      label: "立即划词翻译（读取当前选中文字）",
+      click: () => { if (quickLook) quickLook.trigger(); }
     },
     { type: "separator" },
     { label: "导出当前生词…", click: () => trayExport() },

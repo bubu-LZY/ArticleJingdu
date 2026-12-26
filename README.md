@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.11）
+# 文章精读 · 点击查词（v1.2.12）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.11.exe`（安装版）、`ArticleJingdu-Portable-1.2.11.exe`（便携版）与 `article-jingdu-1.2.11-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.12.exe`（安装版）、`ArticleJingdu-Portable-1.2.12.exe`（便携版）与 `article-jingdu-1.2.12-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -24,7 +24,9 @@
 | --- |
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
-单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，顶栏开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，文章备注行左侧开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.12 更新：**「译文对照」按钮归入文章操作行 + 框选片段单独翻译**——「译文对照」从顶栏移到「文章备注」按钮左侧，与「历史文章」「修改原文」「文章备注」同排，统一为文章级操作；**框选中句内小节时只翻译所选内容本身**（卡片分区改称「所选译文」），不再替换成整句译文；框选整句 / 多句时仍按所选句子翻译并把结果写回句子缓存，译文对照与「所在句译文」复用不受影响。全局划词翻译：Windows 上 `Alt+空格` 被系统保留，v1.2.11 起默认改用 `Ctrl+Alt+空格`；本次修复托盘菜单在快捷键未注册时仍显示「Alt+空格」的误导文案，并新增「立即划词翻译（读取当前选中文字）」托盘入口，快捷键被占用时也能手动唤起。**AI 精读修复思考模型吃光输出额度**：强制禁思考时补发 `reasoning_effort:"none"`，最终重试额度从 6144 提高到 12288 tokens（超时同步放宽），并修正错误提示为可操作建议（关闭思考模式 / 调高最大输出 tokens 至 8192 以上 / 换非思考模型）。**AI 对话支持 Markdown 表格**：表头 / 对齐 / 单元格行内格式完整渲染，表格独立容器支持鼠标左右拉动与上下滚动、表头吸顶（触屏原生滑动）。
 
 v1.2.11 更新：**修复全局划词 Alt+空格 无反应 + 支持自定义快捷键**——Windows 把 Alt+空格 保留给窗口系统菜单，全局快捷键注册会失败；现 Windows 默认热键改为 `Ctrl+Alt+空格`（旧配置自动迁移并写回），macOS / Linux 仍为 `Alt+空格`；「设置 → 全局划词翻译」新增快捷键输入框与保存按钮（支持 Ctrl / Alt / Shift / Win + 字母、数字、空格或 F1–F12），保存后立即生效，状态区与首次提示明确显示实际生效键与回退原因；新增翻译类开源项目调研文档 `docs/translate-open-source.md`。
 
@@ -79,9 +81,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.11/
+article-jingdu-1.2.12/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.11 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.12 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -116,8 +118,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.11.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.11.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.12.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.12.exe
 npm run dist              # 两个一起打
 ```
 
