@@ -1499,19 +1499,19 @@ body.dual-mode .cell.trans .dual-load .ld{display:inline-block;width:9px;height:
     </div>
   </div>
 </div>
-<!-- ===== 运行日志弹窗（失败原因只记录在这里，保留最近 7 天） ===== -->
+<!-- ===== 运行日志弹窗（失败原因与译文来源只记录在这里，保留最近 7 天） ===== -->
 <div id="logCfg" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
   <div class="ac-box lg-box">
     <div class="ac-head">
-      <div><b id="lgTitle">运行日志</b><span class="ac-sub">在线翻译 / 查词 / AI 失败的具体原因记录在这里（界面只显示其它可用结果或通用提示）· 仅保存在本机 · 自动保留最近 7 天，过期自动清除</span></div>
+      <div><b id="lgTitle">运行日志</b><span class="ac-sub">在线翻译 / 查词 / AI 的失败原因与译文来源记录在这里（界面只显示其它可用结果或通用提示）· 仅保存在本机 · 自动保留最近 7 天，过期自动清除</span></div>
       <button class="ve-x" id="lgX" title="关闭" aria-label="关闭运行日志">×</button>
     </div>
     <div class="ac-body lg-body">
-      <div class="lg-bar"><span class="lg-info" id="lgInfo">暂无失败记录</span><button class="ghost-btn" id="lgCopy" type="button" title="复制全部日志">复制全部</button><button class="ghost-btn" id="lgClear" type="button" title="清空所有历史日志">清空日志</button></div>
+      <div class="lg-bar"><span class="lg-info" id="lgInfo">暂无日志记录</span><button class="ghost-btn" id="lgCopy" type="button" title="复制全部日志">复制全部</button><button class="ghost-btn" id="lgClear" type="button" title="清空所有历史日志">清空日志</button></div>
       <div class="lg-list" id="lgList"></div>
     </div>
     <div class="ac-foot">
-      <span class="ac-foot-tip">日志只记录接口失败原因（API Key 等敏感信息已自动隐藏）；超过 7 天的记录会在写入或打开日志时自动清除。</span>
+      <span class="ac-foot-tip">日志只记录接口失败原因与译文来源（API Key 等敏感信息已自动隐藏）；超过 7 天的记录会在写入或打开日志时自动清除。</span>
       <button class="ghost-btn" id="lgClose" type="button">关闭</button>
     </div>
   </div>
@@ -1709,6 +1709,12 @@ function migrateVocab(){
     if(!v.revs||!Array.isArray(v.revs)||v.revs.length!==REV_STEPS.length){ensureRev(v,t);v.aid=v.aid||"";v.err=!!v.err;changed=true;}
     else if(ensureRev(v))changed=true;
     if(typeof v.ex!=="string"){v.ex="";changed=true;}
+    /* 来源不再显示在界面上（改记运行日志）：旧版本写进备注的「释义来自 xxx / 译文来自 xxx」统一换成中性文字 */
+    if(typeof v.note==="string"&&v.note){
+      if(/^整句翻译来自/.test(v.note)){v.note="整句翻译";changed=true;}
+      else if(/^短语译文来自/.test(v.note)){v.note="短语译文";changed=true;}
+      else if(/^释义来自/.test(v.note)){v.note=v.kind==="sentence"?"整句翻译":"在线释义";changed=true;}
+    }
     /* 旧版本曾把文章原句误写进 ex：若 ex 首行与文章原句一致且尚无 ctxEn，迁回「原文」并清空例句 */
     if(!v.ctxEn&&v.ex&&typeof findExInArt==="function"){
       const hit=findExInArt(v);
@@ -3338,7 +3344,8 @@ function veLookupAuto(manual){
         if(/^本地词典未收录/.test($("#veMean").dataset.autoNote||"")){/* noop */}
       }
       if(kind==="word"&&!$("#vePh").value.trim()&&loc&&loc.phonetic)$("#vePh").value=loc.phonetic;
-      veSt("veMeanSt",`已自动填好：释义来自 ${res.src}（公开接口）${res.fb?" · "+res.fb:""}，可继续人工修改`);
+      try{appLog("翻译来源",`手动添加查词使用 ${res.src||"在线接口"}${res.fb?"（"+res.fb+"）":""}：${head}`,{source:res.src||"在线接口"});}catch(e){}
+      veSt("veMeanSt","已自动填好释义，可继续人工修改");
       $("#veMean").dataset.from=res.src||"";
       if(!$("#veEx").value.trim()&&kind==="word"&&remCfg().auto_ex!==false){/* 例句需手动点「查例句」，避免自动发过多请求 */}
       return res;
@@ -3413,7 +3420,7 @@ function saveVEdit(){
   const ex=$("#veEx").value.replace(/\r\n?/g,"\n").trim();
   const noteIn=$("#veNote").value.trim();
   const fromAuto=$("#veMean").dataset.from||"";
-  const note=noteIn||(veMode==="edit"?(findByKey(veOldKey)||{}).note||"":(fromAuto?"释义来自"+fromAuto:"手动添加"));
+  const note=noteIn||(veMode==="edit"?(findByKey(veOldKey)||{}).note||"":(fromAuto?"在线释义":"手动添加"));
   if(veMode==="edit"){
     const cur=findByKey(veOldKey);if(!cur){veMsg("原词条不存在（可能已被删除）","bad");return;}
     if(key!==veOldKey&&findByKey(key)){veMsg("已存在同名单词 / 短语 / 句子，不能改成重复项","bad");return;}
@@ -4453,7 +4460,7 @@ function renderArt(){
     if(transCell){
       const ts=document.createElement("span");ts.className="u tu";ts.dataset.id=s.id;ts.textContent=s.zh||"";
       ts.classList.add(s.zh?"ok":(s.st==="fail"?"fail":"pend"));
-      ts.title=s.zh?((s.src?"译文来自 "+s.src+" · ":"")+"点击高亮对应原文"):"正在等待译文";
+      ts.title=s.zh?"点击高亮对应原文":"正在等待译文";
       ts.onclick=ev=>{
         ev.stopPropagation();ev.preventDefault();
         if(ts.classList.contains("fail")){
@@ -4499,7 +4506,7 @@ function dualSetSent(s){
     el.classList.toggle("fail",fail);
     const txt=s.zh||(fail?"翻译失败，点击重试":"");
     if(el.textContent!==txt)el.textContent=txt;
-    el.title=s.zh?((s.src?"译文来自 "+s.src+" · ":"")+"点击高亮对应原文"):(fail?"点击重试翻译这句":"正在等待译文");
+    el.title=s.zh?"点击高亮对应原文":(fail?"点击重试翻译这句":"正在等待译文");
     dualSyncCell(el.closest(".cell.trans"));
   });
 }
@@ -4512,7 +4519,7 @@ function dualApplyAll(){
       el.classList.toggle("fail",fail);
       const txt=u.zh||(fail?"翻译失败，点击重试":"");
       if(el.textContent!==txt)el.textContent=txt;
-      el.title=u.zh?((u.src?"译文来自 "+u.src+" · ":"")+"点击高亮对应原文"):(fail?"点击重试翻译这句":"正在等待译文");
+      el.title=u.zh?"点击高亮对应原文":(fail?"点击重试翻译这句":"正在等待译文");
     });
     dualSyncCell(cell);
   });
@@ -4547,11 +4554,13 @@ function dualFill(){
         s.zh=z;s.st=z?"ok":"fail";s.src=z?"微软翻译":"";s.fb="";
         dualSetSent(s);
       });
+      try{appLog("翻译来源",`译文对照：本批 ${batch.length} 句译文使用 微软翻译`,{source:"微软翻译"});}catch(e){}
       runBatch();
     }).catch(e=>{
       appLog("译文对照","微软翻译批量翻译失败："+String(e&&e.message||e||"未知错误"),{source:"微软翻译",code:"dual-fail"});
       const aiOk=typeof aiReady==="function"&&aiReady()&&typeof aiLookupTrans==="function";
       if(!aiOk){batch.forEach(s=>{s.st="fail";dualSetSent(s);});return runBatch();}
+      try{appLog("翻译来源",`译文对照：微软翻译失败，本批 ${batch.length} 句改用 AI 大模型`,{source:"AI 大模型"});}catch(e){}
       let k=0,doneN=0;
       const one=()=>{
         if(k>=batch.length)return runBatch();
@@ -5243,8 +5252,9 @@ function fillVocabOnline(en){
     v.mean=res.mean;
     if(!hadMean||v.kind==="word")v.pos=extractPos(res.mean,v.kind)||v.pos||"";
     v.online=1;v.u=Date.now();
-    if(!hadMean||/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|释义来自|手动组合)/.test(v.note||"")){
-      v.note=(v.kind==="sentence"?"整句翻译来自":v.kind==="phrase"&&!lookupPhrase(v.head)?"短语译文来自":"释义来自")+res.src;
+    if(!hadMean||/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|短语译文|在线释义|释义来自|手动组合)/.test(v.note||"")){
+      /* 不再把「来自哪个数据源」写进备注（来源只记运行日志） */
+      v.note=(v.kind==="sentence"?"整句翻译":v.kind==="phrase"&&!lookupPhrase(v.head)?"短语译文":"在线释义");
     }
     saveVocab();
     if(pop0&&pop0._entry&&pop0._entry.key===key){pop0._entry.mean=v.mean;pop0._entry.pos=v.pos;if(pop0._entry!==v){pop0._entry.note=v.note;pop0._entry.online=1;}}
@@ -5607,8 +5617,8 @@ function renderLogPanel(){
   appLogSave(); /* 打开时顺带清理 7 天前的过期记录 */
   const list=$("#lgList"),info=$("#lgInfo");if(!list)return;
   const arr=appLogAll().slice().reverse(),n=arr.length;
-  if(info)info.textContent=n?`共 ${n} 条 · 只保留最近 ${APP_LOG_DAYS} 天，过期自动清除`:`暂无失败记录`;
-  if(!n){list.innerHTML='<div class="lg-empty">暂无失败记录：在线翻译 / 查词 / AI 都正常返回时会保持空白。</div>';return;}
+  if(info)info.textContent=n?`共 ${n} 条 · 只保留最近 ${APP_LOG_DAYS} 天，过期自动清除`:`暂无日志记录`;
+  if(!n){list.innerHTML='<div class="lg-empty">暂无日志记录：在线翻译 / 查词 / AI 正常返回时不会留下失败记录，译文来源会在翻译成功后记录在这里。</div>';return;}
   list.innerHTML=arr.map(x=>{
     const meta=[x.s,x.m?"数据源："+x.m:"",x.c?"错误码："+x.c:""].filter(Boolean).join(" · ");
     return `<div class="lg-item"><div class="lg-time">${esc(appLogNow(x.t))}</div><div class="lg-main"><div class="lg-meta">${esc(meta)}</div><div class="lg-msg">${esc(x.x||"")}</div></div></div>`;
@@ -6228,9 +6238,10 @@ function olRenderRes(pop,rb,res,src,kind,o){
   const posEl=pop.querySelector("[data-ptpos]");
   if(posEl&&posVal)posEl.textContent=posVal;
   const posHtml=(posVal&&!posEl)?`<span class="ai-pos">${esc(posVal)}</span> `:"";
+  const relHtml=(res.related&&res.related.length)?`<div class="ol-src"><div class="ol-rel">相关词条：${res.related.map(r=>esc(r.entry)+" — "+esc(r.explain.length>42?r.explain.slice(0,42)+"…":r.explain)).join("；")}</div></div>`:"";
+  /* 不显示「释义来自 xxx（在线接口）」与回退说明：来源信息统一记录到运行日志 */
   rb.innerHTML=(res.mean?`<div class="ol-mean">${posHtml}${esc(res.mean)}</div>`:"")
-    +`<div class="ol-src">释义来自 <b>${esc(res.src)}</b>（在线接口）${res.related&&res.related.length?`<div class="ol-rel">相关词条：${res.related.map(r=>esc(r.entry)+" — "+esc(r.explain.length>42?r.explain.slice(0,42)+"…":r.explain)).join("；")}</div>`:""}</div>`
-    +olFbHtml(res)+aiLookHtml(res);
+    +relHtml+aiLookHtml(res);
   popMoveAiChunks(pop);
   /* 框选整句时释义结果与「所在句译文」是同一句：直接复用，避免下面重复请求一直转圈 */
   if(res.mean){
@@ -6336,6 +6347,11 @@ function olFill(pop,text,o){
       popMoveAiChunks(pop);
       if(o.onFail)try{o.onFail();}catch(e){}
     }else{
+      /* 译文来源不再显示在界面上，统一记录到运行日志 */
+      try{
+        const snip=String(pop._olText||text||"").replace(/\s+/g," ").slice(0,60);
+        appLog("翻译来源",`${kind==="sent"?"句子译文":"查词释义"}使用 ${res.src||(OL_SOURCES[src]&&OL_SOURCES[src].name)||"在线接口"}${res.fb?"（"+res.fb+"）":""}：${snip}`,{source:res.src||(OL_SOURCES[src]&&OL_SOURCES[src].short)||"在线接口"});
+      }catch(e){}
       olRenderRes(pop,rb,res,src,kind,o);
       if(o.onOk)try{o.onOk(res);}catch(e){}
     }
@@ -6349,12 +6365,12 @@ function olEntryUpdate(pop,res){
   en.pos=(res.ai&&res.ai.pos)?String(res.ai.pos).trim():(extractPos(res.mean,en.kind)||en.pos||(en.kind==="sentence"?"句子":""));
   if(res.ai&&res.ai.phonetic&&!en.phonetic)en.phonetic=String(res.ai.phonetic).replace(/^\/|\/$/g,"");
   en.online=1;
-  if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|释义来自|手动组合)/.test(en.note||""))en.note=(en.kind==="sentence"?"整句翻译来自":en.kind==="phrase"&&!lookupPhrase(en.head)?"短语译文来自":"释义来自")+res.src;
+  if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|短语译文|在线释义|释义来自|手动组合)/.test(en.note||""))en.note=(en.kind==="sentence"?"整句翻译":en.kind==="phrase"&&!lookupPhrase(en.head)?"短语译文":"在线释义");
   if(pop._ctx&&pop._ctx.copyText!=null)pop._ctx.copyText=olEnKeyText(en);
   const v=vocab.find(x=>x.key===en.key);
   if(v&&(v.mean===prev||!v.mean||!v.online)){
     v.mean=en.mean;v.pos=en.pos;v.online=1;v.u=Date.now();
-    if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|释义来自|手动组合)/.test(v.note||"")||!v.note)v.note=en.note;
+    if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|短语译文|在线释义|释义来自|手动组合)/.test(v.note||"")||!v.note)v.note=en.note;
     saveVocab();
     if($("#vocabPanel").classList.contains("open")){
       if(vTab==="rev")renderRev();else if(vTab==="done")renderDone();else if(vTab==="err")renderErrManage();else renderVocab();
@@ -6381,7 +6397,7 @@ function refreshVocabOnline(){
     onlineLookup(v.head).then(res=>{
       if(res&&res.mean){
         v.mean=res.mean;v.pos=extractPos(res.mean,v.kind)||v.pos||(v.kind==="sentence"?"句子":"");v.online=1;v.u=Date.now();
-        if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|释义来自|手动组合)/.test(v.note||"")||!v.note)v.note=(v.kind==="sentence"?"整句翻译来自":v.kind==="phrase"&&!lookupPhrase(v.head)?"短语译文来自":"释义来自")+res.src;
+        if(/^(词典未收录|本地词典未收录|整句翻译|短语逐词释义|短语译文|在线释义|释义来自|手动组合)/.test(v.note||"")||!v.note)v.note=(v.kind==="sentence"?"整句翻译":v.kind==="phrase"&&!lookupPhrase(v.head)?"短语译文":"在线释义");
         saveVocab();updateVocabRow(v);
       }
       next();
@@ -6417,15 +6433,13 @@ function wordLocalHtml(hit){
 }
 /* 所在句译文：点击 / 框选时才实时请求在线翻译接口（查过即缓存到该句，下次直接显示） */
 function sentSecHtml(units){
-  /* 只展示已有译文的句子（不自动额外发请求）；需要所在句译文时直接框选该句即可 */
+  /* 只展示已有译文的句子（不自动额外发请求）；需要所在句译文时直接框选该句即可
+     （译文来源不再显示在界面上，统一记录到运行日志） */
   const list=(units||[]).filter(u=>zhOf(u));
   if(!list.length)return "";
   let h=`<div class="sec">`;
   list.forEach(u=>{
-    const z=zhOf(u),has=!!z;
-    const mean=has?esc(z):'<span class="ld"></span>正在请求在线翻译接口…';
-    const srcNote=has&&u.src&&u.src!=="手动修改"&&!(typeof tempMode!=="undefined"&&tempMode)?"译文来自 "+esc(u.src)+"（在线接口）":"";
-    h+=`<div class="zh-line" data-sbox="${u.id}">${mean}</div><div class="note" data-ssrc="${u.id}">${srcNote}${has&&u.fb?` <span class="ol-fb">${esc(u.fb)}</span>`:""}</div>`;
+    h+=`<div class="zh-line" data-sbox="${u.id}">${esc(zhOf(u))}</div>`;
   });
   h+=`</div>`;
   return h;
@@ -6434,12 +6448,10 @@ function sentSecHtml(units){
 function sentBoxApply(pop,u,res,srcLabel){
   const box=pop&&pop.querySelector(`[data-sbox="${u.id}"]`);
   if(!box)return false;
-  const srcEl=pop.querySelector(`[data-ssrc="${u.id}"]`);
   if(res&&res.mean){
     u.zh=res.mean;u.st="ok";u.src=res.src||"";u.fb=res.fb||"";saveArt();
     try{dualSetSent(u);}catch(e){}
     box.textContent=res.mean;
-    if(srcEl)srcEl.innerHTML=`译文来自 ${esc(res.src)}（在线接口）`+olFbHtml(res);
     return true;
   }
   const sid=srcLabel||"";
@@ -6450,7 +6462,6 @@ function sentBoxApply(pop,u,res,srcLabel){
   }else{
     box.innerHTML=`<span class="ol-st fail">暂未取到译文，可稍后重试</span>`;
   }
-  if(srcEl)srcEl.textContent="";
   return false;
 }
 function fillSentSecs(pop,units){
@@ -6468,7 +6479,6 @@ function fillSentSecs(pop,units){
     const tok=(box._sentTok=(box._sentTok||0)+1);
     if(!OL_SOURCES[src]||!OL_SOURCES[src].sent){
       box.innerHTML=`<span class="ol-st fail">暂不支持整句翻译，可在上方切换其它数据源</span>`;
-      const srcEl=pop.querySelector(`[data-ssrc="${u.id}"]`);if(srcEl)srcEl.textContent="";
       return;
     }
     /* 所选源失败时自动改用其它可用源（AI 大模型等）的结果，不把失败原因显示在界面 */
@@ -6639,10 +6649,15 @@ function showPopSentence(text,units,rect,extra){
   const ctxEn0=u0?u0.en:"",ctxZh0=u0?zhOf(u0):"";
   /* 顶部只保留翻译源切换；译文 / 意群全部纳入正文目录，不冻结在顶部 */
   const top=popTopHtml(units);
+  /* 只保留「所在句译文」一个翻译分区，并以整句译文的形式（整段显示）呈现：
+     框选整句 / 多句时翻译这些句子，框选句中片段时翻译片段所在的完整句子；不再逐句罗列，也不再单列「整句译文」 */
+  const sentText=(()=>{
+    const arr=(units||[]).map(u=>String(u&&u.en||"").replace(/\s+/g," ").trim()).filter(Boolean);
+    return arr.length?arr.join(" "):String(text||"").replace(/\s+/g," ").trim();
+  })();
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
-  body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"整句译文"}">`
+  body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"所在句译文"}">`
       +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div></section>`;
-  {const sh=sentSecHtml(units);if(sh)body+=`<section class="psec" data-toc="所在句译文">${sh}</section>`;}
   if(collocs.length){
     body+=`<section class="psec" data-toc="短语搭配"><div class="chips">`;
     collocs.forEach(c=>{
@@ -6685,11 +6700,15 @@ function showPopSentence(text,units,rect,extra){
   popBuildToc(pop);
   /* AI 精读（智能体）：自动识别这句话里的短语搭配 / 优秀短语 / 谚语 · 习语 / 语法亮点，可一键加入生词 */
   if(typeof aiInsightRun==="function"){try{aiInsightRun(pop,rawSel);}catch(e){}}
-  olFill(pop,text,{
+  olFill(pop,sentText,{
     loading:"正在请求在线翻译接口…",
     fail:"在线翻译接口暂不可用",
     failTail:"可点上方其它数据源切换",
-    onOk(res){ if(entry)olEntryUpdate(pop,res); },
+    onOk(res){
+      /* 框选整句 / 多句（或所选就是所在句本身）时同步词条译文；只框选了句中片段时不把整句译文当成片段释义 */
+      const normT=s=>String(s||"").replace(/\s+/g," ").trim().toLowerCase();
+      if(entry&&(entry.kind==="sentence"||normT(text)===normT(sentText)))olEntryUpdate(pop,res);
+    },
     onSrc(sid){
       pop.querySelectorAll("[data-q]").forEach(el=>{
         onlineLookup(el.dataset.q,{src:sid}).then(res=>{
@@ -6913,7 +6932,7 @@ function editTranslation(units){
   saveArt();
   try{dualSetSent(u);}catch(e){}
   const box=document.querySelector(`#pop [data-sbox="${u.id}"]`);
-  if(box){box.textContent=u.zh;const src=document.querySelector(`#pop [data-ssrc="${u.id}"]`);if(src)src.textContent="";}
+  if(box)box.textContent=u.zh;
   toast("译文已修改并保存在本地");
 }
 function markItemActive(span){
@@ -7145,14 +7164,11 @@ function qkShow(text,res,opts){
   const src=resNow&&resNow.src||"";
   const key=vocabKey(isSent?raw:(kind==="dict"&&toks.length===1?head:raw));
   const cur=findByKey(key);
-  const srcLab=fromAI?("AI 大模型 · "+esc(aiModel)):("公开免费接口"+(isSent?` · ${esc((resNow&&resNow.srcId&&OL_SOURCES[resNow.srcId]&&OL_SOURCES[resNow.srcId].short)||OL_SOURCES[curTransSrc()].short)}`:""));
-  let h=`<div class="qk-t">${isSent?"整句翻译":"词典释义"} · ${srcLab}</div>`;
+  /* 不显示「来自哪个接口 / 模型」：译文来源统一记录到运行日志 */
+  let h=`<div class="qk-t">${isSent?"整句翻译":"词典释义"}</div>`;
   h+=`<div class="qk-head">${esc(head)}${ph?`<span class="ph">/${esc(ph)}/</span>`:""}${qkSayHtml(isSent?raw:head)}</div>`;
   if(opts.loading&&!mean&&!ai)h+=`<div class="qk-st"><span class="ld"></span>正在请求公开接口${aiOn&&qkState.aiLoading?"与 AI 大模型":""}，马上返回结果…</div>`;
   if(mean)h+=`<div class="qk-mean">${esc(mean)}</div>`;
-  /* AI 仍在请求或已经返回 AI 结果时，不显示「已自动改用其它数据源」的回退提示，避免先报错再出 AI 结果的矛盾 */
-  const fb=(qkState.aiLoading||(ai&&ai.mean))?"":(resNow.fb||"");
-  if(src)h+=`<div class="qk-src">释义来自 <b>${esc(src)}</b>（公开免费接口）${fb?`<span class="qk-fb">${esc(fb)}</span>`:""}</div>`;
   if(opts.error)h+=`<div class="qk-st fail">${esc(opts.error)}</div>`;
   if(local&&local.note&&!src)h+=`<div class="qk-note">${esc(local.note)}</div>`;
   if(resNow&&resNow.related&&resNow.related.length)h+=`<div class="qk-rel">相关词条：${resNow.related.map(x=>esc(x.entry)+" — "+esc(x.explain.length>46?x.explain.slice(0,46)+"…":x.explain)).join("；")}</div>`;
@@ -7217,7 +7233,10 @@ function qkRun(text){
   }
   onlineLookup(raw).then(res=>{
     if(tok!==qkState.tok)return;fin();freeDone=true;
-    if(res&&res.mean){qkShow(raw,res,{local:local||null,res});return;}
+    if(res&&res.mean){
+      try{appLog("翻译来源",`快速查询使用 ${res.src||"在线接口"}${res.fb?"（"+res.fb+"）":""}：${String(raw).replace(/\s+/g," ").slice(0,60)}`,{source:res.src||"在线接口"});}catch(e){}
+      qkShow(raw,res,{local:local||null,res});return;
+    }
     if(qkState.ai||qkState.aiLoading){qkShow(raw,null,{local:local||null,res:null});return;}
     if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"在线翻译暂时没有返回结果，以下为本地离线词典结果"});
     else qkShow(raw,null,{local:null,res:null,error:"暂时没有查到结果：可稍后重试，或在文章里点词 / 框选句子后切换翻译源"});
@@ -7287,7 +7306,7 @@ function qkCopyText(){
       }else{
         const exTxt=qkAiExText().slice(0,1600);
         const ex0=ai&&ai.examples&&ai.examples[0]?ai.examples[0]:null;
-        const noteTxt=kk==="sentence"?("整句翻译来自"+((res0&&res0.src)||(ai?"AI 大模型":"公开接口"))):((res0&&res0.src)?"释义来自"+res0.src:(ai?"释义来自 AI 大模型":"本地离线词典"));
+        const noteTxt=kk==="sentence"?"整句翻译":((res0&&res0.src)?"在线释义":(ai?"AI 释义":"本地离线词典"));
         const posTxt=kk==="word"?((ai&&ai.pos)||extractPos(mean,"word")):kk==="phrase"?"短语":"句子";
         const en=mkVocabItem({key,head,phonetic:kk==="word"&&local?local.phonetic||"":((kk==="word"&&ai&&ai.phonetic)||""),mean,note:noteTxt,kind:kk,pos:posTxt,online:1,tag:want,ctxEn:ex0?ex0.en:"",ctxZh:ex0?ex0.zh:"",pid:"quick",uid:"",aid:"",ex:exTxt,ts:Date.now()});
         en.u=Date.now();vocab.unshift(en);saveVocab();afterVocabChanged();
