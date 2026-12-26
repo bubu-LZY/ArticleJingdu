@@ -1137,6 +1137,15 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-head .ph{font-size:13px;font-weight:400;color:var(--muted);margin-left:8px}
 #quickRev .qr-mean{font-size:22px;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-word;white-space:pre-wrap}
 #quickRev .qr-mean .pos{display:inline-block;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface-3);border-radius:5px;padding:0 6px;margin-right:7px;vertical-align:2px}
+#quickRev .qr-back{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:8px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer;font-family:inherit;line-height:1.6;white-space:nowrap;transition:border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+#quickRev .qr-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#quickRev .qr-reveal-ex{display:flex;align-items:flex-start;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+#quickRev .qr-reveal-ex .qr-ex-lab{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface-3);border-radius:5px;padding:0 6px;line-height:1.7}
+#quickRev .qr-reveal-ex .qr-ex-body{min-width:0;flex:1}
+#quickRev .qr-reveal-ex .qr-ex-en{font-size:14px;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-word}
+#quickRev .qr-reveal-ex .qr-ex-zh{font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-top:2px;word-break:break-word}
+#quickRev .qr-reveal-ex.qr-ex-empty{align-items:center}
+#quickRev .qr-reveal-ex .qr-ex-none{font-size:12px;color:var(--muted)}
 #quickRev [data-qr-lookup]{cursor:pointer}
 #quickRev .qr-head[data-qr-lookup],#quickRev .qr-reveal-en[data-qr-lookup]{text-decoration:underline dotted rgba(168,65,44,.45);text-underline-offset:5px}
 #quickRev [data-qr-lookup]:hover{opacity:.82}
@@ -3099,7 +3108,7 @@ function checkAnswer(card,inp){
      并把卡片排到当前这一轮最后的错题队列重来。第一次判错后可在当场点「不需要加入易错（改为答对）」撤销易错与延后。
    · 同一张卡在一次快速复习里错一次或多次，只执行一次易错流程（延期 / 易错 / 统计都只算一次）；重来仅用于当场巩固，不再改排期。
    · 全部卡片（含重来的错题）两轮都通过后结束；中途 Esc / × 退出，已判定结果保留。 */
-let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrRetried=new Set(),qrLastSection="";
+let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrRetried=new Set(),qrLastSection="",qrBackReady=false,qrBackRec=null;
 const QR_ROUNDS=["看英文写中文","看中文写英文"];
 const QR_SECTIONS={rec:"第一段 · 会认（会看）",write:"第二段 · 会写",err:"第三段 · 易错巩固",retry:"错题重来 · 最后巩固"};
 function qrShuffle(arr){
@@ -3108,6 +3117,15 @@ function qrShuffle(arr){
   return a;
 }
 function qrMeanOf(v){return String((v&&v.mean)||"").trim();}
+/* 答案展示区附例句（ex 首行为英文、其后为中文翻译；整句卡不显示） */
+function qrExHtml(v){
+  if(!v||v.kind==="sentence")return "";
+  const raw=String(v&&v.ex||"").trim();
+  if(!raw)return `<div class="qr-reveal-ex qr-ex-empty"><span class="qr-ex-lab">例句</span><span class="qr-ex-none">暂无例句（可在生词表中生成）</span></div>`;
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const en=lines[0]||"",zh=lines.slice(1).join(" ");
+  return `<div class="qr-reveal-ex"><span class="qr-ex-lab">例句</span><div class="qr-ex-body"><div class="qr-ex-en">${esc(en)}${en?headSayBtnsHtml(en):""}</div>${zh?`<div class="qr-ex-zh">${esc(zh)}</div>`:""}</div></div>`;
+}
 function qrRoundPhase(){return qrRound===0?"en2zh":"zh2en";}
 function qrRoundOk(v,r){
   /* 没有释义的词条直接跳过第一轮（看英文写中文），只在第二轮考拼写 */
@@ -3288,9 +3306,10 @@ function qrRenderCard(){
   const banner=`<div class="qr-sec-banner">${esc(roundLab)}${secLab?" · "+esc(secLab):""}</div>`;
   const bannerKey=qrRound+"::"+sec;
   if(bannerKey!==qrLastSection){qrLastSection=bannerKey;if(qrIdx>0)toast(roundLab+(secLab?" · "+secLab:""));}
+  const backBtn=(qrBackReady&&qrBackRec&&qrIdx===qrBackRec.prevIdx+1)?`<button type="button" class="qr-back" data-qr-back="1" title="返回上一题并撤销刚才的判定（答对 / 答错可重新判）">← 返回上一题</button>`:"";
   stage.innerHTML=`${banner}<div class="qr-card" data-qr-key="${esc(v.key)}">
     <div class="qr-card-top">
-      <span class="qr-phase">第 ${qrRound+1}/2 轮 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"}</span>
+      ${backBtn}<span class="qr-phase">第 ${qrRound+1}/2 轮 · ${phase==="en2zh"?"看英文写中文":"看中文写英文"}</span>
       ${cur.isRetry?'<span class="qr-retry-tag">错题重来</span>':""}
       <span class="vtag ${vTagClass(v)}">${VTAG_LABEL[vTagOf(v)]}</span>${kindTag}
     </div>
@@ -3307,7 +3326,7 @@ function qrRenderCard(){
   const peek=$("#qrPeek"),subB=$("#qrSubmit"),note=$("#qrNote");
   if(peek){peek.disabled=false;peek.style.display="";peek.textContent="忘记了";}
   if(subB){subB.disabled=false;subB.style.display="";subB.textContent="核对答案（Enter）";}
-  if(note)note.textContent=phase==="en2zh"?"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对、Ctrl+X 视为答错（不会可点「忘记了」）。":"看中文写出英文拼写 / 句子；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对、Ctrl+X 视为答错（不会可点「忘记了」）。";
+  if(note)note.textContent=phase==="en2zh"?"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。":"看中文写出英文拼写 / 句子；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。";
   qrHeader();
   const inp=$("#qrInput");
   if(inp){
@@ -3325,7 +3344,7 @@ function qrAskJudge(){
   const v=cur.v,node=cur.node,phase=qrCurPhase();
   const inp=$("#qrInput");
   const typed=inp?String(inp.value||"").trim():"";
-  qrLocked=true;qrJudging=true;qrAfter=null;qrUndo=null;
+  qrLocked=true;qrJudging=true;qrAfter=null;qrUndo=null;qrBackReady=false;
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
   /* 核对答案后：再按一次 Enter（或点 ✓）视为答对进入下一题；Ctrl+X 视为答错 */
   qrAfter=()=>{if(!qrOpen)return;qrLocked=false;qrJudging=false;qrOnCorrect();};
@@ -3352,6 +3371,7 @@ function qrAskJudge(){
         <button type="button" class="qr-say-btn" data-qr-say="us" data-qr-word="${esc(v.head)}" title="播放英文美式发音">▶ 美式发音</button>
         <button type="button" class="qr-say-btn" data-qr-say="uk" data-qr-word="${esc(v.head)}" title="播放英文英式发音">▶ 英式发音</button>
       </div>
+      ${qrExHtml(v)}
     </div>
     <div class="qr-judge-row">
       <button type="button" class="qr-judge-btn ok" data-qr-judge="1" title="我答对了：进入下一题">✓ 我答对了</button>
@@ -3373,12 +3393,54 @@ function qrCheck(){
   if(!val.trim()){qrFb("先输入答案，再按 Enter / 点「核对答案」显示参考答案；不会可直接点「忘记了」。","info");try{inp.focus();}catch(e){}return;}
   qrAskJudge();
 }
+/* 返回上一题：判定时拍快照（排期 / 统计 / 队列），点「← 返回上一题」撤销刚才的判定并可重新判定 */
+function qrTakeSnap(v,node){
+  return {revs:(v.revs||[]).map(r=>({d:r.d,due:r.due,st:r.st,err:!!r.err,tries:r.tries||0,doneAt:r.doneAt||"",manual:r.manual||0})),
+    vErr:!!v.err,vDoneAt:v.doneAt||"",vU:v.u||0,node:JSON.parse(JSON.stringify(node))};
+}
+function qrRestoreSnap(v,node,snap){
+  /* 就地还原 node 与 v.revs（保持对象引用不变，避免 deck 中缓存的 node 失效） */
+  try{
+    Object.keys(node).forEach(k=>delete node[k]);
+    Object.assign(node,snap.node);
+    (v.revs||[]).forEach(r=>{
+      const s=snap.revs.find(x=>x.d===r.d);if(!s)return;
+      Object.keys(r).forEach(k=>delete r[k]);
+      Object.assign(r,s);
+    });
+    if(snap.vErr)v.err=true;else delete v.err;
+    if(snap.vDoneAt)v.doneAt=snap.vDoneAt;else delete v.doneAt;
+    v.u=snap.vU||Date.now();
+    saveVocab();
+  }catch(e){}
+}
+function qrBackJudge(){
+  if(!qrOpen||!qrBackReady||!qrBackRec)return;
+  const rec=qrBackRec;qrBackReady=false;qrBackRec=null;
+  const v=rec.v,node=rec.node;
+  qrRestoreSnap(v,node,rec.snap);
+  if(rec.judged==="ok"){
+    if(rec.okInc)qrStats.ok=Math.max(0,qrStats.ok-1);
+  }else{
+    if(rec.errAdded){qrErrSet.delete(v.key);qrStats.bad=Math.max(0,qrStats.bad-1);}
+    if(rec.requeued&&rec.retryEntry){const i=qrRetryDeck.indexOf(rec.retryEntry);if(i>=0)qrRetryDeck.splice(i,1);qrRetried.delete(v.key);}
+  }
+  qrDirty=true;
+  try{updateVocabBadge();}catch(e){}
+  if(qrIdx===rec.prevIdx+1)qrIdx=rec.prevIdx;
+  qrHeader();
+  qrRenderCard();
+  qrSaveSession();
+  toast("已返回上一题：刚才的判定已撤销，可重新判定");
+}
 function qrOnCorrect(){
   if(!qrOpen||qrLocked)return;
   qrJudging=false;qrAfter=null;
   const cur=qrDeck[qrIdx];if(!cur)return;
   const v=cur.v,phase=qrCurPhase();
   qrLocked=true;
+  const bSnap=qrTakeSnap(v,cur.node),bIdx=qrIdx;
+  let okInc=false;
   const inp=$("#qrInput"),chk=$("#qrCheck"),card=document.querySelector("#qrStage .qr-card");
   if(inp){inp.classList.add("ok");inp.disabled=true;}
   if(chk)chk.disabled=true;
@@ -3390,6 +3452,8 @@ function qrOnCorrect(){
     /* 第一轮只考「看英文写中文」：本轮所有词条完成后，才统一进入第二轮 */
     if(cur.isRetry)qrFb("✓ 已判定答对，重来通过（本轮结束后还会进入「看中文写英文」）","ok");
     else qrFb("✓ 已判定答对！本轮全部完成后，再进入下一轮「看中文写英文」","ok");
+    qrBackRec={v,node:cur.node,snap:bSnap,prevIdx:bIdx,judged:"ok",okInc:false,errAdded:false,requeued:false,retryEntry:null};
+    qrBackReady=true;
     qrSaveSession();
     qrSchedule(()=>{if(!qrOpen)return;qrNextCard();},550);
     return;
@@ -3402,10 +3466,13 @@ function qrOnCorrect(){
     qrFb("✓ 已判定答对，本张完成（此前答错已按易错流程顺延 1 天，不再重复改排期）","ok");
   }else{
     try{gradeNode(v,cur.node,true,false);}catch(e){}
+    okInc=true;
     qrStats.ok++;qrDirty=true;
     try{updateVocabBadge();}catch(e){}
     qrFb("✓ 已判定答对，本张通过（已按计划进入下一轮复习）","ok");
   }
+  qrBackRec={v,node:cur.node,snap:bSnap,prevIdx:bIdx,judged:"ok",okInc,errAdded:false,requeued:false,retryEntry:null};
+  qrBackReady=true;
   qrSaveSession();
   qrSchedule(()=>{if(!qrOpen)return;qrNextCard();},650);
 }
@@ -3430,6 +3497,8 @@ function qrOnWrong(reason){
   const canRetry=!alreadyRetry&&!qrRetried.has(v.key);
   const retryEntry={v:v,node:node,isRetry:true,section:"retry"};
   if(canRetry){qrRetried.add(v.key);qrRetryDeck.push(retryEntry);qrRetryDeck=qrShuffle(qrRetryDeck);}
+  qrBackRec={v,node,snap:snap||qrTakeSnap(v,node),prevIdx:qrIdx,judged:"bad",okInc:false,errAdded:first,requeued:canRetry,retryEntry:canRetry?retryEntry:null};
+  qrBackReady=true;
   if(reason!=="peek"){
     /* 点「我答错了」：不展示提醒页，直接跳到下一题（不弹悬浮提示）；已判定结果立即落盘，等切换下一张时再保存进度。
        点「忘记了」仍走下面的答案展示流程，方便查看正确答案 */
@@ -3475,6 +3544,7 @@ function qrOnWrong(reason){
           <button type="button" class="qr-say-btn" data-qr-say="us" data-qr-word="${esc(v.head)}" title="播放英文美式发音">▶ 美式发音</button>
           <button type="button" class="qr-say-btn" data-qr-say="uk" data-qr-word="${esc(v.head)}" title="播放英文英式发音">▶ 英式发音</button>
         </div>
+        ${qrExHtml(v)}
       </div>
       ${first?`<div class="qr-judge-row"><button type="button" class="qr-judge-btn ok qr-undo-btn" data-qr-undo="1" title="刚才是人工误判 / 不想加入易错：撤销易错与延后，按答对处理">不需要加入易错（改为答对）</button></div>`:""}
       <div class="qr-feedback show bad" id="qrFb" role="status" aria-live="polite">${msg}</div>
@@ -3571,6 +3641,8 @@ function qrShowWordCard(head,el){
     if(sayB){e.preventDefault();e.stopPropagation();const w=sayB.dataset.qrWord||"";if(w)try{say(w,sayB.dataset.qrSay==="uk"?"uk":"us",sayB);}catch(err){}return;}
     const lkB=e.target.closest?e.target.closest("[data-qr-lookup]"):null;
     if(lkB){e.preventDefault();e.stopPropagation();qrShowWordCard(lkB.dataset.qrWord||"",lkB);return;}
+    const backB=e.target.closest?e.target.closest("[data-qr-back]"):null;
+    if(backB){e.preventDefault();e.stopPropagation();qrBackJudge();return;}
     const undoB=e.target.closest?e.target.closest("[data-qr-undo]"):null;
     if(undoB){e.preventDefault();e.stopPropagation();qrUndoError();return;}
     const judgeB=e.target.closest?e.target.closest("[data-qr-judge]"):null;
@@ -3602,7 +3674,8 @@ function qrShowWordCard(head,el){
       if(qrLocked&&!qrJudging)return; /* 已经判定、正在切换下一题时忽略 */
       if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
       qrAfter=null;qrUndo=null;qrLocked=false;
-      qrOnWrong("no");
+      /* 填写中按 Ctrl+X = 忘记了：判错并展示正确答案（等同点「忘记了」）；核对答案页按 Ctrl+X 仍是直接判错进下一题 */
+      qrOnWrong(qrJudging?"no":"peek");
       return;
     }
     if(e.key==="Enter"&&!e.isComposing){

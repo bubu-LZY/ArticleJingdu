@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.20）
+# 文章精读 · 点击查词（v1.2.21）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.20.exe`（安装版）、`ArticleJingdu-Portable-1.2.20.exe`（便携版）与 `article-jingdu-1.2.20-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.21.exe`（安装版）、`ArticleJingdu-Portable-1.2.21.exe`（便携版）与 `article-jingdu-1.2.21-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -25,6 +25,8 @@
 | ![AI 生成例句](docs/screenshots/06-ai-examples.png) |
 
 单文件文章精读页（左侧输入文章，右侧按段显示原文；单击单词查词、框选短语/句子看释义与翻译、在线数据源可切换、在线发音、生词积累双标签「会看/会写」、译文对照（左原文右译文按句对齐，文章备注行左侧开关）、导出/导入/复制），外加一层 Electron 桌面壳：关闭窗口最小化到右下角托盘、托盘右键退出、数据自动保存，退出时不再弹出备份提醒（需要时可在生词积累里手动导出备份）。
+
+v1.2.21 更新：**复习卡查词 + 卡片分区 + 复习排期/错题逻辑优化**——①快速复习卡上**点击单词或中文答案**即弹出查词卡片（释义 / 原形 / 词形 / 搭配 / 例句），卡片悬浮在复习弹层之上；②所有查词卡片左侧目录新增**「词形」「短语搭配」「例句」**独立分区（AI 详情自动分拣，无内容自动隐藏）；③整句卡片移除「手动组合」区块；④**答错级联顺延**：本轮延后 1 天，D+3 / D+7 / D+14 全部同步顺延 1 天，再次答错继续叠加；⑤**错题最多重来一次**：整次快速复习（两轮）内每张卡最多排回队尾一次，两轮共享额度；⑥填写中按 **Ctrl+X 等同「忘记了」**：判错并展示正确答案（此前是直接跳下一题不显示答案）。
 
 v1.2.20 更新：**生词卡片交互优化（效率向）**——①AI 例句只生成 **1 条**（全部例句提示词统一为一条，maxTokens 1600→700、超时 90s→60s，出结果更快）；②生词表行内编辑框**不再塌陷**：以原显示内容高度为最小高度并随输入自动增高，编辑时不再跑位；③行内编辑**只在点击编辑框以外时保存退出**，在编辑框内移动光标 / 选中文字 / 看提示都不会再被误退出；④所有弹出的卡片小窗（查词卡片 / 整句翻译 / 原文卡片）右上角新增**「问AI」按钮**：点击展开右侧 AI 对话框并把当前卡片全部内容作为上下文带入，输入问题回车即问；在 AI 对话框内点击不会收起悬浮卡片。
 
@@ -97,9 +99,9 @@ v1.2.0 同时改进：**字段语义厘清**（原文 = 文章所在句并关联
 ## 目录结构
 
 ```
-article-jingdu-1.2.20/
+article-jingdu-1.2.21/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.20 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.21 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -134,8 +136,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.20.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.20.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.21.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.21.exe
 npm run dist              # 两个一起打
 ```
 
