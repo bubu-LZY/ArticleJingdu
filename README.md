@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.24）
+# 文章精读 · 点击查词（v1.2.25）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.24.exe`（安装版）、`ArticleJingdu-Portable-1.2.24.exe`（便携版）与 `article-jingdu-1.2.24-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.25.exe`（安装版）、`ArticleJingdu-Portable-1.2.25.exe`（便携版）与 `article-jingdu-1.2.25-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -40,9 +40,9 @@
 ## 目录结构
 
 ```
-article-jingdu-1.2.24/
+article-jingdu-1.2.25/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.24 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.25 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图 + 记忆复习逻辑流程图预览（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -79,8 +79,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.24.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.24.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.25.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.25.exe
 npm run dist              # 两个一起打
 ```
 

@@ -25,9 +25,12 @@ const IS_WIN = process.platform === "win32";
 const DEFAULT_HOTKEY = IS_WIN ? "Alt+Q" : "Alt+Space";
 const FALLBACK_HOTKEYS = ["Alt+Q", "Alt+Shift+Q", "Ctrl+Alt+Space", "Ctrl+Alt+Q"];
 const WIN_RESERVED = new Set(["Alt+Space"]);
-/* 迷你圆角悬浮解释条：只显示中文意思；点「完整精读」才展开完整卡片窗口 */
+/* 迷你圆角悬浮解释条：只显示中文意思；点「完整精读」才展开完整卡片窗口
+   高度弹性：最小 68px（两行 13px/1.4 中文释义），按正文实际高度最多长到 116px（约 5 行），
+   超过上限由页面内 .qk-res 纵向滚动，不会把窗口撑到遮住屏幕 */
 const MINI_W = 246;
-const MINI_H = 62;
+const MINI_H = 68;
+const MINI_H_MAX = 116;
 /* 交互时序（对齐 pot-app / Cherry Studio 划词助手）：
    按 Alt+Q 立即弹出占位迷你条（showInactive 不抢焦点），取词完成后回填结果；
    结果展示 5 秒无交互自动隐藏（读词期间 8 秒硬超时兜底），不会一直挂在上层 */
@@ -613,6 +616,21 @@ function createQuickLook(opts) {
       log("expanded to full card");
     } catch (e) { log("expand err", e && e.message); }
   }
+  /* 迷你条高度弹性：渲染侧量出正文高度后，在 MINI_H ~ MINI_H_MAX 之间伸缩窗口，
+     超出上限仍保持 MINI_H_MAX，由页面内 .qk-res 自己纵向滚动 */
+  function fitMini(contentH) {
+    try {
+      if (!win || win.isDestroyed() || !win.isVisible()) return;
+      const b = win.getBounds();
+      if (b.width > MINI_W + 4) return; /* 已展开完整卡片，不改它的尺寸 */
+      const need = Math.max(0, Math.round(Number(contentH) || 0));
+      const targetH = Math.max(MINI_H, Math.min(MINI_H_MAX, need + 27)); /* 2px 边框 + 6px 上边距 + 19px 下边距（含按钮） */
+      if (Math.abs(targetH - b.height) < 2) return;
+      const disp = screen.getDisplayNearestPoint({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      const b2 = boundsFor({ x: b.x, y: b.y }, MINI_W, targetH, disp.workArea, true);
+      win.setBounds({ x: b2.x, y: b2.y, width: MINI_W, height: targetH });
+    } catch (e) { log("fitMini err", e && e.message); }
+  }
   function showPopup(text, pt, mini, inactive, pending) {
     try {
       ensureWin();
@@ -692,6 +710,7 @@ function createQuickLook(opts) {
     ipcMain.handle("art-ql-update", (e, patch) => update(patch && typeof patch === "object" ? patch : {}));
     ipcMain.on("art-ql-hide", () => hide());
     ipcMain.on("art-ql-expand", () => expand());
+    ipcMain.on("art-ql-fit", (e, h) => fitMini(h));
     ipcMain.on("art-ql-vocab-changed", () => {
       try { if (typeof o.onVocabChanged === "function") o.onVocabChanged(); } catch (e) { log("onVocabChanged err", e && e.message); }
     });

@@ -42,6 +42,7 @@ contextBridge.exposeInMainWorld("artDesktop", {
   },
   qlHide: () => ipcRenderer.send("art-ql-hide"),
   qlExpand: () => ipcRenderer.send("art-ql-expand"),
+  qlFit: (h) => ipcRenderer.send("art-ql-fit", Number(h) || 0),
   onQlMode: (cb) => {
     qlModeCb = typeof cb === "function" ? cb : null;
     if (qlModeCb && qlModePending) { const p = qlModePending; qlModePending = null; try { qlModeCb(p); } catch (err) { } }

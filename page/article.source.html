@@ -1363,12 +1363,15 @@ body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizi
 body.ql-mode.ql-full>#qlRoot{background:#f4f1ea;border-radius:12px}
 body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden}
 body.ql-mode:not(.ql-full) #qlRoot .qk{display:none!important}
-body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:7px 10px 20px 12px;display:block!important;max-height:none;overflow:hidden;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:6px 10px 19px 12px;display:block!important;max-height:none;overflow-x:hidden;overflow-y:auto;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res::-webkit-scrollbar{width:4px}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:2px}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res>*{display:none!important}
-body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;word-break:break-word}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean{display:block!important;color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;word-break:break-word;margin:0}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st{display:block!important;font-size:11px;color:var(--muted);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st.fail{color:var(--accent)}
-#qlExpandBtn{display:none;position:absolute;right:10px;bottom:3px;z-index:5;border:0;background:transparent;color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 2px;font-family:inherit;line-height:1.4}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean~.qk-st{display:none!important}
+#qlExpandBtn{display:none;position:absolute;right:10px;bottom:3px;z-index:5;border:0;background:rgba(244,241,234,.96);color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 3px;border-radius:4px;font-family:inherit;line-height:1.4}
 body.ql-mode:not(.ql-full) #qlExpandBtn{display:block}
 body.ql-mode.ql-full #qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
 body.ql-mode.ql-full #qlRoot .qk-lab{display:none}
@@ -8182,7 +8185,18 @@ function qkCopyText(){
   root.appendChild(expandBtn);
   document.body.appendChild(root);
   document.body.classList.add("ql-mode");
-  const applyMode=(m)=>{document.body.classList.toggle("ql-full",!!(m&&m.mode==="full"));};
+  /* 迷你条高度弹性：正文变多时通知主进程在 68~116px 间伸缩窗口，超过上限则由 .qk-res 自己纵向滚动 */
+  const fitMini=()=>{
+    if(document.body.classList.contains("ql-full"))return;
+    const r=$("#qkRes");if(!r)return;
+    try{if(d&&typeof d.qlFit==="function")d.qlFit(Math.ceil(r.scrollHeight));}catch(e){}
+  };
+  const qkResEl=$("#qkRes");
+  if(qkResEl&&typeof MutationObserver==="function"){
+    new MutationObserver(()=>{try{requestAnimationFrame(fitMini);}catch(e){fitMini();}}).observe(qkResEl,{childList:true,subtree:true,characterData:true});
+  }
+  window.addEventListener("resize",fitMini);
+  const applyMode=(m)=>{document.body.classList.toggle("ql-full",!!(m&&m.mode==="full"));if(!(m&&m.mode==="full"))requestAnimationFrame(fitMini);};
   expandBtn.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();
     applyMode({mode:"full"});
