@@ -2522,7 +2522,7 @@ function openVocabItemCard(v,el){
   if(!head)return;
   const rect=vocabCardRect(el);
   if(v.kind==="sentence"){
-    showPopSentence(head,units,rect,{collocs:collocationsOf(head),hards:hardWordsOf(head)});
+    showPopSentence(head,units,rect,{hards:hardWordsOf(head)});
     return;
   }
   const kind=(v.kind==="phrase"||/\s/.test(head))?"phrase":"word";
@@ -2534,7 +2534,7 @@ function openVocabSentCard(v,el){
   const text=String(v.ctxEn||"").replace(/\s+/g," ").trim();
   if(!text)return;
   const unit=vocabCardUnit(v);
-  showPopSentence(text,unit?[unit]:[],vocabCardRect(el),{collocs:collocationsOf(text),hards:hardWordsOf(text)});
+  showPopSentence(text,unit?[unit]:[],vocabCardRect(el),{hards:hardWordsOf(text)});
 }
 /* 查看生词加入时保存的原文句子（独立保存，不再跳转历史文章 / 定位原文位置） */
 function openCtxView(v){
@@ -7517,7 +7517,7 @@ function shortMean(m){
 /* 框选句子/多句：短语搭配 + 整句翻译 + 难词释义 */
 function showPopSentence(text,units,rect,extra){
   const pop=$("#pop");pop.className="wide";pop._src="";
-  const collocs=extra.collocs||[],hards=extra.hards||[];
+  const hards=extra.hards||[];
   const rawSel=olClean(text);
   /* 整句 / 多句 / 短语都可以加入生词：整句按 kind="sentence" 保存 */
   const entry=buildVocabEntry(text,units,extra.hit||null);
@@ -7535,17 +7535,8 @@ function showPopSentence(text,units,rect,extra){
   let body=`<div class="pop-main"><nav class="pop-toc" data-tocnav="1" aria-label="卡片目录"></nav><div class="pbody">`;
   body+=`<section class="psec" data-toc="${(typeof tempMode!=="undefined"&&tempMode)?"原文":"所选译文"}">`
       +`<div class="ol-box" data-ol="1" data-ailook-host="1"></div></section>`;
-  if(collocs.length){
-    body+=`<section class="psec" data-toc="短语搭配"><div class="chips">`;
-    collocs.forEach(c=>{
-      const k=vocabKey(c.phrase);
-      body+=`<div class="chip chip-row" data-chiprow="1" data-chip="p" title="${esc(c.phrase)}：${esc(c.mean)}">`
-        +`<span class="chip-row-t"><b>${esc(c.phrase)}</b>${headSayBtnsHtml(c.phrase)}<span class="chip-row-m" data-cmean="1">${esc(c.mean)}</span></span>`
-        +tagBtnsHtml({head:c.phrase,key:k,mean:c.mean,kind:"phrase",pos:"短语",origin:"sentchip",ctxEn:ctxEn0,ctxZh:ctxZh0,pid:"article",q:c.phrase})
-        +`</div>`;
-    });
-    body+=`</div></section>`;
-  }
+  /* 短语搭配：由 AI 生成（aiInsight 返回 collocations 后才渲染；发音接口与「会看 / 会写」按钮都基于 AI 返回的短语） */
+  body+=`<section class="psec ai-colloc-sec" data-toc="短语搭配" data-colloc-host="1"><div class="ai-ins-load"><span class="ld"></span>AI 正在识别这句话的短语搭配…</div></section>`;
   /* AI 精读（智能体）：由 aiInsightRun 自动填充 短语搭配 / 优秀短语 / 谚语 · 习语 / 语法亮点 */
   body+=`<section class="psec ai-sec" data-toc="AI 精读"><div class="ai-ins-box" data-aiins="1"></div></section>`;
   if(hards.length){
@@ -7830,7 +7821,7 @@ document.addEventListener("mouseup",e=>{
           else if(toks.length>=2&&toks.length<=4)termHit=lookupPhrase(toks.join(" "));
         }
         if(singleTok||termHit)showPop(rawSel,[],rect,termHit,0);
-        else showPopSentence(text,[],rect,{collocs:collocationsOf(text),hards:hardWordsOf(text)});
+        else showPopSentence(text,[],rect,{hards:hardWordsOf(text)});
         return;
       }
     }
@@ -7876,7 +7867,7 @@ document.addEventListener("mouseup",e=>{
   }
   spans.forEach(s=>markItemActive(s));
   markUnits(spans);
-  showPopSentence(text,units,rect,{collocs:collocationsOf(text),hards:hardWordsOf(text)});
+  showPopSentence(text,units,rect,{hards:hardWordsOf(text)});
 });
 
 /* 历史文章下拉切换 + 管理浮层（查看全部 / 删除） */
@@ -8687,7 +8678,7 @@ function aiChunkQualityOk(text,mean,head,opts){
 function aiInsightClean(d,raw){
   d=d&&typeof d==="object"?d:{};
   const out={};
-  [["collocations","phrase",3],["phrases","phrase",3],["proverbs","sentence",2]].forEach(([k,kind,cap])=>{
+  [["collocations","phrase",5],["phrases","phrase",3],["proverbs","sentence",2]].forEach(([k,kind,cap])=>{
     const arr=Array.isArray(d[k])?d[k]:[];
     const seen=new Set(),list=[];
     arr.forEach(it=>{
@@ -8852,7 +8843,7 @@ function aiInsight(text){
     +"\"phrases\":[{\"text\":\"原句中写得好的短语或句型片段\",\"mean\":\"中文意思\",\"why\":\"为什么值得积累，不超过 24 字\"}],"
     +"\"proverbs\":[{\"text\":\"原句中的谚语或习语或格言（没有就空数组）\",\"mean\":\"中文意思\",\"why\":\"说明，不超过 24 字\"}],"
     +"\"grammar\":[{\"point\":\"原句中的语法或句型亮点\",\"explain\":\"简要说明，不超过 40 字\"}]}。"
-    +"要求：宁缺毋滥，每类最多 3 条（proverbs 最多 2 条），没有就给空数组；phrase / text 必须是原句中真实连续出现的英文片段（可含变形，如 looked forward to）；"
+    +"要求：宁缺毋滥，collocations 最多 5 条、phrases 最多 3 条、proverbs 最多 2 条，没有就给空数组；phrase / text 必须是原句中真实连续出现的英文片段（可含变形，如 looked forward to）；"
     +"collocations 只放固定搭配、动词短语与介词搭配；phrases 只放地道、值得整块背诵的句型或写作可复用表达；proverbs 只放真正的谚语、习语、格言；不要列普通主谓宾、字面组合或基础短语（如 look at、go to、a lot of、very good、I think、in the morning、have a good time 等），也不要把整句普通句子当短语；释义用简体中文。";
   const p=aiAskJson(sys,raw,{temperature:0.2,maxTokens:4096,timeout:90000},c=>aiJsonParse(c,["collocations","phrases","proverbs","grammar"])).then(res=>{
     if(res.error)return {ok:false,error:res.error};
@@ -8883,6 +8874,8 @@ const AI_INS_GROUPS=[
   {k:"phrases",t:"优秀短语 / 句型",kind:"phrase"},
   {k:"proverbs",t:"谚语 · 习语",kind:"sentence"}
 ];
+/* 「短语搭配」独立成区（由 AI 返回的 collocations 渲染），AI 精读区只放其余几组，避免重复 */
+const AI_INS_BOX_GROUPS=AI_INS_GROUPS.filter(g=>g.k!=="collocations");
 function aiInsHeadHtml(){return `<div class="sec-h ai-ins-h"><span>重点识别</span><button class="ai-ins-re" data-aiins-re="1" title="重新让 AI 识别这句话的重点（短语搭配 / 优秀短语 / 谚语）">重新识别</button></div>`;}
 function aiInsightRender(pop,box,raw,r){
   if(!r||!r.ok){
@@ -8895,7 +8888,7 @@ function aiInsightRender(pop,box,raw,r){
     return;
   }
   const d=aiInsightClean(r.data||{},raw);let h=aiInsHeadHtml(),any=false;
-  AI_INS_GROUPS.forEach(g=>{
+  AI_INS_BOX_GROUPS.forEach(g=>{
     const items=Array.isArray(d[g.k])?d[g.k]:[];
     if(!items.length)return;
     const seen={};let chips="";
@@ -8918,6 +8911,38 @@ function aiInsightRender(pop,box,raw,r){
   }
   h+=`<div class="ai-ins-tip">${any?"每条重点直接点「会看」或「会写」；谚语 / 整句按「句子」保存；删除请到生词表最后一列点「删除」":"AI 暂时没有识别出明显重点，可点「重新识别」或把句子加入 AI 对话提问"}${r.partial?" · 其余内容仍在识别中…":""}</div>`;
   box.innerHTML=h;
+}
+/* ===== 短语搭配分区：只由 AI 生成（collocations）—— AI 返回后才渲染，发音 / 会看会写按钮都基于 AI 返回的短语 ===== */
+function aiCollocHost(pop){return pop&&pop.querySelector?pop.querySelector("[data-colloc-host]"):null;}
+function aiInsCollocHtml(d){
+  const items=Array.isArray(d&&d.collocations)?d.collocations:[];
+  let chips="";const seen={};
+  items.forEach(it=>{
+    if(!it)return;
+    const head=String(it.phrase||it.text||"").replace(/\s+/g," ").trim();
+    if(!head||seen[head.toLowerCase()])return;seen[head.toLowerCase()]=1;
+    const mean=String(it.mean||"").trim(),why=String(it.note||it.why||"").trim();
+    const cur=findByKey(vocabKey(head));
+    chips+=`<div class="chip chip-row ai-chip${cur?" "+vTagClass(cur):""}" data-chiprow="1" data-chip="p" data-ins="1" data-ins-kind="phrase" data-head="${esc(head)}" data-mean="${esc(mean)}" data-note="${esc(why)}" title="${esc(head+"："+mean+(why?"（"+why+"）":""))}">`
+      +`<span class="chip-row-t"><b>${esc(head)}</b>${headSayBtnsHtml(head)}<span class="chip-row-m" data-cmean="1">${esc(mean)}</span></span>`
+      +tagBtnsHtml({head,mean,kind:"phrase",pos:"短语",note:why,pid:"ai",origin:"insight"})
+      +`</div>`;
+  });
+  return chips;
+}
+function aiInsCollocRender(pop,d,raw,partial,fail){
+  const host=aiCollocHost(pop);if(!host)return;
+  const chips=aiInsCollocHtml(d);
+  if(chips){
+    host.innerHTML=`<div class="ai-ins-sh"><em>AI 识别的短语搭配</em><button class="ai-ins-all" data-aiins-all="collocations" data-aiins-tag="rec" title="把这一组全部加入「会看」（黄色高亮）">＋ 全部会看</button><button class="ai-ins-all" data-aiins-all="collocations" data-aiins-tag="write" title="把这一组全部加入「会写」（红色高亮）">＋ 全部会写</button></div><div class="chips" data-ins-grp="collocations">${chips}</div>`+(partial?`<div class="ai-ins-tip">其余重点仍在识别中…</div>`:"");
+  }else if(partial){
+    host.innerHTML=`<div class="ai-ins-load"><span class="ld"></span>AI 正在识别这句话的短语搭配…</div>`;
+  }else if(fail){
+    host.innerHTML=`<div class="ai-ins-fail">AI 暂时没有识别出短语搭配 <button class="ai-ins-link" data-aiins-re="1">重试</button></div>`;
+  }else{
+    host.innerHTML=`<div class="ai-ins-fail">AI 没有识别出明显的固定短语搭配（宁缺毋滥）。<button class="ai-ins-link" data-aiins-re="1">重新识别</button></div>`;
+  }
+  try{popBuildToc(pop);}catch(e){}
 }
 function aiInsightBind(pop,box,raw){
   box.onclick=e=>{
@@ -8969,29 +8994,36 @@ function aiInsAddGroup(pop,box,raw,gk,tag){
 /* 在弹窗的 AI 精读区里并发运行 / 重跑识别：重点词块与语法亮点分两次独立调用，先出先渲染 */
 function aiInsightRun(pop,text,force){
   const box=pop&&pop.querySelector?pop.querySelector("[data-aiins]"):null;if(!box)return;
-  const raw=olClean(text);if(!raw){box.innerHTML="";return;}
+  const chost=aiCollocHost(pop);
+  const raw=olClean(text);if(!raw){box.innerHTML="";if(chost)chost.innerHTML="";return;}
   if(!aiReady()){
     box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-fail">AI 未配置：配置大模型后，选中句子会自动识别 <b>短语搭配 / 优秀短语 / 谚语 / 语法亮点</b>，并可一键加入生词。<button class="ai-ins-link" data-aiins-cfg="1">去配置</button></div>`;
+    if(chost){chost.innerHTML=`<div class="ai-ins-fail">AI 未配置：配置大模型后自动识别这句话的短语搭配。<button class="ai-ins-link" data-aiins-cfg="1">去配置</button></div>`;aiInsightBind(pop,chost,raw);}
     aiInsightBind(pop,box,raw);return;
   }
   if(!aiCfgState.autoInsight&&!force){
     box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-fail">已关闭自动识别。<button class="ai-ins-link" data-aiins-re="1">AI 识别重点</button></div>`;
+    if(chost){chost.innerHTML=`<div class="ai-ins-fail">已关闭自动识别。<button class="ai-ins-link" data-aiins-re="1">AI 识别短语搭配</button></div>`;aiInsightBind(pop,chost,raw);}
     aiInsightBind(pop,box,raw);return;
   }
   if(force){try{delete aiInsCache[aiModelName()+"::"+raw.toLowerCase()];}catch(e){}}
   const tok=++aiInsTok;box._tok=tok;box._insData={};
   box.innerHTML=aiInsHeadHtml()+`<div class="ai-ins-load"><span class="ld"></span>AI 正在精读这句话（短语搭配 · 优秀表达 · 谚语 · 语法亮点）…</div>`;
+  if(chost){chost.innerHTML=`<div class="ai-ins-load"><span class="ld"></span>AI 正在识别这句话的短语搭配…</div>`;aiInsightBind(pop,chost,raw);}
   aiInsightBind(pop,box,raw);
-  let pending=2;
-  const finish=r=>{
+  let pending=2,insFail=false;
+  const finish=(src,r)=>{
     if(!box.isConnected||box._tok!==tok)return;
     pending--;
+    if(src==="ins"&&(!r||!r.ok))insFail=true;
     if(r&&r.ok&&r.data){box._insData=Object.assign({},box._insData,r.data);}
-    aiInsightRender(pop,box,raw,{ok:true,data:box._insData,partial:pending>0});
+    const partial=pending>0;
+    aiInsightRender(pop,box,raw,{ok:true,data:box._insData,partial});
+    aiInsCollocRender(pop,box._insData,raw,partial,insFail&&pending===0);
     if(pop&&pop.style.display!=="none"&&pop._rect)positionPop(pop,pop._rect);
   };
-  aiInsight(raw).then(finish);
-  aiGrammar(raw).then(finish);
+  aiInsight(raw).then(r=>finish("ins",r));
+  aiGrammar(raw).then(r=>finish("gram",r));
 }
 /* 把弹窗里的选中内容加入右侧 AI 对话（作为提问的上下文） */
 function aiAttachFromPop(pop){
