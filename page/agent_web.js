@@ -235,8 +235,8 @@ async function agentSearchFirecrawl(query, limit) {
 }
 /* ① 大模型自带联网能力：让模型用它自身的联网 / 搜索能力检索，返回 JSON 结果；模型不会联网时返回 searched:false */
 function agentModelSearchPrompt(q, limit) {
-  return "请使用你自身的联网搜索能力（真实检索，不要凭记忆编造）搜索下面的关键词，返回真实存在的网页结果。\n关键词：" + q
-    + "\n要求：\n1) 最多 " + limit + " 条，按相关性从高到低排序；\n2) 只输出 JSON，不要解释、不要 Markdown 代码块：{\"searched\":true,\"results\":[{\"title\":\"网页标题\",\"url\":\"https://...\",\"snippet\":\"一两句摘要\"}]}；\n3) 如果你当前无法联网检索，不要编造链接，直接返回 {\"searched\":false,\"results\":[]}。";
+  return "用你自身的联网能力真实检索（勿凭记忆编造），关键词：" + q
+    + "\n最多 " + limit + " 条，按相关性排序；只输出 JSON（无解释、无代码块）：{\"searched\":true,\"results\":[{\"title\":\"标题\",\"url\":\"https://...\",\"snippet\":\"摘要\"}]}；无法联网时返回 {\"searched\":false,\"results\":[]}。";
 }
 async function agentSearchModel(query, limit) {
   if (typeof aiReady !== "function" || !aiReady()) return { error: "未配置大模型" };
@@ -245,7 +245,7 @@ async function agentSearchModel(query, limit) {
   let r = null;
   try {
     r = await aiReq([
-      { role: "system", content: "你是联网搜索助手：优先调用你自身的联网搜索能力获取最新网页结果，严格按用户要求的 JSON 输出，绝不编造不存在的链接。" },
+      { role: "system", content: "你是联网搜索助手：用自身联网能力检索并只输出真实 JSON，不编造链接。" },
       { role: "user", content: agentModelSearchPrompt(query, lim) }
     ], { temperature: 0.1, maxTokens: 1400, noTools: true, timeout: 45000 });
   } catch (e) { return { error: "大模型联网搜索异常：" + agentErrText(e) }; }

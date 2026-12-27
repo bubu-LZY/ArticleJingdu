@@ -1359,20 +1359,21 @@ body.ql-mode>#qlRoot{display:flex!important;flex-direction:column;height:100vh;b
 body.ql-mode>#toast{display:block!important}
 /* 背景不能放 body 上：CSS 会把 body 背景扩散到整块画布且不受圆角裁剪，
    透明窗口四角就露出矩形白底；圆角背景/边框/阴影统一放到内层 #qlRoot */
-body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden;background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15)}
-body.ql-mode.ql-full>#qlRoot{background:#f4f1ea;border-radius:12px}
-body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden}
+body.ql-mode:not(.ql-full)>#qlRoot{display:block!important;height:100vh;box-sizing:border-box;padding:0;position:relative;overflow:hidden;background:rgba(244,241,234,.96);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 6px 22px rgba(28,24,18,.15);-webkit-app-region:drag}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res,body.ql-mode:not(.ql-full) #qlRoot button{-webkit-app-region:no-drag}
 body.ql-mode:not(.ql-full) #qlRoot .qk{display:none!important}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res{position:absolute;inset:6px 10px 19px 12px;display:block!important;max-height:none;overflow-x:hidden;overflow-y:auto;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;font-size:13px;line-height:1.4;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res::-webkit-scrollbar{width:4px}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:2px}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res>*{display:none!important}
 body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean{display:block!important;color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;word-break:break-word;margin:0}
-body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st{display:block!important;font-size:11px;color:var(--muted);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st.fail{color:var(--accent)}
-body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean~.qk-st{display:none!important}
-#qlExpandBtn{display:none;position:absolute;right:10px;bottom:3px;z-index:5;border:0;background:rgba(244,241,234,.96);color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 3px;border-radius:4px;font-family:inherit;line-height:1.4}
-body.ql-mode:not(.ql-full) #qlExpandBtn{display:block}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st{display:block!important;font-size:11px;color:var(--muted);padding:1px 0;line-height:1.35;word-break:break-word;white-space:normal}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-st.fail{color:var(--accent);font-weight:600}
+body.ql-mode:not(.ql-full) #qlRoot .qk-res .qk-mean~.qk-st:not(.fail){display:none!important}
+#qlExpandBtn{display:none;position:absolute;right:6px;bottom:3px;z-index:5;border:0;background:rgba(244,241,234,.96);color:var(--accent);font-size:10.5px;font-weight:600;cursor:pointer;padding:1px 3px;border-radius:4px;font-family:inherit;line-height:1.4;-webkit-app-region:no-drag}
+#qlCloseBtn{display:none;position:absolute;right:72px;bottom:2px;z-index:6;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:1px 5px;cursor:pointer;font-family:inherit;border-radius:4px;-webkit-app-region:no-drag}
+#qlCloseBtn:hover{color:var(--accent);background:var(--accent-soft)}
+body.ql-mode:not(.ql-full) #qlExpandBtn,body.ql-mode:not(.ql-full) #qlCloseBtn{display:block}
 body.ql-mode.ql-full #qlRoot .qk{flex:none;order:0;width:100%;max-width:none;box-sizing:border-box;height:36px;background:var(--surface);border-radius:10px}
 body.ql-mode.ql-full #qlRoot .qk-lab{display:none}
 body.ql-mode.ql-full #qlRoot .qk-res{position:static;display:none;width:100%;max-height:none;flex:1;min-height:0;overflow:auto;margin:0;box-shadow:none;border:1px solid var(--line);border-radius:10px;padding:11px 13px 9px;font-size:12.5px;background:var(--surface)}
@@ -5590,7 +5591,7 @@ async function tempAiTranslate(chunks,fromLabel,toLabel,onProg){
     if(onProg)onProg(i+1,chunks.length);
     const chunk=String(chunks[i].src||"");
     if(!detected){const d=tempDetectLang(chunk);if(d)detected=d.code;}
-    const sys=`你是专业的翻译引擎。请把用户给出的文本翻译成${toLabel}。${fromLabel&&fromLabel!=="自动检测"?"源语言："+fromLabel+"。":""}要求：只输出译文本身，保留原有段落与换行，不要解释、不要加引号、不要任何前缀或后缀。`;
+    const sys=`翻译成${toLabel}${fromLabel&&fromLabel!=="自动检测"?"（源语言："+fromLabel+"）":""}。只输出译文，保留原有段落与换行，不加解释、引号或前后缀。`;
     const r=await aiReq([{role:"system",content:sys},{role:"user",content:chunk}],{temperature:0.2,maxTokens:Math.min(4096,Math.max(600,Math.round(chunk.length*1.9))),noTools:true,timeout:120000});
     if(!r||!r.ok)throw new Error("AI 大模型翻译失败："+((r&&r.error)||"未知错误"));
     const t=String(r.content||"").replace(/^\s*```[a-z]*\s*/i,"").replace(/\s*```\s*$/,"").trim();
@@ -7950,9 +7951,7 @@ function qkParseJson(text){
 /* AI 查询：翻译 + 释义 + 词性 / 音标 + 用法 + 1 条例句（英文 + 中文） */
 function qkAskAI(raw,kind){
   if(typeof aiReady!=="function"||!aiReady())return Promise.resolve(null);
-  const sys="你是英语词典与翻译助手。用户会给出一个英文单词、短语或句子，请只输出严格的 JSON（不要 ``` 代码块，不要任何多余解释），字段如下："
-    +'{"head":"词头（单词给原形；短语原样；句子留空）","phonetic":"英式或美式音标，没有就留空","pos":"词性（n. / v. / adj. / 短语 …；句子留空）","mean":"中文释义：单词给简明释义（多个义项用；分隔）；短语给中文意思；句子给准确自然的中文翻译","usage":"一句用法或搭配提示（可留空）","examples":[{"en":"英文例句","zh":"中文翻译"}]}'
-    +"。要求：单词和短语给 2 条例句，句子给 1 条例句；单词 / 短语的例句必须包含该词或其常见变形；句子则围绕其核心表达再给一句；例句简短实用、中文翻译自然。";
+  const sys='只输出严格 JSON（无代码块、无解释）：{"head":"词头（单词原形/短语原样/句子留空）","phonetic":"音标，可空","pos":"词性，句子留空","mean":"简体中文释义或整句译文","usage":"用法提示，可空","examples":[{"en":"英文例句","zh":"中文翻译"}]}。单词/短语给 2 条例句且须含该词或其变形，句子给 1 条；例句简短实用。';
   const lab=kind==="sent"?"句子":"单词 / 短语";
   return aiReq([{role:"system",content:sys},{role:"user",content:`请查询这个英文${lab}：${raw}`}],{temperature:0.3,maxTokens:900,noTools:true,timeout:45000}).then(r=>{
     if(!r.ok)return null;
@@ -8061,32 +8060,41 @@ function qkRun(text){
   if(aiOn)qkState.aiLoading=true;
   qkShow(raw,null,{loading:true,local:local||null,res:null});
   const fin=()=>{const b=$("#qkBtn");if(b)b.classList.remove("busy");};
+  const hasResult=()=>!!(qkState.ai&&qkState.ai.mean)||!!(qkState.res&&qkState.res.mean)||!!(local&&local.mean);
+  const guard=setTimeout(()=>{
+    if(tok!==qkState.tok||hasResult())return;
+    qkState.aiLoading=false;
+    qkShow(raw,null,{local:local||null,res:null,error:"查询超时：AI 与在线兜底均未返回结果，请检查网络或模型配置后重试"});
+  },25000);
+  const clearGuard=()=>{if(hasResult())clearTimeout(guard);};
   if(aiOn){
     const aiFin=(a,err)=>{
       if(tok!==qkState.tok)return;
       qkState.aiLoading=false;
-      if(a){qkState.ai=a;qkState.aiErr="";}
-      else{qkState.ai=null;qkState.aiErr="AI 暂时没有返回结果";}
+      if(a){qkState.ai=a;qkState.aiErr="";clearGuard();}
+      else{qkState.ai=null;qkState.aiErr="AI 大模型没有返回结果（已自动走在线兜底）";}
       if(freeDone&&!qkState.ai&&!(qkState.res&&qkState.res.mean)&&!(local&&local.mean)){
-        qkShow(raw,null,{local:local||null,res:null,error:"暂时没有查到结果，请稍后重试"});
+        clearTimeout(guard);
+        qkShow(raw,null,{local:local||null,res:null,error:"AI 与在线兜底均未返回结果："+(err||"网络或模型配置可能有问题")+"，请稍后重试"});
       }else qkShow(raw,undefined,{});
     };
-    qkAskAI(raw,qkKind(raw)).then(a=>aiFin(a)).catch(()=>aiFin(null,"AI 暂时没有返回结果"));
+    qkAskAI(raw,qkKind(raw)).then(a=>aiFin(a)).catch(()=>aiFin(null,"AI 大模型请求失败"));
   }
   onlineLookup(raw).then(res=>{
     if(tok!==qkState.tok)return;fin();freeDone=true;
     if(res&&res.mean){
+      clearGuard();
       try{appLog("翻译来源",`快速查询使用 ${res.src||"在线接口"}${res.fb?"（"+res.fb+"）":""}：${String(raw).replace(/\s+/g," ").slice(0,60)}`,{source:res.src||"在线接口"});}catch(e){}
       qkShow(raw,res,{local:local||null,res});return;
     }
     if(qkState.ai||qkState.aiLoading){qkShow(raw,null,{local:local||null,res:null});return;}
-    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"在线翻译暂时没有返回结果，以下为本地离线词典结果"});
-    else qkShow(raw,null,{local:null,res:null,error:"暂时没有查到结果：可稍后重试，或在文章里点词 / 框选句子后切换翻译源"});
+    if(local&&local.mean){clearTimeout(guard);qkShow(raw,null,{local,res:null,error:"在线翻译暂时没有返回结果，以下为本地离线词典结果"});}
+    else{clearTimeout(guard);qkShow(raw,null,{local:null,res:null,error:"暂时没有查到结果：AI 与在线翻译源均未返回，可稍后重试或检查模型配置"});}
   }).catch(()=>{
     if(tok!==qkState.tok)return;fin();freeDone=true;
     if(qkState.ai||qkState.aiLoading){qkShow(raw,null,{local:local||null,res:null});return;}
-    if(local&&local.mean)qkShow(raw,null,{local,res:null,error:"在线翻译暂时不可用，以下为本地离线词典结果"});
-    else qkShow(raw,null,{local:null,res:null,error:"在线翻译暂时不可用，请稍后重试"});
+    if(local&&local.mean){clearTimeout(guard);qkShow(raw,null,{local:local||null,res:null,error:"在线翻译暂时不可用，以下为本地离线词典结果"});}
+    else{clearTimeout(guard);qkShow(raw,null,{local:null,res:null,error:"在线翻译暂时不可用，AI 与兜底接口均未返回结果，请稍后重试"});}
   });
 }
 function qkCopyText(){
@@ -8173,6 +8181,7 @@ function qkCopyText(){
   if(!isQl)return;
   window.__qlMode=true;
   const d=window.artDesktop;
+  const hide=()=>{try{if(d&&typeof d.qlHide==="function")d.qlHide();}catch(e){}};
   const root=document.createElement("div");
   root.id="qlRoot";
   const qk=$("#qk"),qkRes=$("#qkRes");
@@ -8182,7 +8191,11 @@ function qkCopyText(){
   const expandBtn=document.createElement("button");
   expandBtn.id="qlExpandBtn";expandBtn.type="button";expandBtn.textContent="完整精读 →";
   expandBtn.title="展开完整查词卡片：会看 / 会写、AI 精读、短语搭配等";
+  const closeBtn=document.createElement("button");
+  closeBtn.id="qlCloseBtn";closeBtn.type="button";closeBtn.textContent="×";
+  closeBtn.title="关闭悬浮条（Esc）";
   root.appendChild(expandBtn);
+  root.appendChild(closeBtn);
   document.body.appendChild(root);
   document.body.classList.add("ql-mode");
   /* 迷你条高度弹性：正文变多时通知主进程在 68~116px 间伸缩窗口，超过上限则由 .qk-res 自己纵向滚动 */
@@ -8202,6 +8215,7 @@ function qkCopyText(){
     applyMode({mode:"full"});
     try{if(d&&typeof d.qlExpand==="function")d.qlExpand();}catch(err){}
   });
+  closeBtn.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();hide();});
   if(d&&typeof d.onQlMode==="function")d.onQlMode(applyMode);
   const qlSync=()=>{
     try{const o=JSON.parse(localStorage.getItem(KV_AI)||"{}")||{};Object.keys(AI_CFG_DEF).forEach(k=>{if(o[k]!==undefined)aiCfgState[k]=o[k];});}catch(e){}
@@ -8227,7 +8241,6 @@ function qkCopyText(){
         :'<div class="qk-st">没有读取到选中的文字：可直接在这里输入或粘贴单词 / 短语 / 句子后回车查询。</div>';}
     }
   };
-  const hide=()=>{try{if(d&&typeof d.qlHide==="function")d.qlHide();}catch(e){}};
   document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){const m=$("#setDlg");if(m&&m.classList.contains("open"))return;e.preventDefault();hide();}
   });
@@ -8498,7 +8511,7 @@ async function aiReqStream(messages,onDelta,opts){
 function aiTranslate(text){
   if(!aiReady())return Promise.resolve(null);
   const raw=olClean(text);if(!raw)return Promise.resolve(null);
-  return aiReq([{role:"system",content:"你是专业的英汉翻译引擎。把用户给出的英文翻译成准确、自然、地道的简体中文。只输出译文本身，不要解释、不要引号、不要任何前缀。"},{role:"user",content:raw}],{temperature:0.2,maxTokens:1600,noTools:true}).then(r=>{
+  return aiReq([{role:"system",content:"把英文译成准确自然的简体中文，只输出译文，不加解释、引号或前后缀。"},{role:"user",content:raw}],{temperature:0.2,maxTokens:1600,noTools:true}).then(r=>{
     if(!r.ok)return null;
     const t=String(r.content||"").trim().replace(/^["“「『]+|["”」』]+$/g,"").trim();
     return t&&/[\u4e00-\u9fa5]/.test(t)?olClean(t):null;
@@ -8620,7 +8633,7 @@ function aiJsonParse(text,keys){
 async function aiAskJson(sys,user,opts,extract){
   opts=opts||{};
   const baseTokens=Math.max(4096,Number(opts.maxTokens)||0);
-  const strictTip="\n\n【重要】上一次的输出不是合法 JSON，无法解析。这一次必须只输出一个合法的 JSON 对象：第一个字符就是 {，最后一个字符就是 }，不要 Markdown 代码块、不要任何解释文字、不要思考过程。";
+  const strictTip="\n\n上一次输出不是合法 JSON。这次只输出一个 JSON 对象：以 { 开头、} 结尾，不要代码块、解释或思考过程。";
   const req=(strict,extra)=>aiReq([{role:"system",content:sys+(strict?strictTip:"")},{role:"user",content:user}],
     Object.assign({},opts,{noTools:true,maxTokens:baseTokens,forceNoThink:!!strict},extra||{},strict?{temperature:0,maxTokens:Math.max(baseTokens,Number((extra&&extra.maxTokens)||0))}:{}));
   const run=async(strict,extra)=>{
@@ -8782,8 +8795,7 @@ function aiLookupParse(text){
 function aiLookupTrans(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
   const lab=kd==="sent"?"英文句子":"英文单词或短语";
-  const sys="你是英汉翻译助手。把用户给出的"+lab+"译成准确、自然、地道的简体中文，只输出严格 JSON（不要代码块、不要任何解释、不要例句）："
-    +'{"head":"'+(kd==="sent"?"留空":"单词给原形，短语原样")+'","phonetic":"'+(kd==="sent"?"留空":"音标，没有就留空")+'","pos":"'+(kd==="sent"?"留空":"词性，如 n. / v. / adj.，短语可留空")+'","mean":"中文释义：单词给简明释义（多个义项用；分隔）；短语给中文意思；句子给准确自然的中文翻译"}';
+  const sys='把'+lab+'译成准确自然的简体中文，只输出严格 JSON（无代码块、无解释）：{"head":"'+(kd==="sent"?"留空":"单词原形/短语原样")+'","phonetic":"'+(kd==="sent"?"留空":"音标，可空")+'","pos":"'+(kd==="sent"?"留空":"词性，短语可空")+'","mean":"中文释义或整句译文"}';
   return aiAskJson(sys,raw,{temperature:0.2,maxTokens:800,timeout:45000},c=>{
     /* 注意：head/phonetic/pos/mean 都是字符串字段，必须用 aiJsonExtract 取原始对象；
        aiJsonParse 只用于「数组 + 对象」结构（如 insight 的 collocations/phrases/grammar），
@@ -8803,14 +8815,12 @@ function aiLookupDetail(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
   const lab=kd==="sent"?"英文句子":"英文单词或短语";
   const isSent=kd==="sent";
-  const sys="你是英语精读词典助手。只输出严格 JSON（不要 Markdown 代码块、不要多余文字），结构为："
-    +'{"base":"'+(isSent?"留空":"该词的原形（原形：如 went→go、women→woman；本身是原形可留空）")+'","formNote":"'+(isSent?"留空":"词形说明，如“过去式 / 复数 / 比较级 / 动词第三人称单数”，原形可留空")+'",'
-    +'"forms":['+(isSent?"":"{\"word\":\"其它词性用法 / 词形变化 / 同根派生词，如 beauty→beautiful / beautifully；record 的名词与动词\",\"pos\":\"n. / v. / adj. / adv. / 短语\",\"mean\":\"简体中文释义\",\"note\":\"用法或关系说明，可留空\"}")+'],'
-    +'"usage":"一句用法或搭配提示（可留空）","chunks":[{"text":"以所查内容为核心的固定意群（词块 / 搭配框架，可整块背诵）","mean":"简体中文意思","eg":"该意群的简短英文例句","egZh":"中文翻译"}],"examples":[{"en":"英文参考例句","zh":"中文翻译","phrases":[{"text":"例句中真实连续出现的重点短语","mean":"中文意思"}]}]}'
-    +"。要求：只给 1 条例句（用户要快速过词，一条就够）；单词 / 短语的例句必须包含该词或其常见变形；例句给 1~3 个值得积累的短语，没有就给空数组；"
-    +"forms 只收录该词值得了解的其它词性用法（同拼写不同词性，如 record n. 记录 / v. 录制）、不规则或常用词形变化、以及与它紧密相关的同根派生词（如 beauty 的 beautiful / beautifully / beautify），最多 6 条，每条给出词、词性、简体中文释义与简要说明，不要收录不相关的词；句子查询时 forms 给空数组；"
-    +"chunks 重质不重量，只收录 3~5 个真正固定、高频、值得整块背诵的搭配 / 动词短语 / 介词框架 / 习语（如 hesitate to do sth、without hesitation、take pride in），宁缺毋滥，最多 6 个；"
-    +"不要收录 look at、go to、a lot of、very good、I think、in the morning、have a good time 这类过于普通的组合，也不要输出 mean / 译文字段；每个意群必须带中文意思和 1 条简短英文例句 + 中文翻译。";
+  const sys='只输出严格 JSON（无代码块、无解释），键：'
+    +'"base":"'+(isSent?"留空":"原形（如 went→go），本身原形可空")+'","formNote":"'+(isSent?"留空":"词形说明，原形可空")+'",'
+    +'"forms":['+(isSent?"":"{\"word\":\"其它词性/不规则变形/同根派生词\",\"pos\":\"词性\",\"mean\":\"简体中文释义\",\"note\":\"说明，可空\"}")+'],'
+    +'"usage":"用法提示，可空","chunks":[{"text":"固定搭配或意群（可整块背）","mean":"中文意思","eg":"简短英文例句","egZh":"中文翻译"}],'
+    +'"examples":[{"en":"英文例句","zh":"中文翻译","phrases":[{"text":"例句中重点短语","mean":"中文意思"}]}]}。'
+    +'约束：例句 1 条，须含该词或其变形，带 1~3 个重点短语；forms 最多 6 条，只收相关词形/词性/同根词（句子留空）；chunks 3~5 个固定高频搭配，宁缺毋滥、最多 6 个，排除 look at / go to / a lot of 等普通组合，每个带中文意思与 1 条例句+译文。';
   return aiAskJson(sys,`请解析这个${lab}的用法提示、意群词块与参考例句：${raw}`,{temperature:0.3,maxTokens:3600,timeout:70000},c=>{
     const j=aiJsonExtract(c,["usage","chunks","examples","base","forms"])||{};
     const parsed=aiLookupParse(JSON.stringify(Object.assign({},j,{head:"",mean:"",phonetic:"",pos:""})));
@@ -8852,13 +8862,12 @@ function aiInsight(text){
   const ck=aiModelName()+"::"+raw.toLowerCase();
   if(aiInsCache[ck]&&aiInsCache[ck].d)return Promise.resolve({ok:true,data:aiInsightClean(aiInsCache[ck].d,raw),cached:true});
   if(aiInsPending[ck])return aiInsPending[ck];
-  const sys="你是资深的英语精读老师，擅长从英文句子里挑出最值得背记的重点内容。请只输出一个 JSON 对象（不要 Markdown 代码块、不要任何多余文字），结构为："
-    +"{\"collocations\":[{\"phrase\":\"原句中的固定短语或搭配\",\"mean\":\"简体中文释义\",\"note\":\"用法要点，不超过 20 字\"}],"
-    +"\"phrases\":[{\"text\":\"原句中写得好的短语或句型片段\",\"mean\":\"中文意思\",\"why\":\"为什么值得积累，不超过 24 字\"}],"
-    +"\"proverbs\":[{\"text\":\"原句中的谚语或习语或格言（没有就空数组）\",\"mean\":\"中文意思\",\"why\":\"说明，不超过 24 字\"}],"
-    +"\"grammar\":[{\"point\":\"原句中的语法或句型亮点\",\"explain\":\"简要说明，不超过 40 字\"}]}。"
-    +"要求：宁缺毋滥，collocations 最多 5 条、phrases 最多 3 条、proverbs 最多 2 条，没有就给空数组；phrase / text 必须是原句中真实连续出现的英文片段（可含变形，如 looked forward to）；"
-    +"collocations 只放固定搭配、动词短语与介词搭配；phrases 只放地道、值得整块背诵的句型或写作可复用表达；proverbs 只放真正的谚语、习语、格言；不要列普通主谓宾、字面组合或基础短语（如 look at、go to、a lot of、very good、I think、in the morning、have a good time 等），也不要把整句普通句子当短语；释义用简体中文。";
+  const sys='只输出严格 JSON（无代码块、无解释）：'
+    +'{"collocations":[{"phrase":"原句固定搭配","mean":"简体中文释义","note":"用法要点≤20字"}],'
+    +'"phrases":[{"text":"原句值得背的短语/句型","mean":"中文意思","why":"积累理由≤24字"}],'
+    +'"proverbs":[{"text":"原句谚语/习语/格言，没有则空数组","mean":"中文意思","why":"说明≤24字"}],'
+    +'"grammar":[{"point":"语法/句型亮点","explain":"说明≤40字"}]}。'
+    +'约束：宁缺毋滥，collocations≤5、phrases≤3、proverbs≤2；phrase/text 须是原句真实连续片段（可含变形）；只收固定搭配与地道表达，排除 look at / go to / a lot of 等普通组合及整句；释义用简体中文。';
   const p=aiAskJson(sys,raw,{temperature:0.2,maxTokens:4096,timeout:90000},c=>aiJsonParse(c,["collocations","phrases","proverbs","grammar"])).then(res=>{
     if(res.error)return {ok:false,error:res.error};
     const cleaned=aiInsightClean(res.data,raw);
@@ -8875,9 +8884,7 @@ function aiGrammar(text){
   const raw=olClean(text);
   if(!raw)return Promise.resolve({ok:false,error:"没有句子内容"});
   if(!aiReady())return Promise.resolve({ok:false,error:"AI 未配置"});
-  const sys="你是英语语法老师。只输出严格 JSON（不要代码块、不要多余文字）："
-    +'{"grammar":[{"point":"原句中的语法或句型亮点","explain":"简要说明，不超过 40 字"}]}'
-    +"。要求：最多 4 条，没有就给空数组，说明用简体中文。";
+  const sys='只输出严格 JSON（无代码块、无解释）：{"grammar":[{"point":"语法/句型亮点","explain":"简体中文说明≤40字"}]}，最多 4 条，没有给空数组。';
   return aiAskJson(sys,raw,{temperature:0.2,maxTokens:1200,timeout:45000},c=>aiJsonParse(c,["grammar"])).then(res=>{
     if(res.error)return {ok:false,error:res.error};
     return {ok:true,data:{grammar:Array.isArray(res.data&&res.data.grammar)?res.data.grammar:[]}};
@@ -9101,13 +9108,10 @@ async function aiMakeExamples(head,opt){
   const kind=opt.kind==="sentence"?"sentence":(opt.kind==="phrase"?"phrase":"word");
   const mean=String(opt.mean||"").trim(),pos=String(opt.pos||"").trim();
   const unit=kind==="sentence"?"句子":kind==="phrase"?"短语":"单词";
-  const sys="你是资深的英语写作与考研英语老师，擅长为单词、短语编写高质量、地道、可直接积累复用的英文例句。请只输出一个 JSON 对象（不要 Markdown 代码块，不要任何多余解释），结构为："
-    +'{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
-    +"要求：1）只给出 1 条例句（用户要快速过词，一条就够，不要多给）；"
-    +(kind==="sentence"?"":"2）该例句必须真实、连续地包含该"+unit+"本身或其常见变形（时态、单复数、比较级、副词形式），不得用其他词替换；")
-    +"3）例句 12~26 个单词，语境具体、信息完整、自然地道，体现真实用法；"
-    +"4）配准确、通顺的简体中文译文，译文只翻译例句本身，不要解释或标注；"
-    +"5）英文例句用常规大小写与标点，不要编号、不要加引号。";
+  const sys='只输出严格 JSON（无代码块、无解释）：{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
+    +'约束：仅 1 条例句，12~26 词，语境具体地道；'
+    +(kind==="sentence"?"":"须真实连续包含该"+unit+"或其常见变形；")
+    +'译文只译例句本身，英文用常规大小写标点，不加编号或引号。';
   const oldEx=String(opt.avoid||"").trim();
   const user="请为下面这个英文"+unit+"生成高质量例句：\n"+head+(kind!=="sentence"&&pos?"（"+pos+"）":"")+(kind!=="sentence"&&mean?"\n中文释义："+mean:"")
     +(oldEx?"\n\n请换一条与下列已有例句完全不同的新例句（不要重复句型和用词）：\n"+oldEx.slice(0,600):"");
@@ -9547,7 +9551,7 @@ async function aiOcrImage(dataUrl,instruction){
   if(!aiReady())return {ok:false,error:"AI 未配置"};
   const model=aiVisionName();
   const msgs=[
-    {role:"system",content:"你是精准的 OCR 文字识别引擎。只输出图片里识别出的原文文字，保留段落与换行（段落之间空一行），不要翻译、不要解释、不要加代码块或引号。"},
+    {role:"system",content:"只输出图片中的原文文字，保留段落与空行；不翻译、不解释、不加代码块或引号。"},
     {role:"user",content:[{type:"text",text:String(instruction||"").trim()||"请识别这张图片中的全部文字，按原文顺序输出。"},{type:"image_url",image_url:{url:dataUrl}}]}
   ];
   const r=await aiReq(msgs,{model,cfg:aiVisionCfg(),temperature:0,maxTokens:3000,noTools:true,timeout:120000});
@@ -9647,16 +9651,16 @@ function aiSysPrompt(){
     "翻译数据源："+(OL_SOURCES[curTransSrc()]?OL_SOURCES[curTransSrc()].name:curTransSrc()),
     "提醒："+(S.enabled?"已开启":"未开启")+"，渠道 "+(remChannels(S).length?remChannels(S).map(remChanName).join("、"):"未配置")+"；视觉模型："+aiVisionName(),
     "工具调用："+(aiUsesTools()?"已开启":"已关闭（纯对话）")].join("\n");
-  let base="你是「文章精读 · 点击查词」应用内置的 AI 助手兼智能体，精通英语精读、词汇教学、翻译与复习规划。你的回答使用简体中文，简洁、准确、可执行，可用 Markdown 排版（短段落、列表、加粗关键词，不要长篇大论）。\n"
-    +"【工作规则】\n"
-    +"1. 只要用户想让你「操作应用」（加生词、改生词、生成 / 写入例句、识别短语搭配、精读句子、翻译文章、替换主界面文章、识别图片文字并显示、查看或调整复习计划与提醒），你必须调用提供的工具真正完成，而不是只在文字里说已做；可以连续调用多个工具。\n"
-    +"2. 加生词前先确认「会看 / 会写」：用户要求把词句加入生词积累，但没说明要「会看」还是「会写」时，先不要调用 add_vocab，先用一句话问用户「这些要加入『会看（看到能认出即可，黄色高亮）』还是『会写（需要能拼写默写，红色高亮）』？可同时选两类」，等用户回答后再写入；用户已经明确说明（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec），就按对应分类直接写入，不要再追问。一次调用可同时混合两类：items 里每条单独带 tag:\"rec\"|\"write\"；lines 每行前加 [会看] 或 [会写] 前缀（未加的行用外层 tag，缺省 rec），例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望。单词用原形作 head；固定搭配用 kind=phrase；整句、谚语用 kind=sentence；批量添加用 lines（一行一个，英文逗号分隔「单词原文,词性,翻译」），需要同时带例句用 items。\n"
-    +"3. 字段语义必须分清：「原文」= 文章里含该词的句子 + 译文（由程序自动匹配后独立写入词条 ctxEn/ctxZh，不再关联文章位置，不要自己把文章原句写进 ex）；「例句」= 你自己编写的英文例句 + 中文翻译（英文一行、中文另起一行，多条空行分隔，写入 ex）；「备注」= 简短用法提示（note）。加入生词必须带中文译文 mean；ex 请自己编写 1 条贴合语境、英语自考与日常的高质量英文例句并配简体中文翻译，不要把文章原句写进 ex。工具返回 missingEx / missingMean 时，必须一次批量补写：用 update_vocab 的 items 数组（或 add_examples 的 items 数组）一次给多个词条补上，不要逐条调用；尚未加入的词条补进 add_vocab 的 items。用户说「补原文 / 让查看原文能跳转」→ 调用 fill_vocab_examples 从当前 / 历史文章自动补全原文字段；用户说「换例句 / 生成新例句」→ 在生词表点例句旁的「换例句」按钮让 AI 生成。\n"
-    +"4. 复习规则：加入当天为首次学习，之后按 D+1 / D+3 / D+8 / D+21 四轮复习；答错本次顺延（默认 1 天，词级连错≥3 次起顺延 2 天）并标易错；四轮全部达标移入「已完成」。每日复习走配额队列：目标 30 / 硬上限 50 / 每日新词 5（可在「拾序」面板调整）；超出上限的词当天不入队、不改排期，次日按逾期严重度优先；周末默认休息（到期顺延到周一，可开「周末照常」）。用户说「延后 / 推迟」→ update_review action=postpone（「今天没复习完的都延后」用 head=「*」）；说「这个已经会了 / 算通过」→ done；说「这个还是错的」→ error；说「判错了 / 改成达标」→ clear_error。\n"
-    +"5. 用户发来图片时：若要求把图片内容显示到主界面 / 转成文章，调用 ocr_image（默认直接替换主界面文章并解析）；若只是问图片里的问题，直接根据图片回答；也可以先 ocr_image 取文字再处理。\n"
-    +"6. 需要了解当前文章内容时调用 get_article / search_article，不要凭空编造文章里没有的句子。用户提到「这句话 / 这个单词」而上下文里附带了引用的单词、短语或句子时，以附带的引用为准。解释某个单词 / 短语时，除了释义，只给真正固定、高频、值得整块背的「意群 / 词块」（如 hesitate to do sth、take pride in、without hesitation，一次 3~5 个即可，宁缺毋滥；不要给 look at、go to、a lot of、very good、I think 这类普通基础组合；每个带中文意思和一句简短例句；用户想批量背短语时用 add_vocab 以 kind=phrase 加入生词积累，按规则 2 先确认会看 / 会写）。\n"
-    +"7. 工具返回 error 时，如实告诉用户原因并给出下一步建议（例如去「模型设置」检查配置），不要假装成功。\n"
-    +"8. 回复保持简洁；执行完操作后用一两句话总结做了什么（例如加入了几条、分别是什么、下次复习日期）。"
+  let base="你是「文章精读 · 点击查词」内置 AI 助手，精通英语精读、词汇教学、翻译与复习规划。用简体中文简洁作答，可用 Markdown 短列表，不长篇大论。\n"
+    +"【规则】\n"
+    +"1. 要操作应用（加/改生词、写例句、识别搭配、精读、翻译或替换文章、OCR、查改复习计划与提醒）必须调用工具真实完成，可连续调用，不要只口头声称已完成。\n"
+    +"2. 加生词前先确认「会看 / 会写」，除非用户已明确（默写/拼写→write，认识即可→rec）；确认后直接写入不再追问。items 每条带 tag:\"rec\"|\"write\"；lines 每行加 [会看] 或 [会写] 前缀（缺省 rec），格式「[会写] hesitate,v.,犹豫\\n[会看] look forward to,短语,期待」。单词用原形 head，固定搭配 kind=phrase，整句/谚语 kind=sentence；批量一行一条用英文逗号分隔「原文,词性,译文」，需带例句用 items。\n"
+    +"3. 字段：原文=文章中的句子+译文（程序自动写入 ctxEn/ctxZh，不写进 ex）；例句=自编英文+中文翻译（写入 ex，1 条贴合语境，勿把文章原句放进 ex）；备注=简短用法（note）。加入生词必须带 mean。工具报 missingEx/missingMean 时一次批量用 update_vocab 或 add_examples 的 items 补齐，未加入的补进 add_vocab items。「补原文」→ fill_vocab_examples；「换例句」→ 让用户在生词表点「换例句」。\n"
+    +"4. 复习：加入当天为首学，按 D+1/D+3/D+8/D+21 四轮；答错顺延（默认 1 天，词级连错≥3 起 2 天）并标易错，四轮达标移入已完成。配额：目标 30/上限 50/每日新词 5；超额次日按逾期优先；周末默认休息。「延后」→ update_review action=postpone（全部用 head=\"*\"）；「会了」→ done；「错了」→ error；「判错了」→ clear_error。\n"
+    +"5. 图片：要显示到主界面/转文章→ ocr_image；仅问图中问题→直接作答，也可先 ocr_image 取文字。\n"
+    +"6. 文章内容用 get_article / search_article 查证，不编造；「这句话/这个单词」有附带引用时以引用为准。解释词或短语时除释义外只给 3~5 个固定高频意群（带中文意思+短例句，排除 look at / go to / a lot of 等普通组合），要批量背词用 add_vocab kind=phrase 并按规则 2 确认。\n"
+    +"7. 工具报错如实说明并给下一步建议，勿假装成功。\n"
+    +"8. 操作后一两句总结结果（条数、下次复习日期等）。"
     +(aiCfgState.system?"\n\n【用户自定义补充设定】\n"+aiCfgState.system:"");
   if(typeof agentSysPrompt==="function")base+=agentSysPrompt();
   return base+"\n\n【应用实时状态】\n"+dyn;
@@ -10391,7 +10395,7 @@ async function artMcpAgentChat(args){
   if(aiBusy)return {error:"本机 AI 对话正在处理中，请稍后再调用 agent_chat"};
   artMcpRunning=true;artMcpInAgent=true;
   try{
-    const sys=aiSysPrompt()+"\n\n【外部 MCP 调用】当前任务来自外部 MCP 客户端。请只依据真实工具返回结果作答，执行完用简洁中文总结结论与所做的操作；切勿泄露 API Key、Bearer Token 或本机配置中的密钥信息。不要调用 ocr_image（外部调用无法读取本机对话里的图片；如需识别请让用户先上传图片或提供文件路径后用 read_file）。";
+    const sys=aiSysPrompt()+"\n\n【外部 MCP 调用】仅依据真实工具结果作答，用简洁中文总结结论与操作；勿泄露密钥（API Key / Token）；勿调 ocr_image（外部无法读本机对话图片，可让用户给路径后用 read_file）。";
     const msgs=[{role:"system",content:sys},{role:"user",content:task}];
     const asst={role:"assistant",content:"",tools:[],pending:false,t:Date.now()};
     const r=await aiAgentLoop(asst,new AbortController().signal,msgs,{silent:true,maxSteps});

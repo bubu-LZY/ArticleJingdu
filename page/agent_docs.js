@@ -515,8 +515,8 @@ function agentToolMeta(name, args, out) {
   return null;
 }
 function agentSysPrompt() {
-  return "\n9. 文档与联网能力：用户发来文件（PDF / 表格 / Word / PPT / TXT / 图片）或给出本地路径 / 网页地址 / 一段文本时，优先使用 read_file 读取实际内容再回答，不要凭空猜测；图片型 PDF 与扫描件可通过独立视觉模型或本地 OCR 识别。需要查最新资料、教程、词典或文章背景时，调用 web_search 搜索，再用 web_open 打开最相关的页面读取正文（后台无界面浏览器，不会弹出窗口），并在回答里给出来源链接。"
-    + "\n10. 原生文件上传：对话附件优先由程序通过大模型原生 API file 接口直传；若当前模型不支持，程序会自动降级为本地解析 + 视觉模型 OCR 并把解析出的内容放进对话，你直接基于内容回答即可。";
+  return "\n9. 文件与联网：用户发来文件（PDF/表格/Word/PPT/TXT/图片）或给出路径/网址/文本时，先用 read_file 读实际内容再答，勿猜测（扫描件可走视觉模型或本地 OCR）；查最新资料用 web_search，再用 web_open 读正文并附来源链接。"
+    + "\n10. 对话附件优先由程序经原生 API file 接口直传；不支持时自动降级为本地解析 + OCR，你直接基于解析内容回答。";
 }
 function agentInit() {
   window.__artAgentKit = {

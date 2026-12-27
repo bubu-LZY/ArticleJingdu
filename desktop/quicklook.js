@@ -6,7 +6,8 @@
  *   （释义 / 整句翻译 / AI 补充 / ＋ 会看 / ＋ 会写），与文章精读主程序逻辑一致。
  * · 卡片里加入生词后通过 onVocabChanged 通知主窗口重新读取生词（window.__artRemoteSync），
  *   避免主窗口内存里的旧生词列表把新加入的词条覆盖掉。
- * · 窗口失焦 / Esc / 点 × 自动隐藏（不销毁，下次秒开）；配置保存在 userData/quicklook-config.json。
+ * · 悬浮条锚定在框选区域下方，不随鼠标位置漂移，也不设定时自动消失；
+ *   滚动页面 / 点击别处 / 失焦（退出选中）/ Esc / 点 × 时收起（不销毁，下次秒开）；配置保存在 userData/quicklook-config.json。
  * · state() 暴露诊断计数（触发次数、取词成功/空/异常、取词方式、最近错误），
  *   让「快捷键是否真的到达」可观测，而不是只看 register() 的返回值。
  */
@@ -31,11 +32,8 @@ const WIN_RESERVED = new Set(["Alt+Space"]);
 const MINI_W = 246;
 const MINI_H = 68;
 const MINI_H_MAX = 116;
-/* 交互时序（对齐 pot-app / Cherry Studio 划词助手）：
-   按 Alt+Q 立即弹出占位迷你条（showInactive 不抢焦点），取词完成后回填结果；
-   结果展示 5 秒无交互自动隐藏（读词期间 8 秒硬超时兜底），不会一直挂在上层 */
-const PENDING_HIDE_MS = 8000;
-const RESULT_HIDE_MS = 5000;
+/* 交互时序：按 Alt+Q（或自动划词）立即弹出占位迷你条并锚定到选区（showInactive 不抢焦点），
+   取词 / 查询完成后原地回填结果；像飞书悬浮条一样常驻，直到用户主动按 Esc 或点 × 关闭 */
 const CAPTURE_TIMEOUT_MS = 6000;
 const WIN_W = 470;
 const WIN_H = 540;
@@ -84,6 +82,9 @@ function normalizeHotkey(hk) {
 function isReservedOnWin(hk) {
   return IS_WIN && WIN_RESERVED.has(String(hk || "").trim());
 }
+
+/* 模块级触发互斥：无论多少个调用入口，同一时刻只取一次词、只弹一个悬浮窗 */
+let globalTriggerBusy = false;
 
 function createQuickLook(opts) {
   const o = opts || {};
@@ -201,43 +202,30 @@ function createQuickLook(opts) {
   let onMouseDown = null;
   let onMouseUp = null;
   let onMouseWheel = null;
-  /* 鼠标状态：拖拽选词中不弹窗（松开才算选完）；悬浮窗未获焦点时，点别处 / 滚动即消失 */
+  /* 鼠标状态：拖拽选词中不弹窗（松开才算选完）；悬浮条锚定选区，滚动/点别处/失焦即收起 */
   let mouseDownNow = false;
   function evPoint(d) {
-    const p = d && (d.endBottom || d.mousePosEnd);
+    const p = (d && (d.endBottom || d.mousePosEnd))
+      || (d && Number.isFinite(d.x) && Number.isFinite(d.y) ? { x: d.x, y: d.y } : null);
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x === -99999 || p.y === -99999) return null;
     try { return screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : p; } catch (e) { return p; }
-  }
-  function miniVisibleUnfocused() {
-    try {
-      if (!win || win.isDestroyed() || !win.isVisible()) return false;
-      if (win.isFocused()) return false;
-      return document-mini-flag();
-    } catch (e) { return false; }
   }
   /* 迷你态判定：完整卡片宽 470，迷你条 246 —— 用窗口宽度区分 */
   function isMiniWin() {
     try { const b = win.getBounds(); return b.width <= MINI_W + 4; } catch (e) { return true; }
   }
-  function miniVisibleUnfocused() {
-    try {
-      return !!(win && !win.isDestroyed() && win.isVisible() && !win.isFocused() && isMiniWin());
-    } catch (e) { return false; }
-  }
   function hideMiniOnOutside(d) {
-    if (!miniVisibleUnfocused()) return;
-    const p = evPoint(d);
-    if (!p) return;
-    let b = null;
-    try { b = win.getBounds(); } catch (e) { return; }
-    const inside = p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
-    if (!inside) hide();
+    try {
+      if (!win || win.isDestroyed() || !win.isVisible() || !isMiniWin()) return;
+      const p = evPoint(d);
+      if (!p) return;
+      const b = win.getBounds();
+      const inside = p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+      if (!inside) hide();
+    } catch (e) { }
   }
   function hideMiniOnWheel() {
-    /* 滚动页面 = 用户去看别的内容了：无论迷你条是否有焦点都收起 */
-    try {
-      if (win && !win.isDestroyed() && win.isVisible() && isMiniWin()) hide();
-    } catch (e) { }
+    try { if (win && !win.isDestroyed() && win.isVisible() && isMiniWin()) hide(); } catch (e) { }
   }
   function syncHook() {
     const c = loadCfg();
@@ -268,7 +256,7 @@ function createQuickLook(opts) {
         onAutoSelection = (data) => {
           const c2 = loadCfg();
           if (!c2.enabled || c2.triggerMode === "hotkey") return;
-          if (mouseDownNow) return; /* 拖拽选词中：还没松开，不弹窗，避免悬浮条跟着鼠标走 */
+          if (mouseDownNow || globalTriggerBusy) return; /* 拖拽选词中或已有悬浮窗在取词，不重复弹窗 */
           const t = asText(data && data.text).trim();
           if (!t) return;
           const now = Date.now();
@@ -307,7 +295,7 @@ function createQuickLook(opts) {
         try { sharedHook.off("key-down", onKeyDown); sharedHook.off("key-up", onKeyUp); } catch (e) { }
         onKeyDown = null; onKeyUp = null; downMods.clear();
       }
-      /* 全局鼠标：点击别处 / 滚动页面时收起未获焦点的迷你条（对任何触发模式都生效） */
+      /* 全局鼠标：点别处 / 滚动页面时收起未获焦点的迷你条（退出选中即收起） */
       if (!onMouseDown) {
         onMouseDown = (d) => { mouseDownNow = true; hideMiniOnOutside(d); };
         onMouseUp = () => { mouseDownNow = false; };
@@ -520,20 +508,18 @@ function createQuickLook(opts) {
   }
 
   /* ============ 卡片窗口 ============ */
-  let miniHideTimer = null;
-  function clearMiniHide() {
-    if (miniHideTimer) { clearTimeout(miniHideTimer); miniHideTimer = null; }
-  }
-  function scheduleMiniHide(delay) {
-    clearMiniHide();
-    miniHideTimer = setTimeout(() => {
-      miniHideTimer = null;
-      try { if (win && !win.isDestroyed() && win.isVisible() && !win.isFocused()) hide(); } catch (e) { }
-    }, delay || RESULT_HIDE_MS);
-    if (miniHideTimer && miniHideTimer.unref) miniHideTimer.unref();
-  }
   function ensureWin() {
     if (win && !win.isDestroyed()) return win;
+    /* 兜底：扫描全进程，确保至多存在一个 quicklook 悬浮窗，多余的立即销毁 */
+    try {
+      const others = BrowserWindow.getAllWindows().filter(w => !w.isDestroyed()
+        && String((w.webContents && w.webContents.getURL()) || "").includes("quicklook=1"));
+      if (others.length) {
+        win = others[0];
+        others.slice(1).forEach(w => { try { w.destroy(); } catch (e) { } });
+        return win;
+      }
+    } catch (e) { }
     win = new BrowserWindow({
       width: MINI_W,
       height: MINI_H,
@@ -562,12 +548,10 @@ function createQuickLook(opts) {
     });
     try { win.setAlwaysOnTop(true, "floating"); } catch (e) { }
     win.loadFile(htmlFile, { query: { quicklook: "1" } });
-    /* 点击别处（失焦）自动收起；真正退出时才销毁 */
+    /* 悬浮条不设定时自动隐藏；滚动 / 点击别处 / 失焦（退出选中）时收起 */
     win.on("blur", () => {
       try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
     });
-    /* 获得焦点（用户点了迷你条）说明用户正在看，取消自动隐藏倒计时 */
-    win.on("focus", () => clearMiniHide());
     win.on("close", (e) => {
       if (!isQuitting()) { e.preventDefault(); try { win.hide(); } catch (er) { } }
     });
@@ -590,12 +574,31 @@ function createQuickLook(opts) {
     if (wc.isLoading()) wc.once("did-finish-load", () => setTimeout(go, 80));
     else go();
   }
-  function boundsFor(pt, w, h, wa, mini) {
+  const validPt = p => !!(p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x !== -99999 && p.y !== -99999);
+  const toDip = p => {
+    try { return screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : { x: p.x, y: p.y }; }
+    catch (e) { return { x: p.x, y: p.y }; }
+  };
+  /* 选区锚点：严格按「框选区域」定位（左上角 x、末段底边 y），绝不跟随鼠标当前位置 */
+  function anchorFromSel(sel) {
+    const s = sel || lastSel;
+    if (!s) return null;
+    const st = validPt(s.startTop) ? toDip(s.startTop) : null;
+    const eb = validPt(s.endBottom) ? toDip(s.endBottom) : null;
+    const ms = validPt(s.mousePosStart) ? toDip(s.mousePosStart) : null;
+    const me = validPt(s.mousePosEnd) ? toDip(s.mousePosEnd) : null;
+    if (st && eb) return { x: Math.min(st.x, eb.x), y: Math.max(st.y, eb.y), anchored: true };
+    if (st) return { x: st.x, y: st.y + 20, anchored: true };
+    if (ms && me) return { x: Math.min(ms.x, me.x), y: Math.max(ms.y, me.y) + 18, anchored: true };
+    if (me) return { x: me.x, y: me.y + 18, anchored: true };
+    return null;
+  }
+  function boundsFor(pt, w, h, wa, mini, anchored) {
     const base = wa || { x: 0, y: 0, width: 1280, height: 800 };
     const cw = Math.min(w, Math.max(200, base.width - 16));
     const ch = Math.min(h, Math.max(64, base.height - 16));
-    let x = mini ? Math.round(pt.x + 14) : Math.round(pt.x - cw / 2);
-    let y = Math.round(pt.y + 16);
+    let x = mini ? Math.round(pt.x + (anchored ? 0 : 14)) : Math.round(pt.x - cw / 2);
+    let y = Math.round(pt.y + (anchored ? 6 : 16));
     if (x < base.x + 8) x = base.x + 8;
     if (x + cw > base.x + base.width - 8) x = base.x + base.width - 8 - cw;
     if (y + ch > base.y + base.height - 8) y = Math.max(base.y + 8, pt.y - ch - 12);
@@ -617,7 +620,7 @@ function createQuickLook(opts) {
     } catch (e) { log("expand err", e && e.message); }
   }
   /* 迷你条高度弹性：渲染侧量出正文高度后，在 MINI_H ~ MINI_H_MAX 之间伸缩窗口，
-     超出上限仍保持 MINI_H_MAX，由页面内 .qk-res 自己纵向滚动 */
+     超出上限仍保持 MINI_H_MAX，由页面内 .qk-res 自己纵向滚动；伸缩时保持已锚定的 x/y 不漂移 */
   function fitMini(contentH) {
     try {
       if (!win || win.isDestroyed() || !win.isVisible()) return;
@@ -627,22 +630,25 @@ function createQuickLook(opts) {
       const targetH = Math.max(MINI_H, Math.min(MINI_H_MAX, need + 27)); /* 2px 边框 + 6px 上边距 + 19px 下边距（含按钮） */
       if (Math.abs(targetH - b.height) < 2) return;
       const disp = screen.getDisplayNearestPoint({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
-      const b2 = boundsFor({ x: b.x, y: b.y }, MINI_W, targetH, disp.workArea, true);
-      win.setBounds({ x: b2.x, y: b2.y, width: MINI_W, height: targetH });
+      let y = b.y;
+      if (y + targetH > disp.workArea.y + disp.workArea.height - 8) {
+        y = Math.max(disp.workArea.y + 8, b.y - (targetH - b.height) - 12);
+      }
+      win.setBounds({ x: b.x, y, width: MINI_W, height: targetH });
     } catch (e) { log("fitMini err", e && e.message); }
   }
-  function showPopup(text, pt, mini, inactive, pending) {
+  function showPopup(text, pt, mini, inactive, pending, anchored) {
     try {
       ensureWin();
       const isMini = mini !== false;
       const disp = screen.getDisplayNearestPoint(pt);
-      const b = boundsFor(pt, isMini ? MINI_W : WIN_W, isMini ? MINI_H : WIN_H, disp.workArea, isMini);
+      const b = boundsFor(pt, isMini ? MINI_W : WIN_W, isMini ? MINI_H : WIN_H, disp.workArea, isMini, !!anchored);
       try { win.setBounds(b); } catch (e) { }
       try {
         /* 迷你条不抢焦点（showInactive）：源窗口焦点不被移走，UIA 才能读到选区；
-           展开完整卡片 / 手动 openPopup 时才需要真焦点 */
-        if (inactive) { win.showInactive(); if (isMini) scheduleMiniHide(pending ? PENDING_HIDE_MS : RESULT_HIDE_MS); }
-        else { win.show(); win.focus(); clearMiniHide(); }
+           展开完整卡片 / 手动 openPopup 时才需要真焦点；不设自动隐藏计时器 */
+        if (inactive) win.showInactive();
+        else { win.show(); win.focus(); }
       } catch (e) { }
       setMode(isMini ? "mini" : "full");
       send({ text: String(text == null ? "" : text), mode: isMini ? "mini" : "full", at: Date.now(), pending: !!pending, final: !pending });
@@ -652,17 +658,10 @@ function createQuickLook(opts) {
     showPopup(text, screen.getCursorScreenPoint(), true);
   }
   function openPopupAt(text, data) {
-    let pt = screen.getCursorScreenPoint();
-    try {
-      const p = data && (data.endBottom || data.mousePosEnd);
-      if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x !== -99999 && p.y !== -99999) {
-        pt = screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : pt;
-      }
-    } catch (e) { }
-    showPopup(text, pt, true);
+    const anchor = anchorFromSel(data);
+    showPopup(text, anchor || screen.getCursorScreenPoint(), true, undefined, false, !!anchor);
   }
   function hide() {
-    clearMiniHide();
     try { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); } catch (e) { }
   }
   /* 带硬超时的取词：任何一级回退卡住都不会把 busy 卡死 */
@@ -672,32 +671,37 @@ function createQuickLook(opts) {
       new Promise((res) => setTimeout(() => res(""), CAPTURE_TIMEOUT_MS))
     ]);
   }
-  /* 选区锚点：优先用选中文字末尾坐标（endBottom），读不到坐标才退回鼠标位置 */
-  function anchorFromSel() {
-    try {
-      const p = lastSel && (lastSel.endBottom || lastSel.mousePosEnd);
-      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x === -99999 || p.y === -99999) return null;
-      return screen.screenToDipPoint ? screen.screenToDipPoint({ x: p.x, y: p.y }) : p;
-    } catch (e) { return null; }
-  }
   async function trigger() {
-    /* 先秒弹占位迷你条（不抢焦点），再后台取词回填 —— 对齐 pot-app 交互 */
-    const pt = screen.getCursorScreenPoint();
+    /* 取词中重复触发直接忽略，保证同一时刻只弹一个悬浮窗、只跑一次取词 */
+    if (globalTriggerBusy) return;
+    globalTriggerBusy = true;
+    /* 先秒弹占位迷你条（不抢焦点），再后台取词回填 —— 锚定到框选区域，不跟鼠标跑 */
+    const cursorPt = screen.getCursorScreenPoint();
     stats.triggers++;
     stats.lastAt = Date.now();
     try {
       log("trigger");
-      showPopup("", pt, true, true, true);
+      /* 占位前先同步读一次选区，避免先弹在鼠标处再跳到选区 */
+      if (hook && hookStarted) {
+        try {
+          const preSel = hook.getCurrentSelection();
+          if (preSel && asText(preSel.text).trim()) lastSel = preSel;
+        } catch (e) { }
+      }
+      const preAnchor = anchorFromSel();
+      showPopup("", preAnchor || cursorPt, true, true, true, !!preAnchor);
       const text = await captureGuarded();
       if (text) stats.ok++; else stats.empty++;
-      /* 悬浮窗锚定到被选中的文字，而不是按 Alt+Q 那一刻的鼠标位置 */
-      showPopup(text || "", anchorFromSel() || pt, true, true, false);
+      const anchor = anchorFromSel();
+      showPopup(text || "", anchor || preAnchor || cursorPt, true, true, false, !!(anchor || preAnchor));
       log("trigger popup", text ? "ok len=" + text.length : "empty");
     } catch (e) {
       stats.errors++;
       stats.lastErr = String((e && e.message) || e);
       log("trigger err", stats.lastErr);
-      try { showPopup("", pt, true, true, false); } catch (er) { }
+      try { const anchor = anchorFromSel(); showPopup("", anchor || cursorPt, true, true, false, !!anchor); } catch (er) { }
+    } finally {
+      globalTriggerBusy = false;
     }
   }
 
@@ -720,11 +724,11 @@ function createQuickLook(opts) {
     });
   }
   function stop() {
-    clearMiniHide();
     if (activeHotkey) { try { globalShortcut.unregister(activeHotkey); } catch (e) { } activeHotkey = ""; }
     releaseHook();
     try { if (win && !win.isDestroyed()) { win.destroy(); } } catch (e) { }
     win = null;
+    globalTriggerBusy = false;
   }
 
   return {
