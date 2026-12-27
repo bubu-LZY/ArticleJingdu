@@ -1,5 +1,18 @@
 # 变更说明（按版本倒序）
 
+# v1.2.23 → v1.2.24
+
+## v1.2.24：联网搜索修复 + 四级搜索链（大模型自带联网 → 配置后端 → HTTP 兜底 → 本地浏览器）
+- **问题**：日志里只有 `搜索后端 searxng 失败：AggregateError（已尝试 DuckDuckGo 兜底）`——当前网络下 `searx.be` 与 `html.duckduckgo.com` 都连不上（Node 多地址连接全部失败会抛 message 为空的 `AggregateError`，日志看不出真实原因），旧逻辑兜底只有 DuckDuckGo，一起失败。
+- **新搜索顺序**（`web_search` 依次尝试，任一成功即返回）：
+  1. **大模型自带联网**：`agentSearchModel` 让当前配置的大模型用它自身的联网搜索能力检索并返回 JSON 结果；模型返回 `searched:false` / 无带链接结果即视为不支持，立刻降级。
+  2. **配置的搜索后端**：新增 **Bing**（`cn.bing.com`，免 Key、国内可直连）并设为默认；设置页「搜索后端」新增 Bing 选项；SearXNG / Tavily / Firecrawl / DuckDuckGo 保留。
+  3. **其余 HTTP 后端兜底**：Bing → DuckDuckGo → SearXNG 依次补齐（超时收紧：searxng / ddg 9 秒、bing 12 秒）。
+  4. **本地浏览器兜底**：桌面版隐藏 Chromium 窗口（`browserFetch`，走系统网络 / 代理、JS 渲染后的真实页面）打开 Bing 搜索再解析。
+- **Bing 解析**：解析 `li.b_algo` 的标题 / 链接 / 摘要，并把 `cn.bing.com/ck/a?...&u=a1<base64url>` 跳转链接还原为真实地址。
+- **日志更可读**：`AggregateError` / `ETIMEDOUT` / `ENETUNREACH` / `ENOTFOUND` 等转成中文说明（如「连接失败（ETIMEDOUT，当前网络无法直连该站点，可能需要代理）」）；降级成功记 `search-fallback`（写明谁失败、改用谁）；全部失败记 `search-fail` 并汇总每一级原因。
+- 本页在线版与桌面版同步；桌面便携版 / 安装版 exe、源码 zip 均为 1.2.24 构建。
+
 # v1.2.22 → v1.2.23
 
 ## v1.2.23：短语搭配改由 AI 生成（不再离线词典匹配）

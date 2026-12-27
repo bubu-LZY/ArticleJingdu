@@ -1682,7 +1682,7 @@ body.temp-mode #editArtBtn{display:none}
           <div class="set-card">
             <div class="set-card-t">联网搜索服务</div>
             <div class="ac-grid">
-              <div class="ac-row"><label for="setSearchProvider">搜索后端</label><select id="setSearchProvider"><option value="searxng">SearXNG（自建 / 公共实例，免费）</option><option value="tavily">Tavily（需 API Key）</option><option value="firecrawl">Firecrawl（需 API Key）</option><option value="ddg">DuckDuckGo HTML（免 Key 兜底）</option></select></div>
+              <div class="ac-row"><label for="setSearchProvider">搜索后端</label><select id="setSearchProvider"><option value="bing">Bing（免 Key，国内可直连，默认）</option><option value="searxng">SearXNG（自建 / 公共实例，免费）</option><option value="tavily">Tavily（需 API Key）</option><option value="firecrawl">Firecrawl（需 API Key）</option><option value="ddg">DuckDuckGo HTML（免 Key 兜底）</option></select></div>
               <div class="ac-row"><label for="setSearchUrl">SearXNG 实例地址 / Firecrawl 地址</label><input id="setSearchUrl" placeholder="https://searx.be" autocomplete="off" spellcheck="false"></div>
             </div>
             <div class="ac-row"><label for="setSearchKey">搜索服务 API Key（Tavily / Firecrawl 需要）</label><input id="setSearchKey" type="password" placeholder="可留空" autocomplete="off" spellcheck="false"></div>
@@ -8267,7 +8267,7 @@ function a11yDialogs(){
    · 弹窗内 AI 精读：框选句子 → 自动识别 短语搭配 / 优秀短语 / 谚语·习语 / 语法亮点 → 一键加入生词
    ===================================================================== */
 const KV_AI="art_ai_cfg_v1",KV_AICHAT="art_ai_chat_v1",KV_AIINS="art_ai_insight_v1",KV_AI_BAK="art_ai_cfg_backup_v1";
-const AI_CFG_DEF={baseUrl:"https://api.openai.com/v1",apiKey:"",model:"",vision:"",visionBase:"",visionKey:"",visionSend:true,fileApi:true,fileApiUnsupported:false,ocrLocal:false,extDocUrl:"",extDocKey:"",searchProvider:"searxng",searchUrl:"https://searx.be",searchKey:"",fetchMode:"auto",temp:0.3,maxTokens:1600,stream:true,system:"",tools:true,autoInsight:true,thinking:false};
+const AI_CFG_DEF={baseUrl:"https://api.openai.com/v1",apiKey:"",model:"",vision:"",visionBase:"",visionKey:"",visionSend:true,fileApi:true,fileApiUnsupported:false,ocrLocal:false,extDocUrl:"",extDocKey:"",searchProvider:"bing",searchUrl:"https://searx.be",searchKey:"",fetchMode:"auto",temp:0.3,maxTokens:1600,stream:true,system:"",tools:true,autoInsight:true,thinking:false};
 /* 有效配置判定：至少有自定义模型名或 API Key（默认占位 Base URL 不算） */
 function aiCfgHasContent(o){
   if(!o||typeof o!=="object"||Array.isArray(o))return false;
@@ -10033,7 +10033,7 @@ function aiCfgFromUi(){
   const so=$("#setOcrLocal");if(so)aiCfgState.ocrLocal=!!so.checked;
   const eu=$("#setExtDocUrl");if(eu)aiCfgState.extDocUrl=String(eu.value||"").trim();
   const ek=$("#setExtDocKey");if(ek)aiCfgState.extDocKey=String(ek.value||"").trim();
-  const sp=$("#setSearchProvider");if(sp)aiCfgState.searchProvider=String(sp.value||"searxng");
+  const sp=$("#setSearchProvider");if(sp)aiCfgState.searchProvider=String(sp.value||"bing");
   const su=$("#setSearchUrl");if(su)aiCfgState.searchUrl=String(su.value||"").trim();
   const sk=$("#setSearchKey");if(sk)aiCfgState.searchKey=String(sk.value||"").trim();
   const fm=$("#setFetchMode");if(fm)aiCfgState.fetchMode=String(fm.value||"auto");

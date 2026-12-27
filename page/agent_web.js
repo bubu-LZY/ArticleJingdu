@@ -1,6 +1,6 @@
 /* =====================================================================
    文章精读 · Agent 后台联网（内联进主 IIFE）
-   1) web_search：SearXNG / Tavily / Firecrawl / DuckDuckGo HTML，失败自动兜底
+   1) web_search：大模型自带联网 → 配置的搜索后端（Bing / SearXNG / Tavily / Firecrawl / DDG）→ 本地无界面浏览器，依次兜底
    2) web_open / agentWebFetch：桌面版隐藏 BrowserWindow（无界面浏览器）+ HTTP 直连兜底
       → @mozilla/readability 抽正文 → turndown 转 Markdown
    3) 设置弹窗「联网搜索」页
@@ -125,19 +125,78 @@ function agentParseSearxngHtml(html) {
   } catch (e) { }
   return out.filter(x => x.title && /^https?:\/\//.test(x.url));
 }
+/* 把底层网络错误转成人话：Node 连接多个地址全部失败时抛 AggregateError（message 为空），直接打日志只剩一个 "AggregateError" */
+function agentErrText(e) {
+  const msg = String((e && e.message) || "").trim();
+  const name = String((e && e.name) || "");
+  const code = String((e && e.code) || "");
+  if (/ENOTFOUND|EAI_AGAIN/.test(code)) return "域名解析失败（" + code + "）";
+  if (name === "AggregateError" || /ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|ECONNREFUSED|ECONNRESET|EPIPE/.test(code)) {
+    return "连接失败（" + (code || "ETIMEDOUT") + "，当前网络无法直连该站点，可能需要代理）";
+  }
+  if (msg) return msg;
+  if (name) return name + (code ? "（" + code + "）" : "");
+  return String(e || "未知错误");
+}
 async function agentSearchDdg(query, limit) {
   const u = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query);
-  const r = await agentHttpGet(u, 18000);
+  const r = await agentHttpGet(u, 9000);
   if (r && !r.error && r.status >= 200 && r.status < 300) {
     const arr = agentParseDdgHtml(r.text);
     if (arr.length) return { ok: true, engine: "ddg", query, results: arr.slice(0, limit || 8) };
   }
   return { error: String((r && r.error) || "DuckDuckGo 没有返回结果") };
 }
+/* Bing 结果里的跳转链接（cn.bing.com/ck/a?...&u=a1<base64url>）还原成真实地址 */
+function agentBingRealUrl(href) {
+  let url = String(href || "").trim();
+  try {
+    if (/bing\.com\/ck\/a/i.test(url)) {
+      const m = /[?&]u=a1([^&]+)/.exec(url);
+      if (m) {
+        let b = decodeURIComponent(m[1]).replace(/-/g, "+").replace(/_/g, "/");
+        while (b.length % 4) b += "=";
+        const raw = (typeof atob === "function") ? atob(b) : "";
+        if (raw) {
+          try {
+            const bytes = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+            url = (typeof TextDecoder === "function") ? new TextDecoder("utf-8").decode(bytes) : raw;
+          } catch (e) { url = raw; }
+        }
+      }
+    }
+  } catch (e) { }
+  return url;
+}
+function agentParseBingHtml(html) {
+  const out = [];
+  try {
+    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+    doc.querySelectorAll("li.b_algo").forEach(li => {
+      const a = li.querySelector("h2 a[href]");
+      if (!a) return;
+      const url = agentBingRealUrl(a.getAttribute("href"));
+      const sn = li.querySelector(".b_caption p, .b_lineclamp2, .b_lineclamp3, .b_algoSlug, .b_caption .b_snippet, p");
+      out.push({ title: String(a.textContent || "").replace(/\s+/g, " ").trim(), url, snippet: String((sn && sn.textContent) || "").replace(/\s+/g, " ").trim() });
+    });
+  } catch (e) { }
+  return out.filter(x => x.title && /^https?:\/\//.test(x.url));
+}
+async function agentSearchBing(query, limit) {
+  const u = "https://cn.bing.com/search?q=" + encodeURIComponent(query) + "&setlang=zh-Hans&cc=CN&count=" + Math.max(10, Math.min(30, (limit || 8) + 4));
+  const r = await agentHttpGet(u, 12000);
+  if (r && !r.error && r.status >= 200 && r.status < 300) {
+    const arr = agentParseBingHtml(r.text);
+    if (arr.length) return { ok: true, engine: "bing", query, results: arr.slice(0, limit || 8) };
+    return { error: "Bing 页面里没有解析到结果（可能被要求验证）" };
+  }
+  return { error: String((r && r.error) || ("Bing 返回 HTTP " + (r && r.status))) };
+}
 async function agentSearchSearxng(query, limit) {
   const base = String(aiCfgState.searchUrl || "https://searx.be").trim().replace(/\/+$/, "");
   const u = base + "/search?q=" + encodeURIComponent(query) + "&format=json&language=zh-CN";
-  const r = await agentHttpGet(u, 18000);
+  const r = await agentHttpGet(u, 9000);
   if (r && !r.error && r.status >= 200 && r.status < 300) {
     try {
       const j = JSON.parse(String(r.text || "{}"));
@@ -174,23 +233,78 @@ async function agentSearchFirecrawl(query, limit) {
   }
   throw new Error(String((r && r.error) || ("Firecrawl 返回 HTTP " + (r && r.status))));
 }
+/* ① 大模型自带联网能力：让模型用它自身的联网 / 搜索能力检索，返回 JSON 结果；模型不会联网时返回 searched:false */
+function agentModelSearchPrompt(q, limit) {
+  return "请使用你自身的联网搜索能力（真实检索，不要凭记忆编造）搜索下面的关键词，返回真实存在的网页结果。\n关键词：" + q
+    + "\n要求：\n1) 最多 " + limit + " 条，按相关性从高到低排序；\n2) 只输出 JSON，不要解释、不要 Markdown 代码块：{\"searched\":true,\"results\":[{\"title\":\"网页标题\",\"url\":\"https://...\",\"snippet\":\"一两句摘要\"}]}；\n3) 如果你当前无法联网检索，不要编造链接，直接返回 {\"searched\":false,\"results\":[]}。";
+}
+async function agentSearchModel(query, limit) {
+  if (typeof aiReady !== "function" || !aiReady()) return { error: "未配置大模型" };
+  if (typeof aiReq !== "function") return { error: "当前环境不支持大模型请求" };
+  const lim = Math.max(1, Math.min(12, limit || 8));
+  let r = null;
+  try {
+    r = await aiReq([
+      { role: "system", content: "你是联网搜索助手：优先调用你自身的联网搜索能力获取最新网页结果，严格按用户要求的 JSON 输出，绝不编造不存在的链接。" },
+      { role: "user", content: agentModelSearchPrompt(query, lim) }
+    ], { temperature: 0.1, maxTokens: 1400, noTools: true, timeout: 45000 });
+  } catch (e) { return { error: "大模型联网搜索异常：" + agentErrText(e) }; }
+  if (!r || !r.ok) return { error: "大模型联网搜索失败：" + String((r && r.error) || "未知错误") };
+  const txt = String(r.content || "").trim();
+  if (!txt) return { error: "大模型没有返回内容" };
+  let j = null;
+  try { j = JSON.parse(txt); } catch (e) { }
+  if (!j) { const m = /\{[\s\S]*\}/.exec(txt); if (m) { try { j = JSON.parse(m[0]); } catch (e) { } } }
+  if (!j && typeof aiJsonParse === "function") { try { j = aiJsonParse(txt, ["results"]); } catch (e) { } }
+  if (!j || typeof j !== "object") return { error: "大模型没有返回可解析的搜索结果" };
+  if (j.searched === false) return { error: "当前模型 / 接口不支持自带联网搜索" };
+  const arr = (Array.isArray(j.results) ? j.results : []).map(x => ({
+    title: String((x && x.title) || "").replace(/\s+/g, " ").trim(),
+    url: String((x && x.url) || "").trim(),
+    snippet: String((x && (x.snippet || x.content || x.summary)) || "").replace(/\s+/g, " ").trim()
+  })).filter(x => x.title && /^https?:\/\//.test(x.url));
+  if (!arr.length) return { error: "大模型没有返回带链接的搜索结果" };
+  return { ok: true, engine: "model", query, results: arr.slice(0, lim) };
+}
+/* ④ 本地浏览器兜底：桌面版隐藏 Chromium 窗口（走系统网络 / 代理，JS 渲染后的真实页面）打开 Bing 搜索再解析 */
+async function agentSearchBrowser(query, limit) {
+  const lim = limit || 8;
+  const d = agentDesktop();
+  if (!d || typeof d.browserFetch !== "function") return { error: "当前不是桌面版，无法用本地浏览器兜底" };
+  const u = "https://cn.bing.com/search?q=" + encodeURIComponent(query) + "&setlang=zh-Hans&cc=CN";
+  const r = await agentBrowserFetch(u, 22000);
+  if (r && !r.error && r.html) {
+    const arr = agentParseBingHtml(r.html);
+    if (arr.length) return { ok: true, engine: "browser", query, results: arr.slice(0, lim) };
+    return { error: "本地浏览器打开 Bing 没有解析到结果" };
+  }
+  return { error: "本地浏览器抓取失败：" + String((r && r.error) || "未知原因") };
+}
 async function agentWebSearch(query, opts) {
   opts = opts || {};
   const q = String(query || "").trim();
   if (!q) return { error: "搜索关键词不能为空" };
-  const prov = String(aiCfgState.searchProvider || "searxng");
-  const fn = { searxng: agentSearchSearxng, tavily: agentSearchTavily, firecrawl: agentSearchFirecrawl, ddg: agentSearchDdg }[prov] || agentSearchDdg;
-  let err = "";
-  try {
-    const r = await fn(q, opts.limit || 8);
-    if (r && r.ok) return r;
-    err = String((r && r.error) || "没有搜索结果");
-  } catch (e) { err = String((e && e.message) || e); }
-  try { appLog("联网搜索", "搜索后端 " + prov + " 失败：" + err.slice(0, 180) + "（已尝试 DuckDuckGo 兜底）", { source: "联网搜索", code: "search-fail" }); } catch (e) { }
-  if (prov !== "ddg") {
-    try { return await agentSearchDdg(q, opts.limit || 8); } catch (e2) { }
+  const prov = String(aiCfgState.searchProvider || "bing");
+  const FNS = { model: agentSearchModel, bing: agentSearchBing, searxng: agentSearchSearxng, tavily: agentSearchTavily, firecrawl: agentSearchFirecrawl, ddg: agentSearchDdg, browser: agentSearchBrowser };
+  const NAMES = { model: "大模型自带联网", bing: "Bing", searxng: "SearXNG", tavily: "Tavily", firecrawl: "Firecrawl", ddg: "DuckDuckGo", browser: "本地浏览器" };
+  /* 依次尝试：① 大模型自带联网 → ② 用户配置的搜索后端 → ③ 其余 HTTP 后端兜底（bing / ddg / searxng）→ ④ 本地无界面浏览器兜底 */
+  const order = ["model", prov];
+  ["bing", "ddg", "searxng"].forEach(p => { if (order.indexOf(p) < 0) order.push(p); });
+  order.push("browser");
+  const fails = [];
+  for (let i = 0; i < order.length; i++) {
+    const p = order[i], fn = FNS[p];
+    try {
+      const r = await fn(q, opts.limit || 8);
+      if (r && r.ok) {
+        if (i > 0) { try { appLog("联网搜索", "前序搜索方式不可用（" + fails.join("；").slice(0, 160) + "），已自动改用 " + (NAMES[p] || p), { source: "联网搜索", code: "search-fallback" }); } catch (e) { } }
+        return r;
+      }
+      fails.push((NAMES[p] || p) + "：" + String((r && r.error) || "没有搜索结果"));
+    } catch (e) { fails.push((NAMES[p] || p) + "：" + agentErrText(e)); }
   }
-  return { error: "联网搜索暂时不可用（详细原因已记录到「日志」）" };
+  try { appLog("联网搜索", "联网搜索全部方式失败（" + order.map(p => NAMES[p] || p).join(" / ") + "）：" + fails.join("；").slice(0, 300), { source: "联网搜索", code: "search-fail" }); } catch (e) { }
+  return { error: "联网搜索暂时不可用（已依次尝试 " + order.map(p => NAMES[p] || p).join(" / ") + "，详细原因已记录到「日志」）" };
 }
 async function agentWebTool(name, args) {
   args = args && typeof args === "object" ? args : {};
@@ -206,7 +320,7 @@ AI_TOOLS.push({
   type: "function",
   function: {
     name: "web_search",
-    description: "通过后台联网搜索查询资料（可配置 SearXNG / Tavily / Firecrawl / DuckDuckGo），返回标题、链接与摘要。用户问最新信息、不会的知识点、文章背景、外部资料时调用；搜到后用 web_open 读正文。",
+    description: "通过后台联网搜索查询资料（优先用大模型自带联网能力，其次当前搜索后端（默认 Bing），最后本地无界面浏览器兜底），返回标题、链接与摘要。用户问最新信息、不会的知识点、文章背景、外部资料时调用；搜到后用 web_open 读正文。",
     parameters: {
       type: "object",
       properties: {
@@ -235,7 +349,7 @@ AI_TOOLS.push({
 
 /* ===== 设置弹窗「联网搜索」页 ===== */
 function renderSetWeb() {
-  const sp = $("#setSearchProvider"); if (sp && document.activeElement !== sp) sp.value = aiCfgState.searchProvider || "searxng";
+  const sp = $("#setSearchProvider"); if (sp && document.activeElement !== sp) sp.value = aiCfgState.searchProvider || "bing";
   const su = $("#setSearchUrl"); if (su && document.activeElement !== su) su.value = aiCfgState.searchUrl || "";
   const sk = $("#setSearchKey"); if (sk && document.activeElement !== sk) sk.value = aiCfgState.searchKey || "";
   const fm = $("#setFetchMode"); if (fm && document.activeElement !== fm) fm.value = aiCfgState.fetchMode || "auto";
@@ -246,7 +360,7 @@ function renderSetWeb() {
     st.innerHTML = (hasBrowser
       ? '<span class="ql-dot on"></span><span>后台无界面浏览器已就绪（桌面版内置 Chromium 隐藏窗口，不弹前台界面）。</span>'
       : '<span class="ql-dot off"></span><span>当前是浏览器页面：后台隐藏浏览器仅在桌面版可用，联网搜索由桌面端代发。</span>')
-      + '<br><span class="set-hint">当前搜索后端：<b>' + esc(String(aiCfgState.searchProvider || "searxng")) + '</b>；抓取模式：<b>' + esc(String(aiCfgState.fetchMode || "auto")) + '</b></span>';
+      + '<br><span class="set-hint">当前搜索后端：<b>' + esc(String(aiCfgState.searchProvider || "bing")) + '</b>；抓取模式：<b>' + esc(String(aiCfgState.fetchMode || "auto")) + '</b>；搜索顺序：① 大模型自带联网 → ② 当前搜索后端 → ③ Bing / DuckDuckGo / SearXNG → ④ 本地无界面浏览器兜底。</span>';
   }
 }
 function agentWebBind() {
