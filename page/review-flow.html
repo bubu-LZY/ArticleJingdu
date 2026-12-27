@@ -3,73 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>记忆复习逻辑 · 流程图 — 文章精读</title>
+<title>记忆复习逻辑 · 流程图（draw.io）— 文章精读</title>
 <style>
-:root{
-  --bg:#f4f1ea;--surface:#fffdf9;--surface-2:#faf7f1;--surface-3:#efeae0;
-  --ink:#1f1d19;--ink-2:#3d3830;--muted:#6b6457;
-  --line:#e3ddd1;--line-2:#cfc7b8;
-  --accent:#a8412c;--accent-soft:#f7e9e3;
-  --ok:#1f6b2c;--ok-bg:#edf7ea;--ok-line:#9fd3a8;
-  --warn:#8a5a00;--warn-bg:#fdf1d8;--warn-line:#e8c98a;
-  --danger:#a3140b;--danger-bg:#ffe9e6;--danger-line:#f0aaa4;
-  --info:#2b5a8c;--info-bg:#eaf2fa;--info-line:#a9c6e3;
-}
+:root{--bg:#f4f1ea;--surface:#fffdf9;--ink:#1f1d19;--muted:#6b6457;--line:#e3ddd1;--accent:#a8412c;--accent-soft:#f7e9e3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Han Serif SC","Noto Serif SC",Georgia,"Microsoft YaHei",serif;line-height:1.65}
-.wrap{max-width:960px;margin:0 auto;padding:36px 20px 64px}
-header h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
-header .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 26px}
-.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Han Serif SC","Noto Serif SC",Georgia,"Microsoft YaHei",serif;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:34px 18px 60px}
+header h1{font-size:25px;margin:0 0 6px}
+header .sub{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}
+.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
 .badge.accent{background:var(--accent-soft);border-color:#e5b8ac;color:var(--accent)}
-section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:26px;box-shadow:0 1px 3px rgba(60,48,30,.06)}
-section h2{font-size:18px;margin:0 0 4px;padding-left:10px;border-left:4px solid var(--accent)}
-section .desc{color:var(--muted);font-size:13px;margin:0 0 16px;padding-left:14px}
-/* 流程块 */
-.flow{display:flex;flex-direction:column;gap:0}
-.frow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
-.node{border:1.5px solid var(--line-2);background:var(--surface-2);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;position:relative}
-.node small{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:2px}
-.node.accent{border-color:#d9a08f;background:var(--accent-soft);color:var(--accent)}
-.node.ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
-.node.warn{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}
-.node.danger{border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger)}
-.node.info{border-color:var(--info-line);background:var(--info-bg);color:var(--info)}
-.arrow{align-self:center;color:var(--muted);font-size:15px;padding:0 8px;font-family:system-ui,sans-serif;white-space:nowrap}
-.arrow small{display:block;font-size:10.5px;color:var(--muted);font-weight:400;text-align:center}
-/* 分支行 */
-.branch{border:1px dashed var(--line-2);border-radius:10px;padding:10px 14px;margin:10px 0 0 18px;background:var(--surface-2);font-size:13px;color:var(--ink-2)}
-.branch b{color:var(--ink)}
-.branch .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
-.tag.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
-.tag.danger{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-line)}
-.tag.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
-.tag.info{background:var(--info-bg);color:var(--info);border:1px solid var(--info-line)}
-/* 队列优先级表 */
-.pri{list-style:none;margin:0;padding:0;counter-reset:pri}
-.pri li{counter-increment:pri;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
-.pri li:last-child{border-bottom:none}
-.pri li::before{content:"P" counter(pri);flex:none;width:34px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-weight:800;font-size:13px;font-family:system-ui,sans-serif;background:var(--accent-soft);color:var(--accent);border:1px solid #e5b8ac}
-.pri li.p-ok::before{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
-.pri li.p-info::before{background:var(--info-bg);color:var(--info);border-color:var(--info-line)}
-.pri li.p-warn::before{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
-.pri .t{font-weight:700;font-size:14px}
-.pri .d{color:var(--muted);font-size:12.5px;margin-top:1px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-th{background:var(--surface-3);font-size:12.5px;color:var(--ink-2)}
+section{margin-bottom:26px}
+section h2{font-size:17px;margin:0 0 4px;padding-left:10px;border-left:4px solid var(--accent)}
+section .desc{color:var(--muted);font-size:12.5px;margin:0 0 10px;padding-left:14px}
+.canvas{background:#fff;border:1px solid #d0cac0;border-radius:6px;box-shadow:0 1px 4px rgba(60,48,30,.10);margin:0 auto;padding:6px}
+.canvas svg{display:block;width:100%;height:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;background:var(--surface)}
+th{background:#efeae0;font-size:12.5px;color:var(--ink)}
 td b{color:var(--accent)}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
 a{color:var(--accent)}
-@media(max-width:640px){.frow{flex-direction:column}.arrow{transform:rotate(90deg);align-self:flex-start;padding:2px 0 2px 18px}.arrow small{display:inline}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>记忆复习逻辑 · 流程图</h1>
-  <div class="sub">文章精读（ArticleJingdu）v1.2.22 复习引擎 —— 固定间隔四轮毕业制 + 每日配额队列</div>
+  <div class="sub">文章精读（ArticleJingdu）v1.2.22 复习引擎 —— 固定间隔四轮毕业制 + 每日配额队列（draw.io 绘制，可编辑源文件：<a href="review-flow.drawio" download>review-flow.drawio</a>）</div>
   <div class="badges">
     <span class="badge accent">间隔 D+1 / D+3 / D+8 / D+21</span>
     <span class="badge">每日目标 30 · 硬上限 50</span>
@@ -80,94 +42,231 @@ a{color:var(--accent)}
 </header>
 
 <section>
-  <h2>一、单词生命周期（四轮毕业制）</h2>
-  <p class="desc">加入当天为首次学习，之后按固定间隔四轮复习；四轮全部达标自动移入「已完成」表。</p>
-  <div class="flow">
-    <div class="frow">
-      <div class="node">加入生词<small>首学日 = 当天</small></div>
-      <div class="arrow">→<small>+1 天</small></div>
-      <div class="node">D+1<small>首轮复习</small></div>
-      <div class="arrow">✓<small>答对</small></div>
-      <div class="arrow">→<small>+2 天</small></div>
-      <div class="node">D+3<small>第二轮</small></div>
-      <div class="arrow">✓<small>答对</small></div>
-      <div class="arrow">→<small>+5 天</small></div>
-      <div class="node">D+8<small>第三轮</small></div>
-      <div class="arrow">✓<small>答对</small></div>
-      <div class="arrow">→<small>+13 天</small></div>
-      <div class="node">D+21<small>第四轮</small></div>
-      <div class="arrow">✓<small>答对</small></div>
-      <div class="node ok">已完成 ✓<small>移出复习队列</small></div>
-    </div>
-    <div class="branch">
-      <span class="tag danger">答错（任一轮）</span><b>顺延循环：</b>本轮 due 延后 → 后面所有未完成轮次（D+3 / D+8 / D+21）<b>统一顺延同样天数</b>，整个排期跟着最新日期走；下次到期再考，直到本轮答对才进入下一轮。
-      <br><span class="tag warn">连错 ≥ 3 次</span>顺延天数翻倍：<b>1 天 → 2 天</b>（给记忆重整留出时间）；一旦答对，连续错误计数立即清零。
-      <br><span class="tag info">周末归一化</span>任何新算出的到期日若落在<b>周六 / 周日</b>，自动顺延到<b>周一</b>（默认周末休息；可在拾序面板开「周末照常复习」关闭该行为）。
-    </div>
-  </div>
+  <h2>图一 · 单词记忆生命周期与判定循环</h2>
+  <p class="desc">加入 → 四轮固定间隔复习 → 全部达标毕业；任一轮答错触发顺延循环（连错 ≥3 次顺延 2 天），到期日遇周末自动归一到周一。</p>
+  <div class="canvas" style="max-width:930px"><svg viewBox="0 0 930 690" xmlns="http://www.w3.org/2000/svg" role="img">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d3d3d"/></marker></defs>
+<rect width="930" height="690" fill="#ffffff"/>
+<polyline points="430,64 430,96" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="530,134 640,134" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="430,172 430,212" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="430,276 430,310" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="430,386 430,420" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="430,484 430,516" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="430,588 430,616" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="380,552 250,552 250,232 320,232" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="480,348 560,348" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="650,386 650,420" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="740,348 775,348 775,442 760,442" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="650,464 650,479 675,479 675,502" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="825,464 825,487 705,487 705,502" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="545,531 295,531 295,256 320,256" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="655,284 655,297 650,297 650,310" fill="none" stroke="#3d3d3d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+
+<text x="545" y="126.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否</text>
+<text x="438" y="196.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是</text>
+
+<text x="438" y="407.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是</text>
+
+<text x="438" y="606.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否（毕业）</text>
+<text x="232" y="400.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是 → 下一轮</text>
+<text x="510" y="340.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否</text>
+<text x="658" y="407.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是</text>
+<text x="748" y="340.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否</text>
+
+
+<text x="300" y="396.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">次日到期再考</text>
+
+<rect x="320" y="20" width="220" height="44" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="430" y="46.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">加入生词（首学）</tspan>
+</text>
+<polygon points="430,96 530,134 430,172 330,134" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="430" y="129.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">今天有到期</tspan>
+<tspan x="430" dy="17">待复习轮次？</tspan>
+</text>
+<rect x="640" y="112" width="170" height="44" rx="8" fill="#f5f5f5" stroke="#999999" stroke-width="1.6"/>
+<text x="725" y="138.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="725" dy="0">无到期 · 休息</tspan>
+</text>
+<rect x="320" y="212" width="220" height="64" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="430" y="239.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">复习当前轮次</tspan>
+<tspan x="430" dy="17">（D+1 → D+3 → D+8 → D+21）</tspan>
+</text>
+<polygon points="430,310 480,348 430,386 380,348" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="430" y="352.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">答对？</tspan>
+</text>
+<rect x="530" y="232" width="250" height="52" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="655" y="253.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="655" dy="0">Ctrl+X / 点「忘记了」</tspan>
+<tspan x="655" dy="17">= 判错并展示正确答案</tspan>
+</text>
+<polygon points="650,310 740,348 650,386 560,348" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="650" y="352.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="650" dy="0">连错 streak ≥ 3 次？</tspan>
+</text>
+<rect x="580" y="420" width="140" height="44" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="650" y="446.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="650" dy="0">顺延 2 天</tspan>
+</text>
+<rect x="760" y="420" width="130" height="44" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="825" y="446.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="825" dy="0">顺延 1 天</tspan>
+</text>
+<rect x="545" y="502" width="290" height="58" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="690" y="526.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="690" dy="0">本轮 + 后续轮次统一顺延（级联）</tspan>
+<tspan x="690" dy="17">标记「易错」；会话内错题重来一次</tspan>
+</text>
+<rect x="320" y="420" width="220" height="64" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="430" y="447.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">streak 清零；本轮达标</tspan>
+<tspan x="430" dy="17">下一轮 due = 今天+间隔差（只推不拉）</tspan>
+</text>
+<polygon points="430,516 480,552 430,588 380,552" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="430" y="547.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">还有未</tspan>
+<tspan x="430" dy="17">完成轮次？</tspan>
+</text>
+<rect x="320" y="616" width="220" height="44" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="430" y="642.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="430" dy="0">已完成 ✓ 移入「已完成」表</tspan>
+</text>
+<rect x="40" y="420" width="240" height="64" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="160" y="439.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="160" dy="0">到期日遇周六 / 周日</tspan>
+<tspan x="160" dy="17">→ 自动顺延至周一</tspan>
+<tspan x="160" dy="17">（默认周末休息，可开「周末照常」）</tspan>
+</text>
+</svg></div>
 </section>
 
 <section>
-  <h2>二、单次判定流程（快速复习卡）</h2>
-  <p class="desc">填写中不做自动判定；核对答案后由你决定对错。Ctrl+X 与「忘记了」等同于声明答错并展示正确答案。</p>
-  <div class="flow">
-    <div class="frow">
-      <div class="node">看英文写中文<small>第一轮（无释义的词跳过）</small></div>
-      <div class="arrow">→<small>整轮完成后</small></div>
-      <div class="node">看中文写英文<small>第二轮 · 答对即完成本张</small></div>
-    </div>
-    <div class="branch">
-      <span class="tag ok">✓ 答对</span>连续错误计数 <b>streak 清零</b> → 下一轮 due = 「今天 + 两轮间隔」<b>只推不拉</b>（提前做完不会把排期拉早）；四轮全达标 → 移入「已完成」。
-    </div>
-    <div class="branch">
-      <span class="tag danger">✗ 答错 / Ctrl+X / 忘记了</span>先展示正确答案（词性 + 英美发音 + 例句与翻译）→ streak +1 →
-      顺延天数 = <b>streak≥3 ? 2 天 : 1 天</b> → 本轮与后续轮次统一顺延 → 标记「易错」→ 卡片排到本轮最后的<b>错题队列</b>单独打乱重来。
-    </div>
-    <div class="branch">
-      <span class="tag info">会话规则</span>整个复习会话（两轮）内<b>每张卡最多重来一次</b>；中文错 + 英文错也只按一次易错流程处理（不重复延期、统计只算一次）。误判可点「不需要加入易错」当场撤销，或用「← 返回上一题」改判。
-    </div>
-  </div>
+  <h2>图二 · 每日配额队列构造</h2>
+  <p class="desc">每天打开快速复习时按 P0 → P3 优先级构造当日队列：先还债（错题 / 逾期插队），再按限额进新词，不足目标补抽查，超过硬上限截断顺延。</p>
+  <div class="canvas" style="max-width:860px"><svg viewBox="0 0 860 910" xmlns="http://www.w3.org/2000/svg" role="img">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3d3d3d"/></marker></defs>
+<rect width="860" height="910" fill="#ffffff"/>
+<polyline points="330,64 330,92" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,136 330,164" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,220 330,248" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,304 330,332" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,376 330,404" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="415,440 530,440" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="675,472 675,496 360,496 360,516" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,476 330,496 300,496 300,516" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,572 330,604" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="415,640 530,640" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="675,672 675,790 360,790 360,812" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,676 330,708" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="415,744 530,744" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="675,772 675,796 300,796 300,812" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="330,780 330,812" fill="none" stroke="#3d3d3d" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="520,844 460,844" fill="none" stroke="#3d3d3d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+
+
+
+
+
+<text x="442" y="432.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是（有压力）</text>
+
+<text x="338" y="490.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否（有富余）</text>
+
+<text x="432" y="632.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是</text>
+
+<text x="338" y="696.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否</text>
+<text x="432" y="736.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">是</text>
+
+<text x="338" y="800.0" font-size="11.5" font-weight="700" fill="#8a5a00" stroke="#fffdf9" stroke-width="4" paint-order="stroke" text-anchor="start">否</text>
+
+<rect x="200" y="20" width="260" height="44" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="330" y="46.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">打开快速复习（今天）</tspan>
+</text>
+<rect x="200" y="92" width="260" height="44" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="330" y="118.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">收集今日到期词（含逾期）</tspan>
+</text>
+<rect x="200" y="164" width="260" height="56" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="330" y="187.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">P0 错题回炉</tspan>
+<tspan x="330" dy="17">昨日及之前答错、今日到期 —— 必进</tspan>
+</text>
+<rect x="200" y="248" width="260" height="56" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="330" y="271.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">P1 逾期插队</tspan>
+<tspan x="330" dy="17">逾期天数 &gt; 1.5 × 间隔 —— 强制入选</tspan>
+</text>
+<rect x="200" y="332" width="260" height="44" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="330" y="358.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">P2 未首学新词（按首学日从旧到新）</tspan>
+</text>
+<polygon points="330,404 415,440 330,476 245,440" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="330" y="435.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">到期总数 &gt;</tspan>
+<tspan x="330" dy="17">目标 30？</tspan>
+</text>
+<rect x="530" y="408" width="290" height="64" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="675" y="435.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="675" dy="0">新词限额：每日 ≤ 5 个（可设 0~10）</tspan>
+<tspan x="675" dy="17">超额新词当天不入队，明天再排</tspan>
+</text>
+<rect x="200" y="516" width="260" height="56" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.6"/>
+<text x="330" y="539.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">其余到期词</tspan>
+<tspan x="330" dy="17">按「逾期天数 ÷ 间隔」严重度排序</tspan>
+</text>
+<polygon points="330,604 415,640 330,676 245,640" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="330" y="635.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">队列 &lt;</tspan>
+<tspan x="330" dy="17">目标 30？</tspan>
+</text>
+<rect x="530" y="608" width="290" height="64" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6"/>
+<text x="675" y="627.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="675" dy="0">P3 旧词抽查 3~5 张（人工路径）：</tspan>
+<tspan x="675" dy="17">答对提前达标（只推不拉）</tspan>
+<tspan x="675" dy="17">答错仅标易错、不改排期</tspan>
+</text>
+<polygon points="330,708 415,744 330,780 245,744" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.6"/>
+<text x="330" y="739.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">队列 &gt;</tspan>
+<tspan x="330" dy="17">硬上限 50？</tspan>
+</text>
+<rect x="530" y="716" width="290" height="56" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.6"/>
+<text x="675" y="739.8" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="675" dy="0">截断：取最紧急 50 张</tspan>
+<tspan x="675" dy="17">多余的不入队、不改 due，次日优先</tspan>
+</text>
+<rect x="200" y="812" width="260" height="64" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.6"/>
+<text x="330" y="831.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="330" dy="0">快速复习</tspan>
+<tspan x="330" dy="17">会认 → 会写 → 易错 → 抽查</tspan>
+<tspan x="330" dy="17">（段内打乱，每卡最多重来一次）</tspan>
+</text>
+<rect x="520" y="812" width="300" height="64" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="670" y="831.3" text-anchor="middle" font-size="12.5" fill="#1f1d19" font-weight="600">
+<tspan x="670" dy="0">周末休息：due 落周六 / 周日 → 顺延周一</tspan>
+<tspan x="670" dy="17">（可开「周末照常复习」）</tspan>
+<tspan x="670" dy="17">角标 / 提醒 / AI 口径统一</tspan>
+</text>
+</svg></div>
 </section>
 
 <section>
-  <h2>三、每日配额队列（每天固定量，不看加入日期）</h2>
-  <p class="desc">每天打开快速复习时按优先级构造当日队列：先还债（错题 / 逾期），再学新词，最后按需抽查。</p>
-  <ol class="pri">
-    <li class="p-ok"><div><div class="t">错题回炉（必进）</div><div class="d">昨天及之前答错、今天到期的词——标了「易错」的优先排在队首段。</div></div></li>
-    <li><div><div class="t">逾期插队</div><div class="d">逾期天数 &gt; 1.5 × 该轮间隔的词强制入选，防止「漏一天就雪球式堆积」。</div></div></li>
-    <li class="p-info"><div><div class="t">未首学新词（每日限额）</div><div class="d">按首学日从旧到新取；有复习压力（到期总数 &gt; 目标）时每天最多进 5 个（可设 0~10），超额新词当天不入队、明天再排。</div></div></li>
-    <li><div><div class="t">其余到期词</div><div class="d">按「逾期天数 ÷ 间隔」的严重度排序填满队列。</div></div></li>
-    <li class="p-warn"><div><div class="t">旧词抽查（兜底）</div><div class="d">当日不足目标 30 时，从「未来才到期」的词里挑最久没复习的 3~5 张垫底；走人工路径——答对提前达标（只推不拉），答错只标易错、<b>不改排期</b>。</div></div></li>
-  </ol>
-  <div class="branch">
-    <span class="tag danger">超过硬上限 50</span>按上述优先级取前 50 张，<b>多余的词不入队、也不改 due</b>——排期数据只存事实；次日照常按逾期严重度自然排到最前，不会丢词、不会被惩罚性拖延。
-  </div>
-  <div class="branch">
-    <span class="tag info">口径统一</span>生词页角标、Webhook 每日提醒、AI 助手看到的「今天要复习」，全部走同一个队列选择器，数字永远一致。当天判定数逐日记账（保留 60 天），拾序面板顶部显示「今日队列 X 张 · 已判 Y」。
-  </div>
-</section>
-
-<section>
-  <h2>四、可调参数（拾序面板 · 每日配额）</h2>
-  <p class="desc">所有参数即时保存并钳制在安全范围内，防止误填导致复习量失控。</p>
+  <h2>附 · 可调参数（拾序面板 · 每日配额）</h2>
   <table>
     <tr><th>参数</th><th>默认</th><th>范围</th><th>说明</th></tr>
-    <tr><td><b>每日目标</b></td><td>30</td><td>10 ~ 50</td><td>不足时补新词与抽查；是「软目标」不是强制量</td></tr>
-    <tr><td><b>硬上限</b></td><td>50</td><td>20 ~ 80</td><td>超出截断顺延，且不低于每日目标；顺延词次日优先</td></tr>
-    <tr><td><b>每日新词</b></td><td>5</td><td>0 ~ 10</td><td>有压力时的新词准入限额，压力越大越让路</td></tr>
-    <tr><td><b>周末照常复习</b></td><td>关</td><td>开 / 关</td><td>关 = 周末休息，周末到期的复习自动顺延到周一</td></tr>
-  </table>
-  <table>
-    <tr><th>快捷键 / 入口</th><th>行为</th></tr>
-    <tr><td>Enter（填写中）</td><td>核对答案：显示参考答案，再按 Enter 视为答对</td></tr>
-    <tr><td>Ctrl+X / 点「忘记了」</td><td>判错并展示正确答案，等同「忘记了」</td></tr>
-    <tr><td>← 返回上一题</td><td>撤销上一次判定（答对 / 答错均可重新判）</td></tr>
+    <tr><td><b>每日目标</b></td><td>30</td><td>10 ~ 50</td><td>不足时补新词与抽查；软目标而非强制量</td></tr>
+    <tr><td><b>硬上限</b></td><td>50</td><td>20 ~ 80</td><td>超出截断顺延，不低于每日目标；顺延词次日优先</td></tr>
+    <tr><td><b>每日新词</b></td><td>5</td><td>0 ~ 10</td><td>有复习压力时的新词准入限额</td></tr>
+    <tr><td><b>周末照常复习</b></td><td>关</td><td>开 / 关</td><td>关 = 周末休息，周末到期自动顺延到周一</td></tr>
   </table>
 </section>
 
-<footer>
-  文章精读 ArticleJingdu · v1.2.22 记忆复习引擎 · <a href="article.html">打开应用</a>
-</footer>
+<footer>文章精读 ArticleJingdu · v1.2.22 记忆复习引擎 · <a href="article.html">打开应用</a></footer>
 </div>
 </body>
 </html>
