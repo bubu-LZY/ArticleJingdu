@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.31）
+# 文章精读 · 点击查词（v1.2.32）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.31.exe`（安装版）、`ArticleJingdu-Portable-1.2.31.exe`（便携版）与 `article-jingdu-1.2.31-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.32.exe`（安装版）、`ArticleJingdu-Portable-1.2.32.exe`（便携版）与 `article-jingdu-1.2.32-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -42,9 +42,9 @@
 ## 目录结构
 
 ```
-article-jingdu-1.2.31/
+article-jingdu-1.2.32/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.31 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.32 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图 + 记忆复习逻辑流程图预览（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -81,8 +81,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.31.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.31.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.32.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.32.exe
 npm run dist              # 两个一起打
 ```
 
@@ -258,7 +258,7 @@ curl -s -X POST "$URL" -H "Content-Type: application/json" -H "Authorization: Be
 
 桌面版启动时除了 MCP 服务，还会在本机开启一个 **Web 界面服务（默认端口 8791）**：在电脑、手机或另一台组网设备的浏览器里打开 `http://<地址>:8791/`，看到的就是桌面端**同一份界面**（同一个 `app/index.html`），数据实时同步、能力完全一致，适合通过局域网 / EasyTier / Tailscale 组网访问。
 
-**移动端适配（v1.2.31）**：手机与平板访问时自动切换触控布局——手机顶栏收敛为「生词 / AI 助手 / 更多」+ 独立快速查询行，查词卡改为贴底全宽抽屉，生词表 / 设置 / 快速复习改为全屏工作表，平板 AI 与备注改为覆盖式抽屉不挤阅读区；支持轻点单词、长按划词、阅读区左右滑动切换历史文章、抽屉滑动收起，并适配安全区与 100dvh 动态地址栏。
+**移动端适配（v1.2.32）**：手机与平板访问时自动切换触控布局——手机顶栏收敛为「生词 / AI 助手 / 更多」+ 独立快速查询行，查词卡改为贴底全宽抽屉，生词表 / 设置 / 快速复习改为全屏工作表，平板 AI 与备注改为覆盖式抽屉不挤阅读区；支持轻点单词、长按划词、阅读区左右滑动切换历史文章、抽屉滑动收起，并适配安全区与 100dvh 动态地址栏。
 
 ### 入口与设置
 

@@ -1495,6 +1495,9 @@ body.temp-mode #editArtBtn{display:none}
 .rv-quota .qz-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,65,44,.14)}
 .rv-quota .qz-wk{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
 .rv-quota .rv-hint{color:var(--muted);font-size:11px}
+.rv-quota.rv-bulk{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.rv-quota.rv-bulk .rv-quota-lab{color:var(--accent)}
+.rv-quota.rv-bulk .ghost-btn{min-height:28px;padding:0 10px;font-size:12px;flex:none}
 /* =====================================================================
    v1.2.30 移动端 / 平板适配（局域网 / 组网浏览器访问：手机 + 平板）
    ===================================================================== */
@@ -2656,6 +2659,26 @@ function revTodayCount(){
   const q=buildDailyQueue();
   return q.queue.length+q.spot.length;
 }
+/* ===== 大批量导入适配：待首学新词检测 + 铺开首学日 ===== */
+const BULK_FRESH_MIN=120; /* 待首学新词达到该数量时提示铺开 */
+function freshPendingList(){
+  /* 从未首学过的新词：当前待办节点是 d1 且没答过（tries=0 无易错），按加入先后排序 */
+  return activeVocab().filter(v=>{
+    const c=curNode(v);
+    return c&&c.d==="d1"&&c.st==="pending"&&!c.err&&!c.tries&&!((v.revs||[]).some(r=>r.st==="done"));
+  }).sort((a,b)=>String(a.learned||a.addedAt||a.ts||"").localeCompare(String(b.learned||b.addedAt||b.ts||""))||String(a.head).localeCompare(String(b.head)));
+}
+function vocabSpreadFresh(perDay,tag){
+  const n=Math.max(1,Math.min(80,parseInt(perDay,10)||10));
+  const all=freshPendingList(),list=tag==="write"?all.filter(v=>vTagOf(v)==="write"):tag==="rec"?all.filter(v=>vTagOf(v)!=="write"):all;
+  const t=revTodayStr();
+  if(!list.length)return {count:0,perDay:n,days:0,start:"",end:"",tag:tag||"all",freshByTag:{rec:all.length-all.filter(v=>vTagOf(v)==="write").length,write:all.filter(v=>vTagOf(v)==="write").length}};
+  list.forEach((v,i)=>{const day=addDays(t,Math.floor(i/n));v.learned=day;v.revs=makeRevs(day);});
+  saveVocab();afterVocabChanged();
+  const days=Math.ceil(list.length/n);
+  const recN2=all.length-all.filter(v=>vTagOf(v)==="write").length,writeN2=all.filter(v=>vTagOf(v)==="write").length;
+  return {count:list.length,perDay:n,days,start:t,end:addDays(t,days-1),tag:tag||"all",freshByTag:{rec:recN2,write:writeN2},note:"已把"+(tag==="write"?"「会写」":tag==="rec"?"「会看」":"")+" "+list.length+" 个新词的首学日均匀铺开：每天 "+n+" 个，从 "+t+" 到 "+addDays(t,days-1)+"；每个词按各自的 D+1/D+3/D+8/D+21 正常滚动，不再挤在同一天"+(tag&&tag!=="all"?"（两类分开铺：另一类还有 "+(tag==="write"?recN2:writeN2)+" 个未动）":"")};
+}
 const fmtTime=ts=>{const d=new Date(ts||Date.now());const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
 
 /* ===== 维度一：生词表（进行中；按单词表查看） ===== */
@@ -3238,7 +3261,9 @@ function revTopHtml(B){
     const d=addDays(t,i),arr=B.byDay[d]||[],n=arr.length;
     chips+=`<button class="rv-date ${n?"has":""} ${rvSel===d?"on":""}" data-rvday="${d}" title="${n?`${d} 共 ${new Set(arr.map(x=>x.v.key)).size} 个单词、${n} 次复习`:"这天没有安排复习"}"><b>${i===1?"明天":i===2?"后天":d.slice(5)}</b><span class="d">${i<=2?d.slice(5)+" ":""}${WEEK_CN[parseDay(d).getDay()]}</span><span class="c">${n}</span></button>`;
   }
-  return `<div class="rv-sum">今天 ${dayLabel(t)} · 待复习 <b>${cntToday}</b> 个${cntOver?`（其中 <span class="o">逾期 ${cntOver}</span>）`:""}${cntErr?` · <span class="e">易错 ${cntErr}</span>`:""} · ${qLine} · 今日已达标 <span class="g">${doneN}</span> · 已掌握 <span class="g">${grad}</span> / ${pool.length}</div>${qSet}<div class="rv-dates">${chips}</div>`;
+  const freshN=freshPendingList().length;
+  const bulkCard=freshN>=BULK_FRESH_MIN?`<div class="rv-quota rv-bulk"><span class="rv-quota-lab">大批量导入</span> 有 <b>${freshN}</b> 个新词还没首学，按当前「每日新词 ${qc.new}」的节奏要约 ${Math.ceil(freshN/Math.max(1,qc.new))} 天才能过完一遍。建议把首学日均匀铺开：每天首学 <input type="number" class="qz-in" data-qz="spread" min="1" max="80" value="${Math.min(80,Math.max(10,Math.ceil(freshN/30)))}"> 个 <button class="ghost-btn" data-qzact="spread" type="button">铺开首学日</button><span class="rv-hint">铺开后每个词按自己的 D+1 / D+3 / D+8 / D+21 正常滚动，不再全部堆在同一天；已答过的词不受影响</span></div>`:"";
+  return `<div class="rv-sum">今天 ${dayLabel(t)} · 待复习 <b>${cntToday}</b> 个${cntOver?`（其中 <span class="o">逾期 ${cntOver}</span>）`:""}${cntErr?` · <span class="e">易错 ${cntErr}</span>`:""} · ${qLine} · 今日已达标 <span class="g">${doneN}</span> · 已掌握 <span class="g">${grad}</span> / ${pool.length}</div>${qSet}${bulkCard}<div class="rv-dates">${chips}</div>`;
 }
 const RV_MODES=[
   {k:"all",t:"全部显示",tip:"显示英文、中文、备注与例句（不遮挡）"},
@@ -5073,6 +5098,17 @@ $("#revPane").addEventListener("change",e=>{
   const capInp=$("#revPane")&&$("#revPane").querySelector('[data-qz="cap"]');if(capInp)capInp.value=cfg.cap;
   renderRev();updateVocabBadge();
   toast("配额已保存：目标 "+cfg.goal+" / 上限 "+cfg.cap+" / 每日新词 "+cfg.new);
+});
+$("#revPane").addEventListener("click",e=>{
+  const btn=e.target&&e.target.closest?e.target.closest("[data-qzact]"):null;
+  if(!btn)return;
+  if(btn.dataset.qzact==="spread"){
+    const inp=$("#revPane").querySelector('[data-qz="spread"]');
+    const perDay=parseInt(inp&&inp.value,10)||10;
+    const r=vocabSpreadFresh(perDay);
+    if(!r.count){toastErr("没有需要铺开的新词（待首学列表为空）");return;}
+    toast("已铺开首学日：每天 "+r.perDay+" 个 · 共 "+r.count+" 个 · 到 "+r.end.slice(5)+" 过完首学");
+  }
 });
 window.addEventListener("storage",e=>{
   if(e.key===KV_VOCAB){
@@ -9816,7 +9852,7 @@ function aiAttach(item){
    ===================================================================== */
 const AI_TOOLS=[
   {type:"function",function:{name:"get_app_state",description:"查看当前应用状态：今天日期、当前文章标题与句子数、生词统计（进行中 / 已完成 / 今天待复习 / 逾期 / 易错）、翻译数据源、提醒是否开启、视觉模型。用户问『今天要复习什么』或需要上下文时先调用。",parameters:{type:"object",properties:{},required:[]}}},
-  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+8 / D+21）。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的 1 句高质量英文例句 + 中文翻译（英文占一行、中文另起一行，严格只 1 句），没有合适例句可留空，之后可用生词表或快速复习的「AI 例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1 条英文例句 + 中文翻译，英文与中文各占一行；可省略"}},required:["head","mean"]}}},required:[]}}},
+  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+8 / D+21）。【单次上限 60 条】一次调用最多写入 60 条，更多词条分多次连续调用；一次导入总量超过约 100 个时，加完后建议用户用 spread_new_words 铺开首学日。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的 1 句高质量英文例句 + 中文翻译（英文占一行、中文另起一行，严格只 1 句），没有合适例句可留空，之后可用生词表或快速复习的「AI 例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1 条英文例句 + 中文翻译，英文与中文各占一行；可省略"}},required:["head","mean"]}}},required:[]}}},
   {type:"function",function:{name:"update_vocab",description:"批量修改或删除生词积累里已有的一条或多条内容（改译文 / 词性 / 分类 / 备注 / 例句，或删除）。一次改多条时用 items 数组，每条带 head 及要修改的字段，避免逐条调用。",parameters:{type:"object",properties:{head:{type:"string",description:"要修改的词条英文（单词 / 短语 / 句子）；用 items 批量时可省略"},tag:{type:"string",enum:["rec","write"],description:"改为 会看 / 会写"},mean:{type:"string",description:"新的中文释义或译文"},pos:{type:"string",description:"新的词性"},note:{type:"string",description:"新的备注 / 用法提示"},ex:{type:"string",description:"新的例句（英文、换行、中文翻译；不是文章原句）"},remove:{type:"boolean",description:"true=从生词积累删除该条"},items:{type:"array",description:"批量修改：每项含 head 及上述要改的字段（tag / mean / pos / note / ex / remove）",items:{type:"object",properties:{head:{type:"string"},tag:{type:"string",enum:["rec","write"]},mean:{type:"string"},pos:{type:"string"},note:{type:"string"},ex:{type:"string"},remove:{type:"boolean"}},required:["head"]}}},required:[]}}},
   {type:"function",function:{name:"add_examples",description:"给生词积累里已有的一条或多条单词 / 短语写入『1 句英文例句 + 中文翻译』到例句列（不是原文列；覆盖旧例句，不追加多条）。支持 items 数组一次给多个词写入，避免逐条调用；例句须为 10~20 词的简单句（主谓宾为主，最多一个从句），日常自然表达，与旧例句不雷同；先编写好例句再调用。",parameters:{type:"object",properties:{head:{type:"string",description:"单个词条英文（须与列表中的 head 一致；单词用原形）；批量时用 items 可省略"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string",description:"英文例句"},zh:{type:"string",description:"中文翻译"}},required:["en","zh"]},description:"1 句例句（英文 + 中文，与 head 搭配使用）"},items:{type:"array",description:"批量添加例句：每项含 head 和 examples",items:{type:"object",properties:{head:{type:"string"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string"},zh:{type:"string"}},required:["en","zh"]}}},required:["head","examples"]}}},required:[]}}},
   {type:"function",function:{name:"list_vocab",description:"查看生词积累列表（可按分类 / 关键词 / 是否今天要复习筛选）。",parameters:{type:"object",properties:{filter:{type:"string",enum:["all","rec","write","active","done","due"],description:"all 全部；rec 会看；write 会写；active 进行中；done 已完成；due 今天及之前要复习"},query:{type:"string",description:"按英文或译文模糊筛选，可省略"},limit:{type:"integer",description:"最多返回多少条，默认 30，最大 80"},offset:{type:"integer",description:"跳过前多少条（翻页用），配合 limit 遍历全部词条"}},required:[]}}},
@@ -9829,6 +9865,8 @@ const AI_TOOLS=[
   {type:"function",function:{name:"translate_article",description:"把当前文章里还没有译文的句子自动翻译并显示（用当前选中的翻译数据源；每句 1 次请求，limit 不要太大）。",parameters:{type:"object",properties:{limit:{type:"integer",description:"本次最多翻译多少句，默认 6，最大 30"}},required:[]}}},
   {type:"function",function:{name:"translate_text",description:"把一段英文翻译成简体中文（用户问『这句话 / 这个单词是什么意思』但没有选中内容可引用时用）。",parameters:{type:"object",properties:{text:{type:"string",description:"要翻译的英文"}},required:["text"]}}},
   {type:"function",function:{name:"get_review_plan",description:"查看复习计划：今天要复习（含逾期）的单词清单，以及未来几天的排期。用户问『今天复习什么 / 明天要复习哪些』或要调整复习时先调用。",parameters:{type:"object",properties:{days:{type:"integer",description:"向后看多少天的排期，默认 7，最大 14"}},required:[]}}},
+  {type:"function",function:{name:"spread_new_words",description:"大批量导入适配：把还没首学过的新词的首学日均匀铺开到未来若干天（每天 perDay 个），避免几千个词堆在同一天。「会看 / 会写」两种类型都覆盖：缺省两类一起铺，也可用 tag 参数只铺其中一类（两类日期互不干扰，可分别调用）。用户一次导入大量生词（比如几百上千个）后主动建议并在用户同意后调用。",parameters:{type:"object",properties:{perDay:{type:"integer",description:"每天首学多少个新词，默认 10，范围 1~80；建议 10~20"},tag:{type:"string",enum:["all","rec","write"],description:"铺开范围：all=会看+会写全部（缺省）；rec=仅会看；write=仅会写"}},required:[]}}},
+  {type:"function",function:{name:"simulate_review_plan",description:"复习排期模拟器（纯计算，不改状态）：给定新词总量与每日首学数，推演每天复习多少张卡、哪天全部复习完、单日峰值，或按截止日期自动倒推每天该首学多少个。「会看 / 会写」两种类型都覆盖：缺省两类合并模拟（返回 freshByTag 分类数量），也可用 tag 参数只模拟其中一类（两类排期互不影响，需分别调用）。凡用户问「X 个词多久能复习完 / 一年内复习完每天要复习多少 / 这样安排每天复习量多大」这类计算问题，必须调用本工具，不要心算估算。",parameters:{type:"object",properties:{total:{type:"integer",description:"新词总数；缺省用当前待首学新词数（按 tag 筛选）"},perDay:{type:"integer",description:"每天首学多少个新词（1~80）；与 deadline 二选一"},cap:{type:"integer",description:"每日复习张数上限（10~200），缺省用当前设置"},deadline:{type:"string",description:"截止日期 YYYY-MM-DD（如 2027-12-31）；给了 deadline 且没给 perDay 时自动倒推最小 perDay"},tag:{type:"string",enum:["all","rec","write"],description:"模拟范围：all=会看+会写全部（缺省）；rec=仅会看；write=仅会写"},weekend:{type:"boolean",description:"周末是否照常复习，缺省用当前设置"}},required:[]}}},
   {type:"function",function:{name:"update_review",description:"调整复习状态：postpone 延后本次复习 N 天（head 传「*」表示今天及之前所有未完成的词条）；done 本次达标；error 标为易错；clear_error 人工改标为达标（撤销易错并让本次通过）。",parameters:{type:"object",properties:{head:{type:"string",description:"词条英文（单词 / 短语 / 句子）；「*」代表今天及之前所有未完成的词条（用于批量延后）"},action:{type:"string",enum:["postpone","done","error","clear_error"],description:"动作"},days:{type:"integer",description:"postpone 时顺延的天数，默认 1，最大 60"}},required:["action"]}}},
   {type:"function",function:{name:"get_reminder",description:"查看每日复习提醒（Webhook）设置：是否开启、复习 / 未完成提醒时间、星期规则、静默时段、企业微信 / 飞书是否已配置。",parameters:{type:"object",properties:{},required:[]}}},
   {type:"function",function:{name:"set_reminder",description:"修改每日复习提醒（Webhook）设置，只修改传入的字段。",parameters:{type:"object",properties:{enabled:{type:"boolean"},review_on:{type:"boolean"},review_time:{type:"string",description:"复习提醒时间 HH:MM，如 08:00"},incomplete_on:{type:"boolean"},incomplete_time:{type:"string",description:"未完成再提醒时间 HH:MM，如 20:00"},days:{type:"string",enum:["all","weekdays"]},max_items:{type:"integer",description:"每条消息最多列出多少个词条（3~50）"},quiet_on:{type:"boolean"},quiet_start:{type:"string",description:"静默开始 HH:MM"},quiet_end:{type:"string",description:"静默结束 HH:MM"},webhook_wecom:{type:"string",description:"企业微信机器人 Webhook 地址（传空字符串清空）"},webhook_feishu:{type:"string",description:"飞书机器人 Webhook 地址（传空字符串清空）"},webhook_feishu_secret:{type:"string",description:"飞书机器人签名密钥（可选）"}},required:[]}}},
@@ -10259,6 +10297,54 @@ function aiToolReviewPlan(args){
   for(let i=1;i<=days;i++){const d=addDays(t,i);if(byDay[d])upcoming.push({date:d,label:dayLabel(d),items:byDay[d]});}
   return {today:t,overdue_count:over.length,overdue:over.slice(0,40),today_count:today.length,today:today.slice(0,40),upcoming,completed:gradVocab().length,note:"update_review 的 postpone 可把今天及之前未完成的顺延 N 天；调整后会自动重新排期"};
 }
+/* ===== 复习排期模拟器（纯计算，不改任何状态）：给定新词总量与每日首学数，推演每天复习量与完成日期 ===== */
+function simReviewRun(total,perDay,cap,start,weekendRest){
+  let left=total,date=start,carry=0,peak=0,peakDay="",learnEnd="",guard=0,maxDue=start;
+  const dueMap=Object.create(null),loads=[];
+  while(guard++<6000){
+    const dow=parseDay(date).getDay(),rest=weekendRest&&(dow===0||dow===6);
+    let learn=0,review=0;
+    if(!rest){
+      learn=Math.min(perDay,left);
+      if(learn>0){left-=learn;for(let o=1;o<=21;o+=o===1?2:o===3?5:13){const k=addDays(date,o);dueMap[k]=(dueMap[k]||0)+learn;if(k>maxDue)maxDue=k;}}
+      review=carry+(dueMap[date]||0);
+      dueMap[date]=0;
+      if(review>cap){carry=review-cap;review=cap;}else carry=0;
+      if(review>peak){peak=review;peakDay=date;}
+      if(learn>0)learnEnd=date;
+    }else{carry+=(dueMap[date]||0);dueMap[date]=0;review=0;} /* 周末休息：到期复习并入 carry 顺延，首学也停 */
+    if(loadDaysLeft(total,start,date))loads.push({date,learn:rest?0:learn,review:rest?0:review,rest});
+    if(left===0&&carry===0&&date>=maxDue)return {end:date,learnEnd,peak,peakDay,days:diffDays(date,start)+1,loads,restOk:true};
+    date=addDays(date,1);
+  }
+  return {end:"",learnEnd,peak,peakDay,days:-1,loads,restOk:false};
+}
+function loadDaysLeft(total,start,date){return diffDays(date,start)<14;}
+function aiToolSimReviewPlan(args){
+  const qc=quotaCfg(),t=todayStr();
+  const fresh=freshPendingList();
+  const recN=fresh.filter(v=>vTagOf(v)!=="write").length,writeN=fresh.length-recN;
+  const tag=args.tag==="write"?"write":args.tag==="rec"?"rec":"all";
+  const total=Math.max(0,parseInt(args.total,10)||0)||(tag==="write"?writeN:tag==="rec"?recN:fresh.length);
+  if(!total)return {error:"没有需要模拟的新词：生词积累里当前没有待首学的新词"+(tag!=="all"?"（当前筛选："+(tag==="write"?"会写":"会看")+"，会看 "+recN+" 个 / 会写 "+writeN+" 个）":"")+"；可传 total 参数指定数量（如 3000）"};
+  const cap=Math.max(10,Math.min(200,parseInt(args.cap,10)||qc.cap));
+  const weekendRest=args.weekend===undefined?!qc.weekend:!args.weekend;
+  const deadline=String(args.deadline||"").trim();
+  let perDay=parseInt(args.perDay,10)||0;
+  if(perDay)perDay=Math.max(1,Math.min(80,perDay));
+  let autoNote="";
+  if(!perDay&&deadline){
+    /* 没给每日新词数：从 1~80 找能在截止日期前完成的最小值 */
+    for(let p=1;p<=80;p++){const r=simReviewRun(total,p,cap,t,weekendRest);if(r.restOk&&r.end&&r.end<=deadline){perDay=p;autoNote="（按截止日期 "+deadline+" 自动算出的最小每日首学数）";break;}}
+    if(!perDay){const r=simReviewRun(total,80,cap,t,weekendRest);return {ok:true,total,freshByTag:{rec:recN,write:writeN},cap,weekendRest,deadline,perDay:80,...r,note:"即使每天首学 80 个也赶不上 "+deadline+"（最早完成 "+r.end+"）；请放宽截止日期、提高上限 cap 或关闭周末休息"};
+    }
+  }
+  if(!perDay)perDay=Math.max(1,qc.new);
+  const r=simReviewRun(total,perDay,cap,t,weekendRest);
+  if(!r.restOk)return {error:"模拟未收敛，请检查参数"};
+  const scope=tag==="all"?"会看+会写全部待首学新词":tag==="write"?"仅「会写」待首学新词":"仅「会看」待首学新词";
+  return Object.assign({ok:true,total,perDay:autoNote?perDay+" "+autoNote:perDay,cap,weekendRest,freshByTag:{rec:recN,write:writeN},tag,deadline:deadline||undefined},r,{note:"模拟范围："+scope+"（会看 "+recN+" 个 / 会写 "+writeN+" 个，两者排期互不影响，可分别模拟）。每天首学 "+perDay+" 个、每日上限 "+cap+" 张"+(weekendRest?"、周末休息":"、周末照常")+"：首学 "+total+" 个新词到 "+r.learnEnd+" 全部过完第一遍，全部 4 轮复习到 "+r.end+" 完成（约 "+r.days+" 天），单日复习峰值 "+r.peak+" 张（"+r.peakDay+"）。前 14 天明细见 loads；想更快完成可提高 perDay / cap 或关闭周末休息，想自动倒推每日数量就传 deadline"});
+}
 function aiToolUpdateReview(args){
   const action=["postpone","done","error","clear_error"].indexOf(args.action)>=0?args.action:null;
   if(!action)return {error:"action 必须是 postpone / done / error / clear_error"};
@@ -10373,6 +10459,8 @@ async function runAiTool(name,args){
       case "translate_article":return await aiToolTranslateArticle(args);
       case "translate_text":return await aiToolTranslateText(args);
       case "get_review_plan":return aiToolReviewPlan(args);
+      case "spread_new_words":return vocabSpreadFresh(args.perDay,args.tag);
+      case "simulate_review_plan":return aiToolSimReviewPlan(args);
       case "update_review":return aiToolUpdateReview(args);
       case "get_reminder":return Object.assign({ok:true},aiRemSummary());
       case "set_reminder":return aiToolSetReminder(args);
@@ -10404,6 +10492,8 @@ function aiToolMeta(name,args,out){
     case "translate_article":return {label:"翻译文章句子",brief:err?br(err):("已译 "+out.translated+" 句，剩余 "+out.remaining+" 句")};
     case "translate_text":return {label:"AI 翻译",brief:err?br(err):("「"+br(args.text)+"」→ "+br(out.translation))};
     case "get_review_plan":return {label:"查看复习计划",brief:err?br(err):("今天 "+out.today_count+" 个 · 逾期 "+out.overdue_count+" 个")};
+    case "spread_new_words":return {label:"铺开新词首学日",brief:err?br(err):("共 "+((out||{}).count||0)+" 个 · 每天 "+((out||{}).perDay||0)+" 个")};
+    case "simulate_review_plan":return {label:"模拟复习排期",brief:err?br(err):(((out||{}).total||0)+" 个词 · 每天 "+(typeof (out||{}).perDay==="string"?(out.perDay):(out.perDay||0))+" 个 · 完成于 "+(((out||{}).end||"").slice(5)||"—"))};
     case "update_review":return {label:"调整复习计划",brief:err?br(err):(({postpone:"延后 "+(out.days||1)+" 天",done:"本次达标",error:"标为易错",clear_error:"改标达标"})[args.action]||args.action)+" · "+out.affected+" 个"+(out.detail&&out.detail.length?"："+br(out.detail[0]):"")};
     case "get_reminder":return {label:"查看提醒设置",brief:err?br(err):((out.enabled?"已开启":"未开启")+" · 复习 "+out.review_time+" / 未完成 "+out.incomplete_time)};
     case "set_reminder":return {label:"修改提醒设置",brief:err?br(err):br((out.changed||[]).join("、")||"无变化")};
@@ -10436,7 +10526,7 @@ function aiSysPrompt(){
     +"1. 要操作应用（加/改生词、写例句、识别搭配、精读、翻译或替换文章、OCR、查改复习计划与提醒）必须调用工具真实完成，可连续调用，不要只口头声称已完成。\n"
     +"2. 加生词前先确认「会看 / 会写」，除非用户已明确（默写/拼写→write，认识即可→rec）；确认后直接写入不再追问。items 每条带 tag:\"rec\"|\"write\"；lines 每行加 [会看] 或 [会写] 前缀（缺省 rec），格式「[会写] hesitate,v.,犹豫\\n[会看] look forward to,短语,期待」。单词用原形 head，固定搭配 kind=phrase，整句/谚语 kind=sentence；批量一行一条用英文逗号分隔「原文,词性,译文」，需带例句用 items。\n"
     +"3. 字段：原文=文章中的句子+译文（程序自动写入 ctxEn/ctxZh，不写进 ex）；例句=AI 写的 1 句英文+中文翻译（写入 ex 时覆盖旧例句，勿把文章原句放进 ex；词性与释义须贴合该词在原句中的用法）；备注=简短用法（note）。加入生词必须带 mean。工具报 missingEx/missingMean 时一次批量用 update_vocab 或 add_examples 的 items 补齐，未加入的补进 add_vocab items。「补原文」→ fill_vocab_examples；「换例句 / 重新生成例句」（单个、部分或全部生词）→ 这是你可以直接完成的任务：先 list_vocab 拿到全部词条（filter=all，limit=80，超过 80 条时多调几次直到覆盖全部），然后用 add_examples 的 items 批量重写——自己为每个词编写 1 句全新的例句（英文+中文翻译，10~20 词简单句，贴合该词常见用法，不与旧例句雷同），每批 10~20 条连续调用直到覆盖用户要求的全部词条，最后汇报总条数；不要让用户手动去点「AI 换例句」按钮。\n"
-    +"4. 复习：加入当天为首学，按 D+1/D+3/D+8/D+21 四轮；答错顺延（默认 1 天，词级连错≥3 起 2 天）并标易错，四轮达标移入已完成。配额：目标 30/上限 50/每日新词 5；超额次日按逾期优先；周末默认休息。「延后」→ update_review action=postpone（全部用 head=\"*\"）；「会了」→ done；「错了」→ error；「判错了」→ clear_error。\n"
+    +"4. 复习：加入当天为首学，按 D+1/D+3/D+8/D+21 四轮；答错顺延（默认 1 天，词级连错≥3 起 2 天）并标易错，四轮达标移入已完成。配额：目标 30/上限 50/每日新词 5；超额次日按逾期优先；周末默认休息。「延后」→ update_review action=postpone（全部用 head=\"*\"）；「会了」→ done；「错了」→ error；「判错了」→ clear_error。大批量导入：一次 add_vocab 最多写入 60 条，更多词条分多次调用（每次 ≤60）；当一次要导入超过约 100 个新词时，加完后主动向用户说明「每天只消化每日新词限额」，并建议用 spread_new_words（perDay 建议 10~20）把首学日铺开，经用户同意后调用。涉及复习量 / 完成时间的计算问题（「3000 个词一年能复习完吗 / 每天要复习多少个」）→ 必须调 simulate_review_plan 推演（可传 deadline 自动倒推每日首学数），不要心算估算。\n"
     +"5. 图片：要显示到主界面/转文章→ ocr_image；仅问图中问题→直接作答，也可先 ocr_image 取文字。\n"
     +"6. 文章内容用 get_article / search_article 查证，不编造；「这句话/这个单词」有附带引用时以引用为准。解释词或短语时除释义外只给 3~5 个固定高频意群（带中文意思+短例句，排除 look at / go to / a lot of 等普通组合），要批量背词用 add_vocab kind=phrase 并按规则 2 确认。\n"
     +"7. 工具报错如实说明并给下一步建议，勿假装成功。\n"
