@@ -1787,7 +1787,7 @@ body.temp-mode #editArtBtn{display:none}
   <div class="ai-msgs" id="aiMsgs" role="log" aria-live="polite" aria-label="AI 对话消息"></div>
   <div class="ai-att" id="aiAtt"></div>
   <div class="ai-compose">
-    <textarea id="aiInput" rows="2" placeholder="问点什么，或让我操作：加生词 / 生成例句 / 识别短语 / 顺延复习…（Enter 发送，Shift+Enter 换行）" aria-label="给 AI 助手的消息"></textarea>
+    <textarea id="aiInput" rows="2" placeholder="问点什么，或让我操作：加生词 / 生成例句 / 识别短语 / 顺延复习…（Enter 发送，Shift+Enter 换行；可粘贴截图或复制的文件）" aria-label="给 AI 助手的消息"></textarea>
     <div class="ai-compose-bar">
       <button class="ai-mini" id="aiDocBtn" title="上传文档 / 表格 / PDF / TXT（优先使用大模型原生 file 接口，不支持时自动本地解析）" aria-label="上传文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h4"/></svg>文件</button>
       <button class="ai-mini" id="aiImgBtn" title="上传图片（或直接粘贴截图）：识别文字并显示到主界面 / 回答图片问题" aria-label="上传图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.6-4.3 3.4 3.1 2.6-2.3L20 17.5"/></svg>图片</button>
@@ -1857,7 +1857,7 @@ body.temp-mode #editArtBtn{display:none}
       <div class="ac-hint">识图 / OCR / 扫描件默认走这里配置的独立视觉模型；留空时自动沿用对话模型地址与密钥。也可在「文档解析」页查看原生文件上传状态。</div>
       <div class="ac-grid">
         <div class="ac-row"><label for="acTemp">温度（0–2）</label><input id="acTemp" type="number" min="0" max="2" step="0.1" value="0.3"></div>
-        <div class="ac-row"><label for="acMax">最大输出 tokens</label><input id="acMax" type="number" min="64" max="32000" step="64" value="1600"></div>
+        <div class="ac-row"><label for="acMax">最大输出 tokens</label><input id="acMax" type="number" min="0" max="64000" step="64" value="0" placeholder="0 = 默认不限制"><span class="ac-hint" style="font-size:11.5px;color:var(--muted)">0 = 不限制，由模型默认决定（推荐）</span></div>
       </div>
       <div class="ac-checks">
         <label class="ac-chk"><input type="checkbox" id="acStream" checked><span>流式输出（逐字显示）</span></label>
@@ -9137,7 +9137,7 @@ function a11yDialogs(){
    · 弹窗内 AI 精读：框选句子 → 自动识别 短语搭配 / 优秀短语 / 谚语·习语 / 语法亮点 → 一键加入生词
    ===================================================================== */
 const KV_AI="art_ai_cfg_v1",KV_AICHAT="art_ai_chat_v1",KV_AIINS="art_ai_insight_v1",KV_AI_BAK="art_ai_cfg_backup_v1";
-const AI_CFG_DEF={baseUrl:"https://api.openai.com/v1",apiKey:"",model:"",vision:"",visionBase:"",visionKey:"",visionSend:true,fileApi:true,fileApiUnsupported:false,ocrLocal:false,extDocUrl:"",extDocKey:"",searchProvider:"bing",searchUrl:"https://searx.be",searchKey:"",fetchMode:"auto",temp:0.3,maxTokens:1600,stream:true,system:"",tools:true,autoInsight:true,thinking:false};
+const AI_CFG_DEF={baseUrl:"https://api.openai.com/v1",apiKey:"",model:"",vision:"",visionBase:"",visionKey:"",visionSend:true,fileApi:true,fileApiUnsupported:false,ocrLocal:false,extDocUrl:"",extDocKey:"",searchProvider:"bing",searchUrl:"https://searx.be",searchKey:"",fetchMode:"auto",temp:0.3,maxTokens:0,stream:true,system:"",tools:true,autoInsight:true,thinking:false};
 /* 有效配置判定：至少有自定义模型名或 API Key（默认占位 Base URL 不算） */
 function aiCfgHasContent(o){
   if(!o||typeof o!=="object"||Array.isArray(o))return false;
@@ -9258,9 +9258,16 @@ function aiIpcPost(url,body,cfg){if(window.artDesktop&&typeof window.artDesktop.
 function aiLogFail(msg,code){
   try{appLog("AI 大模型",String(msg||"AI 请求失败"),{source:"AI 请求",code:code||""});}catch(e){}
 }
+/* max_tokens 默认不限制：0 / 空 = 不发送该字段，由模型与接口的默认上限决定；用户显式填写 >0 才限制 */
+function aiMaxTokensOf(opts){
+  const raw=opts&&opts.maxTokens!==undefined&&opts.maxTokens!==null&&opts.maxTokens!==""?opts.maxTokens:aiCfgState.maxTokens;
+  const n=parseInt(raw,10)||0;
+  return n>0?Math.max(64,Math.min(64000,n)):0;
+}
 function aiReq(messages,opts){
   opts=opts||{};
-  const body={model:opts.model||aiCfgState.model||"gpt-4o-mini",messages:Array.isArray(messages)?messages:[{role:"user",content:String(messages)}],temperature:opts.temperature!=null?Number(opts.temperature):Number(aiCfgState.temp),max_tokens:Math.max(64,Math.min(32000,parseInt(opts.maxTokens||aiCfgState.maxTokens,10)||1600))};
+  const body={model:opts.model||aiCfgState.model||"gpt-4o-mini",messages:Array.isArray(messages)?messages:[{role:"user",content:String(messages)}],temperature:opts.temperature!=null?Number(opts.temperature):Number(aiCfgState.temp)};
+  const _mt=aiMaxTokensOf(opts);if(_mt>0)body.max_tokens=_mt;
   if(opts.tools&&opts.tools.length&&!opts.noTools){body.tools=opts.tools;body.tool_choice=opts.tool_choice||"auto";}
   const hadThink=opts.noThink?false:aiApplyThink(body,!!opts.forceNoThink);
   return aiHttpPost(aiEndpoint(opts.cfg),body,opts.signal,opts.timeout||120000,opts.cfg).then(res=>{
@@ -9289,7 +9296,8 @@ function aiReq(messages,opts){
 /* 流式 Chat Completions（打字机）：onDelta(piece)；流式不可用时自动退回非流式 */
 async function aiReqStream(messages,onDelta,opts){
   opts=opts||{};
-  const body={model:opts.model||aiCfgState.model||"gpt-4o-mini",messages,stream:true,temperature:opts.temperature!=null?Number(opts.temperature):Number(aiCfgState.temp),max_tokens:Math.max(64,Math.min(32000,parseInt(opts.maxTokens||aiCfgState.maxTokens,10)||1600))};
+  const body={model:opts.model||aiCfgState.model||"gpt-4o-mini",messages,stream:true,temperature:opts.temperature!=null?Number(opts.temperature):Number(aiCfgState.temp)};
+  const _mt=aiMaxTokensOf(opts);if(_mt>0)body.max_tokens=_mt;
   const hadThink=opts.noThink?false:aiApplyThink(body,!!opts.forceNoThink);
   const url=aiEndpoint(opts.cfg),signal=opts.signal,hdrs=aiHeaders(opts.cfg);
   if(typeof fetch!=="function"){
@@ -10980,7 +10988,12 @@ async function aiRunTurn(){
       else if(r.aborted){asst.content=asst.content||"（已停止）";}
       else{asst.err=AI_GENERIC_ERR;}
     }
-    if(!asst.content&&!asst.err)asst.content=asst.tools.length?"（操作已完成）":"（模型没有返回内容）";
+    if(!asst.content&&!asst.err){
+      /* 不再用假的「（操作已完成）」掩盖空回复：明确告诉用户模型没给出文字并给出排查方向 */
+      asst.err=asst.tools.length
+        ?"AI 已执行上述操作，但模型没有返回文字总结（多为模型的输出长度上限太小或该模型不支持工具结果续写）。可在「模型设置」把「最大输出」调大后点重试。"
+        :"模型没有返回内容，请重试；若经常出现，可在「模型设置」调大「最大输出」。";
+    }
   }catch(e){
     try{appLog("AI 对话",String(e&&e.message||e||"未知异常"),{source:"AI 大模型",code:"exception"});}catch(e2){}
     asst.err=AI_GENERIC_ERR;
@@ -10994,11 +11007,12 @@ async function aiAgentLoop(asst,signal,initialMsgs,opts){
   opts=opts||{};
   const silent=!!opts.silent;
   const maxSteps=Math.max(1,Math.min(12,parseInt(opts.maxSteps,10)||12));
-  let maxTokens=Number(opts.maxTokens)>0?opts.maxTokens:aiCfgState.maxTokens;
+  const NUDGE_MAX=3; /* 空回复 / 截断最多追问 3 次，每次把 max_tokens 翻倍，避免模型「思考把额度吃光、正文为空」 */
+  let maxTokens=aiMaxTokensOf({maxTokens:Number(opts.maxTokens)>0?opts.maxTokens:aiCfgState.maxTokens}); /* 0 = 不限制，由模型默认决定 */
   const msgs=initialMsgs||aiApiHistory();
   let final="";
-  let nudged=false; /* 空回复补救：只追问一次，避免死循环 */
-  for(let step=0;step<maxSteps;step++){
+  let nudged=0;
+  for(let step=0;step<maxSteps+NUDGE_MAX;step++){
     if(signal.aborted)return {content:final||asst.content||"（已停止）",aborted:true};
     let r=await aiReq(msgs,{tools:AI_TOOLS,tool_choice:"auto",signal,maxTokens,temperature:aiCfgState.temp});
     /* 接口不支持 tools 参数 → 本次退回纯对话 */
@@ -11028,13 +11042,14 @@ async function aiAgentLoop(asst,signal,initialMsgs,opts){
       continue;
     }
     final=String(r.content||"").trim();
-    /* 模型返回空内容（常见于回复被 maxTokens 截断 / 推理模型只输出思考）：追问一次要求给出文字答复；
-       若之前有工具调用，绝不能把「执行完工具但没文字」当成「操作已完成」糊弄过去 */
-    if(!final&&!r.aborted&&!nudged){
-      nudged=true;
-      /* 根因修复：推理型模型把 token 花在思考上、正文为空时多半是 maxTokens 太小被截断——翻倍预算再要一次最终回答 */
-      if(r.finishReason==="length"){maxTokens=Math.min(32000,Math.max(4096,maxTokens*2));msgs.push({role:"user",content:"你上一次回复被截断了。请跳过分析过程，直接输出最终文字回答（简洁总结即可），不要再调用工具。"});}
-      else msgs.push({role:"user",content:"你上一次回复没有输出任何文字。请现在直接用简体中文给出最终文字回答（总结结果 / 回答问题），不要再调用工具。"});
+    /* 模型返回空内容（常见于回复被 maxTokens 截断 / 推理模型只输出思考）：反复追问并要求直接给文字答复，
+       每次把 max_tokens 翻倍（最高 32000）；若之前有工具调用，绝不能把「执行完工具但没文字」当成「操作已完成」糊弄过去 */
+    if(!final&&!r.aborted&&nudged<NUDGE_MAX){
+      nudged++;
+      maxTokens=maxTokens>0?Math.min(32000,Math.max(8192,maxTokens*2)):8192; /* 未设上限时先显式给 8192，仍被截断继续翻倍 */
+      msgs.push({role:"user",content:r.finishReason==="length"
+        ?"你上一次回复被长度上限截断了（第 "+nudged+" 次）。现在已放宽输出长度。请不要再做分析或调用工具，直接用简体中文输出最终文字回答，简洁总结即可。"
+        :"你上一次回复没有输出任何文字（第 "+nudged+" 次）。请现在直接用简体中文输出最终文字回答（总结结果 / 回答问题），不要再调用工具。"});
       continue;
     }
     return {content:final};
@@ -11084,7 +11099,7 @@ function aiCfgFromUi(){
   const sk=$("#setSearchKey");if(sk)aiCfgState.searchKey=String(sk.value||"").trim();
   const fm=$("#setFetchMode");if(fm)aiCfgState.fetchMode=String(fm.value||"auto");
   aiCfgState.temp=Math.max(0,Math.min(2,Number($("#acTemp").value)||0.3));
-  aiCfgState.maxTokens=Math.max(64,Math.min(32000,parseInt($("#acMax").value,10)||1600));
+  aiCfgState.maxTokens=Math.max(0,Math.min(64000,parseInt($("#acMax").value,10)||0));
   aiCfgState.stream=!!$("#acStream").checked;
   aiCfgState.system=String($("#acSys").value||"").trim();
   aiCfgState.tools=!!$("#acTools").checked;
@@ -11112,9 +11127,15 @@ function aiBindUi(){
     inp.addEventListener("paste",e=>{
       try{
         const cd=e.clipboardData;if(!cd)return;
-        const files=[];const items=cd.items||[];
-        for(let i=0;i<items.length;i++){const it=items[i];if(it&&it.kind==="file"&&/^image\//.test(it.type)){const f=it.getAsFile();if(f)files.push(f);}}
-        if(files.length){e.preventDefault();aiAddImageFiles(files);}
+        const imgs=[],docs=[];
+        const items=cd.items||[];
+        for(let i=0;i<items.length;i++){const it=items[i];if(it&&it.kind==="file"){const f=it.getAsFile&&it.getAsFile();if(!f)continue;if(/^image\//.test(it.type||f.type||""))imgs.push(f);else docs.push(f);}}
+        if(!imgs.length&&!docs.length&&cd.files){for(const f of cd.files){if(!f)continue;if(/^image\//.test(f.type||""))imgs.push(f);else docs.push(f);}}
+        if(imgs.length||docs.length){
+          e.preventDefault();
+          if(imgs.length)aiAddImageFiles(imgs);
+          if(docs.length){if(typeof agentAddDocFiles==="function")agentAddDocFiles(docs);else toastErr("文档上传模块未加载，请刷新页面重试");}
+        }
       }catch(err){}
     });
   }
@@ -11125,7 +11146,7 @@ function aiBindUi(){
   const docB=$("#aiDocBtn"),docF=$("#aiDocFile");
   if(docB&&docF){
     docB.onclick=()=>docF.click();
-    docF.onchange=()=>{if(docF.files&&docF.files.length&&typeof aiAddDocFiles==="function")aiAddDocFiles([...docF.files]);docF.value="";};
+    docF.onchange=()=>{if(docF.files&&docF.files.length){if(typeof agentAddDocFiles==="function")agentAddDocFiles([...docF.files]);else toastErr("文档上传模块未加载，请刷新页面重试");}docF.value="";};
   }
   /* 直接把文件拖进 AI 输入框 */
   const panel=$("#aiPanel");
@@ -11140,7 +11161,7 @@ function aiBindUi(){
       const imgs=arr.filter(f=>/^image\//.test(f.type||""));
       const docs=arr.filter(f=>!/^image\//.test(f.type||""));
       if(imgs.length&&typeof aiAddImageFiles==="function")aiAddImageFiles(imgs);
-      if(docs.length&&typeof aiAddDocFiles==="function")aiAddDocFiles(docs);
+      if(docs.length){if(typeof agentAddDocFiles==="function")agentAddDocFiles(docs);else toastErr("文档上传模块未加载，请刷新页面重试");}
     });
   }
   const attBox=$("#aiAtt");if(attBox)attBox.onclick=e=>{
