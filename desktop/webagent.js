@@ -151,7 +151,7 @@ function readLocalFile(filePath) {
   try {
     const st = fs.statSync(p);
     if (!st.isFile()) return { error: "不是文件：" + p };
-    if (st.size > MAX_FILE) return { error: "文件超过 30MB 上限" };
+    if (st.size > MAX_FILE) return { error: "路径读取上限 30MB；更大文件请点输入框下方「文件」按钮添加（桌面端支持最高 100MB 预检与逐页解析）" };
     const buf = fs.readFileSync(p);
     const mime = mimeOf(p);
     return { ok: true, name: path.basename(p), size: buf.length, mime,

@@ -224,8 +224,17 @@ function createQuickLook(opts) {
       if (!inside) hide();
     } catch (e) { }
   }
-  function hideMiniOnWheel() {
-    try { if (win && !win.isDestroyed() && win.isVisible() && isMiniWin()) hide(); } catch (e) { }
+  function hideMiniOnWheel(d) {
+    try {
+      if (!win || win.isDestroyed() || !win.isVisible() || !isMiniWin()) return;
+      /* 在悬浮小窗内部滚动是在看下方释义，不应收起；只有滚动页面其它位置才收起 */
+      const p = evPoint(d);
+      if (p) {
+        const b = win.getBounds();
+        if (p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height) return;
+      }
+      hide();
+    } catch (e) { }
   }
   function syncHook() {
     const c = loadCfg();
@@ -299,7 +308,7 @@ function createQuickLook(opts) {
       if (!onMouseDown) {
         onMouseDown = (d) => { mouseDownNow = true; hideMiniOnOutside(d); };
         onMouseUp = () => { mouseDownNow = false; };
-        onMouseWheel = () => { hideMiniOnWheel(); };
+        onMouseWheel = (d) => { hideMiniOnWheel(d); };
         try {
           sharedHook.on("mouse-down", onMouseDown);
           sharedHook.on("mouse-up", onMouseUp);

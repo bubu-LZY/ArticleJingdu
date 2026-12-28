@@ -668,7 +668,7 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 .ve-st.warn{color:var(--warn)}
 
 /* ===== 右侧 AI 助手（智能体）侧边栏 ===== */
-#aiPanel{position:fixed;top:0;right:0;bottom:0;width:var(--w-ai);max-width:100vw;z-index:55;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--sh-4);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-2) var(--ease),visibility 0s linear var(--dur-2)}
+#aiPanel{position:fixed;top:0;right:0;bottom:0;width:var(--w-ai);max-width:100vw;z-index:90;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--sh-4);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-2) var(--ease),visibility 0s linear var(--dur-2)}
 #aiPanel>*{transition:transform var(--dur-3) var(--ease)}
 #aiPanel:not(.open)>*{transform:translateX(20px)}
 #aiPanel.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--dur-2) var(--ease)}
@@ -1443,6 +1443,44 @@ body.temp-mode #editArtBtn{display:none}
 .ai-files{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
 .ai-file-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:11.5px;line-height:1.5;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 8px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #aiPanel.drag-over{outline:2px dashed var(--accent);outline-offset:-4px}
+/* ===== 文档体检卡 / 缩略图选页 / 解析进度 / 页码引用回跳 ===== */
+.ai-doc-prep{display:none;flex-direction:column;gap:6px;margin:0 0 8px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;font-size:12px;color:var(--ink-2)}
+.ai-doc-prep-h{font-weight:700;color:var(--ink);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-doc-prep-s{line-height:1.5}
+.ai-doc-prep-warn{color:var(--danger);background:var(--danger-bg);border-radius:6px;padding:5px 8px;line-height:1.45}
+.ai-doc-prep-est{color:var(--muted);line-height:1.45;font-size:11.5px}
+.ai-doc-thumbs-tip{color:var(--muted);font-size:11.5px}
+.ai-doc-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:thin}
+.ai-doc-thumb{flex:none;width:66px;padding:3px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);cursor:pointer;color:var(--muted);font-size:10.5px;line-height:1.4;transition:border-color .15s,box-shadow .15s}
+.ai-doc-thumb img{width:100%;height:78px;object-fit:contain;background:#fff;border-radius:4px;display:block}
+.ai-doc-thumb span{display:block;text-align:center;margin-top:2px}
+.ai-doc-thumb.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(168,65,44,.18);color:var(--accent);font-weight:700}
+.ai-doc-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ai-doc-act{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:7px;padding:4px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
+.ai-doc-act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ai-doc-act.ghost{background:none;color:var(--muted)}
+.ai-doc-act:hover{filter:brightness(.96)}
+.ai-doc-prog{display:flex;flex-direction:column;gap:5px;padding-top:4px;border-top:1px solid var(--line)}
+.ai-doc-prog-t{font-size:11.5px;color:var(--ink-2);line-height:1.45}
+.ai-doc-prog-bar{height:5px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.ai-doc-prog-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s}
+.ai-doc-stop{align-self:flex-start;border:1px solid var(--danger-line);background:var(--danger-bg);color:var(--danger);border-radius:6px;padding:2px 8px;font-size:11px;font-family:inherit;cursor:pointer}
+.ai-doc-zip-list{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:4px 6px}
+.ai-doc-zip-row{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:11.5px;cursor:pointer}
+.ai-doc-zip-row.off{opacity:.5;cursor:not-allowed}
+.ai-doc-zip-row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-doc-zip-row small{color:var(--muted);flex:none}
+.ai-pg-ref{border:0;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 5px;font:inherit;font-size:.92em;font-weight:600;cursor:pointer;vertical-align:baseline}
+.ai-pg-ref:hover{text-decoration:underline}
+.ai-doc-view{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:20px}
+.ai-doc-view.open{display:flex}
+.ai-doc-view-in{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;max-width:min(860px,94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--sh-2)}
+.ai-doc-view-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13px}
+.ai-doc-view-b{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.ai-doc-view-b img{max-width:100%;max-height:55vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;align-self:center}
+.ai-doc-view-txt{white-space:pre-wrap;line-height:1.65;font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:10px 12px}
+.ai-doc-view-b mark{background:#ffe08a;color:#241600;border-radius:3px;padding:0 2px}
+.ai-doc-view-x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
 .set-sec .ac-row select{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);font-size:13px;padding:0 10px;color:var(--ink);font-family:inherit;outline:none;width:100%}
 .set-sec .ac-row select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,65,44,.14)}
 .set-ql-state code{font-size:11.5px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
@@ -1526,7 +1564,7 @@ body.temp-mode #editArtBtn{display:none}
         </div>
         <span class="cnt" id="vocabHeadCnt"></span>
         <div class="vocab-tools">
-          <button class="ghost-btn qr-entry" id="quickRevBtn" type="button" title="快速复习：卡片式一张张过 · 先看英文写中文，再看中文写英文；自己判定对错，答错排到本轮最后重来">快速复习</button>
+          <button class="ghost-btn qr-entry" id="quickRevBtn" type="button" title="快速复习：卡片式一张张过 · 会看单词只看英文说中文，会写单词再看中文写英文；自己判定对错，答错排到本轮最后重来">快速复习</button>
           <button class="ghost-btn" id="vocabClose">关闭</button>
         </div>
       </div>
@@ -1552,7 +1590,7 @@ body.temp-mode #editArtBtn{display:none}
     <div id="donePane"></div>
     <div id="errPane"></div>
     <div id="remPane"></div>
-    <div class="vocab-foot" id="vocabFoot"><span>点单词或「查看原文」查看加入时保存的原文句子 · 「▶ 美 / ▶ 英」朗读 · 点标签可在「会看（黄）/ 会写（红）」间切换，原文里同步着色 · 生词、历史文章与复习进度都长期保存在本机，退出 / 重启不会清空。建议偶尔「导出备份」防止数据丢失。</span><span style="margin-left:auto;display:flex;gap:6px"><button class="ghost-btn" id="vocabBackup">导出备份</button><button class="ghost-btn" id="vocabRestore">导入备份</button><button class="ghost-btn" id="vocabClear">清空全部</button></span></div>
+    <div class="vocab-foot" id="vocabFoot"><span>点单词查看释义小卡片 · 加入时保存的原文句子已直接显示在本表「译文 / 原文 / 备注」列 · 「▶ 美 / ▶ 英」朗读 · 点标签可在「会看（黄）/ 会写（红）」间切换，原文里同步着色 · 生词、历史文章与复习进度都长期保存在本机，退出 / 重启不会清空。建议偶尔「导出备份」防止数据丢失。</span><span style="margin-left:auto;display:flex;gap:6px"><button class="ghost-btn" id="vocabBackup">导出备份</button><button class="ghost-btn" id="vocabRestore">导入备份</button><button class="ghost-btn" id="vocabClear">清空全部</button></span></div>
     <input type="file" id="vocabFile" accept=".json,application/json" hidden>
   </div>
 </div>
@@ -1689,7 +1727,7 @@ body.temp-mode #editArtBtn{display:none}
           <div class="set-sec-head"><b>文档解析与文件上传</b><span>AI 对话里点「文件」或把文件拖进输入框；优先使用大模型原生 file 上传接口，不支持时自动降级为本地解析</span></div>
           <div class="set-card">
             <div class="set-card-t">原生文件上传（优先）</div>
-            <label class="ac-chk"><input type="checkbox" id="setFileApi"><span><b>优先通过 API file 接口把原文件直接发给大模型</b><small>使用 OpenAI 兼容 chat/completions 的 content[type=file]（filename + file_data base64），支持 PDF / DOCX / XLSX / PPTX / TXT / CSV / 图片等；若当前模型返回不支持文件，会自动记住并改用下面的本地解析 + 视觉模型，不会反复报错</small></span></label>
+            <label class="ac-chk"><input type="checkbox" id="setFileApi"><span><b>小文件（≤8MB）优先通过 API file 接口直传大模型</b><small>使用 OpenAI 兼容 chat/completions 的 content[type=file]（filename + file_data base64）；超过 8MB / 扫描型 PDF / ZIP 自动走「预检 → 逐页解析 → 按页缓存」，不整份 base64 发送、不撑爆上下文。若模型不支持 file 接口会自动记住并降级，不会反复报错</small></span></label>
             <div class="set-ql-state" id="setFileApiState">正在读取状态…</div>
             <div><button class="ghost-btn" id="setFileApiReset" type="button">重新探测原生上传能力</button></div>
           </div>
@@ -1709,7 +1747,7 @@ body.temp-mode #editArtBtn{display:none}
               <div class="ac-row"><label for="setExtDocUrl">外部解析服务地址（可选）</label><input id="setExtDocUrl" placeholder="如 http://127.0.0.1:5001 的 docling-serve / MinerU" autocomplete="off" spellcheck="false"></div>
               <div class="ac-row"><label for="setExtDocKey">外部解析服务密钥（可选）</label><input id="setExtDocKey" type="password" placeholder="需要鉴权时填写" autocomplete="off" spellcheck="false"></div>
             </div>
-            <div class="set-hint">本地解析覆盖：TXT / MD / CSV / JSON（UTF-8 与 GBK）、DOCX（含表格）、XLSX（按 Sheet 转 Markdown 表格）、PPTX（按页抽取）、PDF（文本层 + 扫描页转图 OCR）、图片。</div>
+            <div class="set-hint">本地解析覆盖：TXT / MD / CSV / JSON（UTF-8 与 GBK）、DOCX（含表格）、XLSX（按 Sheet 转 Markdown 表格）、PPTX（按页抽取）、PDF（文本层 + 扫描页 200DPI 逐页 OCR，不丢页）、ZIP（列清单 + 白名单勾选 + 防解压炸弹）、图片。桌面端单文件上限 100MB（浏览器 30MB），扫描页默认 30 页/次可点缩略图挑页；逐页结果缓存到本机，中断可续跑，回答附【p.页码】可点击核对原页。</div>
           </div>
           <div class="ac-foot">
             <span class="ac-foot-tip">文件只在发送时传给所选大模型；本地解析结果可随对话发给模型，配置仅保存在本机</span>
@@ -2719,9 +2757,6 @@ function renderVocab(){
         b.onclick=ev=>{ev.stopPropagation();say(v.head,acc,b);};
         acts.appendChild(b);
       });
-      const loc=document.createElement("button");loc.className="vocab-mini loc";loc.textContent="查看原文";loc.title="查看加入生词时保存的原文句子";
-      loc.onclick=ev=>{ev.stopPropagation();gotoVocab(v);};
-      acts.appendChild(loc);
       const ed=document.createElement("button");ed.className="vocab-mini edit";ed.textContent="编辑";ed.title="修改单词、词性、译文、备注、分类（例句仅由 AI 生成，不可手动编辑）";
       ed.onclick=ev=>{ev.stopPropagation();openVEdit("edit",v);};
       acts.appendChild(ed);
@@ -3112,7 +3147,6 @@ function revCardHtml(it,mask){
       <button class="rv-btn check" data-act="check" title="${later?"先完成更早的复习轮次":"显示参考答案并自己判定对错（Enter）"}"${later?" disabled":""}>✓</button>
       ${maskAll?"":`<button class="rv-btn" data-act="peek" title="${maskZh?"显示 / 隐藏中文答案及备注例句":"显示 / 隐藏英文答案及备注例句"}" aria-pressed="false">看答案</button>`}
       <button class="rv-btn say" data-act="say" title="播放美式发音">▶ 读</button>
-      <button class="rv-btn tiny" data-act="loc" title="查看加入生词时保存的原文句子">查看原文</button>
     </div>
     <div class="rv-judge" data-rvjudge="1" hidden></div>
     <div class="rv-msg"></div>
@@ -3223,8 +3257,6 @@ function revTableBuild(items,title,showQuick){
       const b=document.createElement("button");b.className="vocab-mini say";b.textContent=label;b.title=acc==="us"?"播放美式发音":"播放英式发音";
       b.onclick=ev=>{ev.stopPropagation();say(v.head,acc,b);};acts.appendChild(b);
     });
-    const loc=document.createElement("button");loc.className="vocab-mini loc";loc.textContent="查看原文";loc.title="查看加入生词时保存的原文句子";
-    loc.onclick=ev=>{ev.stopPropagation();gotoVocab(v);};acts.appendChild(loc);
     const ed=document.createElement("button");ed.className="vocab-mini edit";ed.textContent="编辑";ed.title="修改单词、词性、译文、备注、分类（例句仅由 AI 生成，不可手动编辑）";
     ed.onclick=ev=>{ev.stopPropagation();openVEdit("edit",v);};acts.appendChild(ed);
     w.append(wt,tg,acts);
@@ -3321,7 +3353,7 @@ function checkAnswer(card,inp){
      并把卡片排到当前这一轮最后的错题队列重来。第一次判错后可在当场点「不需要加入易错（改为答对）」撤销易错与延后。
    · 同一张卡在一次快速复习里错一次或多次，只执行一次易错流程（延期 / 易错 / 统计都只算一次）；重来仅用于当场巩固，不再改排期。
    · 全部卡片（含重来的错题）两轮都通过后结束；中途 Esc / × 退出，已判定结果保留。 */
-let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrRetried=new Set(),qrLastSection="",qrBackReady=false,qrBackRec=null,qrPosSel="";
+let qrOpen=false,qrLocked=false,qrJudging=false,qrDeck=[],qrAll=[],qrRound=0,qrIdx=0,qrErrSet=new Set(),qrStats={total:0,ok:0,bad:0,retryOk:0},qrScopeLabel="",qrScope="today",qrFinished=false,qrTimer=null,qrAfter=null,qrDirty=false,qrUndo=null,qrRetryDeck=[],qrRetried=new Set(),qrLastSection="",qrBackReady=false,qrBackRec=null,qrPosSel=new Set();
 const QR_ROUNDS=["看英文写中文","看中文写英文"];
 const QR_SECTIONS={rec:"第一段 · 会认（会看）",write:"第二段 · 会写",err:"第三段 · 易错巩固",spot:"第四段 · 旧词抽查",retry:"错题重来 · 最后巩固"};
 function qrShuffle(arr){
@@ -3336,12 +3368,15 @@ const QR_POS_CHOICES=[
   {k:"prep.",t:"介词"},{k:"adj.",t:"形容词"},{k:"pron.",t:"代词"}
 ];
 function qrPosLabel(pos){
-  const raw=String(pos||"").trim();
-  if(raw==="单词")return "未标注";
-  const toks=raw.toLowerCase().match(/[a-z]+\./g)||[];
-  const hit=QR_POS_CHOICES.find(x=>toks.includes(x.k));
-  if(hit)return hit.t+"（"+hit.k+"）";
-  return raw||"未标注";
+  const s=normPosTxt(pos);
+  if(!s||s==="单词")return "未标注";
+  const parts=s.split(/\s*\/\s*/).filter(Boolean);
+  if(parts.length<2)return s; /* 单一词性只给英文缩写，不显示中文解释 */
+  /* 多个词性：逐个列出英文缩写，并在后面注明该词性含义 */
+  return parts.map(p=>{
+    const hit=QR_POS_CHOICES.find(x=>x.k.toLowerCase()===p.toLowerCase());
+    return hit?`${hit.k} ${hit.t}`:p;
+  }).join(" / ");
 }
 function qrPosChoiceLabel(k){const x=QR_POS_CHOICES.find(y=>y.k===k);return x?x.t:String(k||"");}
 /* 答案卡单词音标：有音标才显示，短语 / 整句不显示 */
@@ -3409,7 +3444,9 @@ function qrEditNote(btn){
 }
 function qrRoundPhase(){return qrRound===0?"en2zh":"zh2en";}
 function qrRoundOk(v,r){
-  /* 没有释义的词条直接跳过第一轮（看英文写中文），只在第二轮考拼写 */
+  /* 没有释义的词条跳过第一轮（看英文写中文），只在第二轮考拼写；
+     「会看」的单词只需看英文说中文，不再进入第二轮「看中文写英文」 */
+  if(r===1&&v&&v.kind==="word"&&vTagOf(v)==="rec")return false;
   return (r===1)||!!qrMeanOf(v);
 }
 function qrEntriesForRound(r){
@@ -3591,10 +3628,10 @@ function qrRenderCard(){
   const pp=$("#pop");if(pp)pp.style.display="none";
   const kindHint=v.kind==="sentence"?"这是一个句子":v.kind==="phrase"?"这是一个短语":"";
   const prompt=phase==="en2zh"
-    ? `<div class="qr-prompt-lab">英文${v.kind==="word"?" · 选择词性并写出中文意思":kindHint?" · "+kindHint+"，写出中文意思":""}</div><div class="qr-head"${lkAttr}>${headHtml}</div>`
+    ? `<div class="qr-prompt-lab">英文${v.kind==="word"?" · 选择词性（可多选）并写出中文意思":kindHint?" · "+kindHint+"，写出中文意思":""}</div><div class="qr-head"${lkAttr}>${headHtml}</div>`
     : `<div class="qr-prompt-lab">中文${pos?" · 词性："+esc(qrPosLabel(pos)):kindHint?" · "+kindHint+"，写出英文":""}</div><div class="qr-mean"${lkAttr}>${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
   const posPick=(phase==="en2zh"&&v.kind==="word")
-    ? `<div class="qr-pos-pick"><span class="qr-pos-pick-lab">词性</span><div class="qr-pos-chips">${QR_POS_CHOICES.map(x=>`<button type="button" class="qr-pos-chip" data-qr-pos="${x.k}" title="${x.k} = ${x.t}">${x.k}</button>`).join("")}</div><span class="qr-pos-pick-tip">n. 名词 · v. 动词 · adj. 形容词 · adv. 副词 · prep. 介词 · pron. 代词</span></div>`
+    ? `<div class="qr-pos-pick"><span class="qr-pos-pick-lab" title="可多选：一个词可能有多个词性">词性</span><div class="qr-pos-chips">${QR_POS_CHOICES.map(x=>`<button type="button" class="qr-pos-chip${qrPosSel.has(x.k)?" on":""}" data-qr-pos="${x.k}" aria-pressed="${qrPosSel.has(x.k)?"true":"false"}" title="${x.k} = ${x.t}">${x.k}</button>`).join("")}</div></div>`
     : "";
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   const sec=cur.section||(cur.isRetry?"retry":"rec");
@@ -3618,7 +3655,7 @@ function qrRenderCard(){
     </div>
     <div class="qr-feedback" id="qrFb" role="status" aria-live="polite"></div>
   </div>`;
-  qrPosSel="";
+  qrPosSel.clear();
   qrLocked=false;qrJudging=false;qrAfter=null;qrUndo=null;
   if(qrTimer){clearTimeout(qrTimer);qrTimer=null;}
   const foot=$("#qrFoot");if(foot)foot.style.display="";
@@ -3626,7 +3663,7 @@ function qrRenderCard(){
   if(peek){peek.disabled=false;peek.style.display="";peek.textContent="忘记了";}
   if(subB){subB.disabled=false;subB.style.display="";subB.textContent="核对答案（Enter）";}
   if(note)note.textContent=phase==="en2zh"
-    ?(v.kind==="word"?"先快速点选词性，再写出中文意思；核对答案后由你自己判定词性与翻译是否正确（选错词性算错）；不会可按 Ctrl+X 或点「忘记了」。":"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。")
+    ?(v.kind==="word"?"先快速点选词性（可多选），再写出中文意思；核对答案后由你自己判定词性与翻译是否正确（选错词性算错）；不会可按 Ctrl+X 或点「忘记了」。":"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。")
     :"看中文写出英文拼写 / 句子（输入框已自动切英文键盘，逐字输入，无需切换输入法）；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。";
   qrHeader();
   const inp=$("#qrInput");
@@ -3666,7 +3703,7 @@ function qrAskJudge(){
       <span class="vtag ${vTagClass(v)}">${VTAG_LABEL[vTagOf(v)]}</span>${kindTag}
     </div>
     <div class="qr-reveal qr-answer">
-      <div class="qr-your-ans"><span class="qr-your-lab">你的答案</span><span class="qr-your-val">${typed?esc(typed):"（未填写）"}</span>${phase==="en2zh"&&v.kind==="word"?`<span class="qr-your-pos">词性：${esc(qrPosSel||"未选")}</span>`:""}</div>
+      <div class="qr-your-ans"><span class="qr-your-lab">你的答案</span><span class="qr-your-val">${typed?esc(typed):"（未填写）"}</span>${phase==="en2zh"&&v.kind==="word"?`<span class="qr-your-pos">词性：${esc([...qrPosSel].join(" / ")||"未选")}</span>`:""}</div>
       <div class="qr-reveal-top">
         <div class="qr-reveal-lab">正确答案</div>
         <div class="qr-reveal-en"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(v.head)}${qrPhHtml(v)}</div>
@@ -3728,8 +3765,8 @@ function qrCheck(){
   const cur=qrDeck[qrIdx];if(!cur)return;
   const inp=$("#qrInput");if(!inp)return;
   const val=String(inp.value||"");
-  if(qrCurPhase()==="en2zh"&&cur.v.kind==="word"&&!qrPosSel){
-    toastErr("请先快速点选词性，再写出中文意思，然后核对答案");return;
+  if(qrCurPhase()==="en2zh"&&cur.v.kind==="word"&&!qrPosSel.size){
+    toastErr("请先快速点选词性（可多选），再写出中文意思，然后核对答案");return;
   }
   if(!val.trim()){
     toastErr(qrCurPhase()==="en2zh"&&cur.v.kind==="word"?"请先写出中文意思，再核对答案；不会可直接点「忘记了」":"请先输入答案，再核对；不会可直接点「忘记了」");
@@ -3798,8 +3835,9 @@ function qrOnCorrect(){
   const peek=$("#qrPeek");if(peek)peek.disabled=true;
   if(qrRound===0){
     /* 第一轮只考「看英文写中文」：本轮所有词条完成后，才统一进入第二轮 */
-    if(cur.isRetry)qrFb("✓ 已判定答对，重来通过（本轮结束后还会进入「看中文写英文」）","ok");
-    else qrFb("✓ 已判定答对！本轮全部完成后，再进入下一轮「看中文写英文」","ok");
+    const has2=qrEntriesForRound(1).length>0;
+    if(cur.isRetry)qrFb(has2?"✓ 已判定答对，重来通过（本轮结束后还会进入「看中文写英文」）":"✓ 已判定答对，重来通过（本轮结束后即可完成本次复习）","ok");
+    else qrFb(has2?"✓ 已判定答对！本轮全部完成后，再进入下一轮「看中文写英文」":"✓ 已判定答对！本轮全部完成后即可结束本次复习（会看单词只需看英文说中文）","ok");
     qrBackRec={v,node:cur.node,snap:bSnap,prevIdx:bIdx,judged:"ok",okInc:false,errAdded:false,requeued:false,retryEntry:null};
     qrBackReady=true;
     qrSaveSession();
@@ -4021,9 +4059,10 @@ function qrShowWordCard(head,el){
     const posB=e.target.closest?e.target.closest("[data-qr-pos]"):null;
     if(posB){
       e.preventDefault();e.stopPropagation();
-      qrPosSel=posB.dataset.qrPos||"";
+      const k=posB.dataset.qrPos||"";
+      if(k){if(qrPosSel.has(k))qrPosSel.delete(k);else qrPosSel.add(k);}
       const chips=stage.querySelectorAll("[data-qr-pos]");
-      chips.forEach(c=>c.classList.toggle("on",c===posB));
+      chips.forEach(c=>{const on=qrPosSel.has(c.dataset.qrPos);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on?"true":"false");});
       return;
     }
     const exAiB=e.target.closest?e.target.closest("[data-qr-exai]"):null;
@@ -6348,16 +6387,58 @@ function backfillVocabExFromArticle(opts){
 }
 
 /* ===== 生词条目构建与双标签开关 ===== */
+/* 词性统一用英文缩写显示（n. / v. / adj. / adv. / prep. / pron. ...），不让中文「动词; 名词」或英文全称「noun」混进界面 */
+const POS_ZH_ABBR=[
+  ["人称代词","pron."],["物主代词","pron."],["反身代词","pron."],["指示代词","pron."],["疑问代词","pron."],["关系代词","pron."],["不定代词","pron."],
+  ["及物动词","vt."],["不及物动词","vi."],["情态动词","modal v."],["助动词","aux. v."],
+  ["形容词","adj."],["副词","adv."],["介词","prep."],["代词","pron."],["连词","conj."],["冠词","art."],["数词","num."],["感叹词","interj."],
+  ["名词","n."],["动词","v."]
+];
+const POS_EN_FULL_MAP=[
+  ["transitive verb","vt."],["intransitive verb","vi."],["modal verb","modal v."],["auxiliary verb","aux. v."],
+  ["proper noun","n."],["plural noun","n."],["countable noun","n."],["uncountable noun","n."],
+  ["adjective","adj."],["preposition","prep."],["pronoun","pron."],["conjunction","conj."],
+  ["interjection","interj."],["numeral","num."],["article","art."],["adverb","adv."],
+  ["noun","n."],["verb","v."]
+];
+function normPosTxt(s){
+  let t=String(s||"").trim();
+  if(!t)return "";
+  POS_EN_FULL_MAP.forEach(([full,ab])=>{t=t.replace(new RegExp("\\b"+full+"\\b","gi"),ab);});
+  POS_ZH_ABBR.forEach(([zh,ab])=>{if(t.indexOf(zh)>=0)t=t.split(zh).join(ab);});
+  const seen=new Set(),out=[];
+  t.split(/[;；,，、/｜|]+/).forEach(seg=>{
+    const x=seg.trim().replace(/\s+/g," ");
+    if(!x)return;
+    const key=x.toLowerCase().replace(/\s+/g,"");
+    if(!seen.has(key)){seen.add(key);out.push(x);}
+  });
+  return out.join(" / ");
+}
+/* 释义正文中的中文词性标注（如「(动词) 后悔；(名词) 悔恨」）同步改为英文缩写 */
+function normPosInMean(s){
+  let t=String(s||"");
+  if(!/[\u4e00-\u9fa5]/.test(t))return t;
+  POS_ZH_ABBR.forEach(([zh,ab])=>{if(t.indexOf(zh)>=0)t=t.split(zh).join(ab);});
+  return t;
+}
 function extractPos(mean,kind){
   if(kind==="phrase")return "短语";
   const tags=[];
   String(mean||"").split(/[；;]/).forEach(seg=>{
     const m=seg.match(/^\s*([a-z]+\.)\s*/i);
-    if(m){const t=m[1].toLowerCase();if(!tags.includes(t))tags.push(t);}
+    let t=m?m[1].toLowerCase():"";
+    if(!t){
+      const head=seg.trim().replace(/^[（(\[]\s*/,"");
+      const hit=POS_ZH_ABBR.find(([zh])=>head.startsWith(zh));
+      if(hit)t=hit[1];
+      else{const eh=POS_EN_FULL_MAP.find(([full,ab])=>head.toLowerCase().startsWith(full));if(eh)t=eh[1];}
+    }
+    if(t&&!tags.includes(t))tags.push(t);
   });
   return tags.join(" / ");
 }
-const posOf=v=>v.pos||extractPos(v.mean,v.kind)||(v.kind==="sentence"?"句子":v.kind==="phrase"?"短语":"单词");
+const posOf=v=>normPosTxt(v.pos)||extractPos(v.mean,v.kind)||(v.kind==="sentence"?"句子":v.kind==="phrase"?"短语":"单词");
 /* 统一补全新词条的长期字段：复习排期（D+1 / D+3 / D+8 / D+21）、所属历史文章、备注、添加时间 */
 function mkVocabItem(en){
   if(!en)return en;
@@ -7335,6 +7416,21 @@ function olAskSource(sid,raw,kind,onPart){
 }
 const olFbHtml=res=>res&&res.fb?`<div class="ol-fb">${esc(res.fb)}</div>`:"";
 const olPending=new Map();
+/* 在线 / AI 结果统一规范化词性：中文词性与英文全称一律改英文缩写（n./v./adj./adv./prep./pron.） */
+function olNormPosRes(r){
+  if(!r)return r;
+  const o=Object.assign({},r);
+  if(o.mean)o.mean=normPosInMean(o.mean);
+  if(o.pos)o.pos=normPosTxt(o.pos);
+  if(o.ai&&typeof o.ai==="object"){
+    o.ai=Object.assign({},o.ai);
+    if(o.ai.pos)o.ai.pos=normPosTxt(o.ai.pos);
+    if(o.ai.mean)o.ai.mean=normPosInMean(o.ai.mean);
+    if(o.ai.usage)o.ai.usage=normPosInMean(o.ai.usage);
+    if(Array.isArray(o.ai.forms))o.ai.forms=o.ai.forms.map(f=>f&&typeof f==="object"?Object.assign({},f,{pos:normPosTxt(f.pos),mean:normPosInMean(f.mean)}):f);
+  }
+  return o;
+}
 function onlineLookup(text,opts){
   opts=opts||{};
   const raw=olClean(text);
@@ -7360,7 +7456,7 @@ function onlineLookup(text,opts){
         }).catch(()=>{});
       }catch(e){}
     }
-    return Promise.resolve(cached);
+    return Promise.resolve(olNormPosRes(cached));
   }
   if(olPending.has(ckey))return olPending.get(ckey);
   const order=[];
@@ -7397,7 +7493,7 @@ function onlineLookup(text,opts){
           fb=`所选数据源「${OL_SOURCES[sel].short}」未查到，已自动改用 ${OL_SOURCES[sid].name}`;
         }
       }
-      return Object.assign({},res,{t:Date.now(),srcId:sid,src:res.src||OL_SOURCES[sid].name,fb});
+      return olNormPosRes(Object.assign({},res,{t:Date.now(),srcId:sid,src:res.src||OL_SOURCES[sid].name,fb}));
     }
     if(!aiUnready(sid))setSrcStatus(sid,false);
     return null;
@@ -7440,7 +7536,7 @@ function onlineLookup(text,opts){
 /* ===== AI 大模型查询结果：词性 / 音标 / 用法提示 / 参考例句（每条附「会看 / 会写」双按钮） ===== */
 function aiLookHtml(res){
   const ai=res&&res.ai;if(!ai)return "";
-  const pos=String(ai.pos||"").trim(),ph=String(ai.phonetic||"").trim(),usage=String(ai.usage||"").trim();
+  const pos=normPosTxt(ai.pos),ph=String(ai.phonetic||"").trim(),usage=String(ai.usage||"").trim();
   const exs=Array.isArray(ai.examples)?ai.examples:[];
   const chunks=Array.isArray(ai.chunks)?ai.chunks:[];
   const headTxt=String(ai.head||"").trim();
@@ -7458,7 +7554,7 @@ function aiLookHtml(res){
       let trs="";
       aiForms.forEach(f=>{
         const w=String(f&&f.word||"").trim();if(!w)return;
-        const fp=String(f&&f.pos||"").trim(),fm=String(f&&f.mean||"").trim(),fn=String(f&&f.note||"").trim();
+        const fp=normPosTxt(f&&f.pos),fm=normPosInMean(String(f&&f.mean||"").trim()),fn=String(f&&f.note||"").trim();
         trs+=`<tr><td class="fw">${esc(w)}</td><td class="fp">${esc(fp||"—")}</td><td class="fm">${esc(fm||"—")}${fn?`<span class="fnote">${esc(fn)}</span>`:""}</td></tr>`;
       });
       if(trs)fh+=`<table class="ai-forms-tbl"><thead><tr><th>词形</th><th>词性</th><th>中文释义</th></tr></thead><tbody>${trs}</tbody></table>`;
@@ -7604,13 +7700,13 @@ function olFailHtml(src,kind,o){
 }
 /* 渲染一次在线查询结果（译文先出先显示；解释 / 意群 / 例句独立返回后再增量重绘） */
 function olRenderRes(pop,rb,res,src,kind,o){
-  const posVal=(res.ai&&res.ai.pos)||res.pos||"";
+  const posVal=normPosTxt((res.ai&&res.ai.pos)||res.pos||"");
   const posEl=pop.querySelector("[data-ptpos]");
   if(posEl&&posVal)posEl.textContent=posVal;
   const posHtml=(posVal&&!posEl)?`<span class="ai-pos">${esc(posVal)}</span> `:"";
   const relHtml=(res.related&&res.related.length)?`<div class="ol-src"><div class="ol-rel">相关词条：${res.related.map(r=>esc(r.entry)+" — "+esc(r.explain.length>42?r.explain.slice(0,42)+"…":r.explain)).join("；")}</div></div>`:"";
   /* 不显示「释义来自 xxx（在线接口）」与回退说明：来源信息统一记录到运行日志 */
-  rb.innerHTML=(res.mean?`<div class="ol-mean">${posHtml}${esc(res.mean)}</div>`:"")
+  rb.innerHTML=(res.mean?`<div class="ol-mean">${posHtml}${esc(normPosInMean(res.mean))}</div>`:"")
     +relHtml+aiLookHtml(res);
   popMoveAiChunks(pop);
   /* 框选整句时释义结果与「所在句译文」是同一句：直接复用，避免下面重复请求一直转圈 */
@@ -8435,7 +8531,7 @@ function qkParseJson(text){
 /* AI 查询：翻译 + 释义 + 词性 / 音标 + 用法 + 1 条例句（英文 + 中文） */
 function qkAskAI(raw,kind){
   if(typeof aiReady!=="function"||!aiReady())return Promise.resolve(null);
-  const sys='只输出严格 JSON（无代码块、无解释）：{"head":"词头（单词原形/短语原样/句子留空）","phonetic":"音标，可空","pos":"词性，句子留空","mean":"简体中文释义或整句译文","usage":"用法提示，可空","examples":[{"en":"英文例句","zh":"中文翻译"}]}。单词/短语给 2 条例句且须含该词或其变形，句子给 1 条；例句简短实用。';
+  const sys='只输出严格 JSON（无代码块、无解释）：{"head":"词头（单词原形/短语原样/句子留空）","phonetic":"音标，可空","pos":"词性英文缩写，只给 n./v./adj./adv./prep./pron. 等，句子留空","mean":"简体中文释义或整句译文（释义里不要用中文词性词）","usage":"用法提示，可空","examples":[{"en":"英文例句","zh":"中文翻译"}]}。单词/短语给 2 条例句且须含该词或其变形，句子给 1 条；例句简短实用。';
   const lab=kind==="sent"?"句子":"单词 / 短语";
   return aiReq([{role:"system",content:sys},{role:"user",content:`请查询这个英文${lab}：${raw}`}],{temperature:0.3,maxTokens:900,noTools:true,timeout:45000}).then(r=>{
     if(!r.ok)return null;
@@ -8493,7 +8589,7 @@ function qkShow(text,res,opts){
   let h=`<div class="qk-t">${isSent?"整句翻译":"词典释义"}</div>`;
   h+=`<div class="qk-head">${esc(head)}${ph?`<span class="ph">/${esc(ph)}/</span>`:""}${qkSayHtml(isSent?raw:head)}</div>`;
   if(opts.loading&&!mean&&!ai)h+=`<div class="qk-st"><span class="ld"></span>正在请求公开接口${aiOn&&qkState.aiLoading?"与 AI 大模型":""}，马上返回结果…</div>`;
-  if(mean)h+=`<div class="qk-mean">${esc(mean)}</div>`;
+  if(mean)h+=`<div class="qk-mean">${esc(normPosInMean(mean))}</div>`;
   if(opts.error)h+=`<div class="qk-st fail">${esc(opts.error)}</div>`;
   if(local&&local.note&&!src)h+=`<div class="qk-note">${esc(local.note)}</div>`;
   if(resNow&&resNow.related&&resNow.related.length)h+=`<div class="qk-rel">相关词条：${resNow.related.map(x=>esc(x.entry)+" — "+esc(x.explain.length>46?x.explain.slice(0,46)+"…":x.explain)).join("；")}</div>`;
@@ -8501,8 +8597,9 @@ function qkShow(text,res,opts){
     let ah=`<div class="qk-ai"><div class="qk-ai-h"><span class="ex-lab">AI 大模型</span><span class="qk-ai-m">${esc(aiModel)} · 翻译 / 释义 / 例句</span></div>`;
     if(qkState.aiLoading)ah+=`<div class="qk-st"><span class="ld"></span>AI 正在翻译并生成释义与例句…</div>`;
     if(ai){
-      if(ai.pos||(ai.phonetic&&!ph))ah+=`<div class="qk-ai-pos">${ai.pos?`<span class="tag">${esc(ai.pos)}</span>`:""}${ai.phonetic&&ai.phonetic!==ph?`<span class="ph">/${esc(ai.phonetic)}/</span>`:""}</div>`;
-      if(ai.mean&&!fromAI)ah+=`<div class="qk-ai-mean">${esc(ai.mean)}</div>`;
+      const aiPosTxt=normPosTxt(ai.pos);
+      if(aiPosTxt||(ai.phonetic&&!ph))ah+=`<div class="qk-ai-pos">${aiPosTxt?`<span class="tag">${esc(aiPosTxt)}</span>`:""}${ai.phonetic&&ai.phonetic!==ph?`<span class="ph">/${esc(ai.phonetic)}/</span>`:""}</div>`;
+      if(ai.mean&&!fromAI)ah+=`<div class="qk-ai-mean">${esc(normPosInMean(ai.mean))}</div>`;
       if(ai.usage)ah+=`<div class="qk-note">用法提示：${esc(ai.usage)}</div>`;
       if(ai.examples&&ai.examples.length){
         ah+=`<div class="qk-exs"><div class="qk-exs-t">例句示例</div>`+ai.examples.map((e,i)=>`<div class="qk-ex"><div class="qk-ex-en"><span class="qk-ex-n">${i+1}</span><span class="qk-ex-t">${esc(e.en)}</span><button data-qk="say" data-acc="us" data-say="${esc(e.en)}" title="朗读例句">▶</button></div>${e.zh?`<div class="qk-ex-zh">${esc(e.zh)}</div>`:""}</div>`).join("")+`</div>`;
@@ -8640,7 +8737,7 @@ function qkCopyText(){
         const exTxt=oneSentenceEx(qkAiExText());
         const ex0=ai&&ai.examples&&ai.examples[0]?ai.examples[0]:null;
         const noteTxt=kk==="sentence"?"整句翻译":((res0&&res0.src)?"在线释义":(ai?"AI 释义":"本地离线词典"));
-        const posTxt=kk==="word"?((ai&&ai.pos)||extractPos(mean,"word")):kk==="phrase"?"短语":"句子";
+        const posTxt=kk==="word"?normPosTxt((ai&&ai.pos)||extractPos(mean,"word")):kk==="phrase"?"短语":"句子";
         const en=mkVocabItem({key,head,phonetic:kk==="word"&&local?local.phonetic||"":((kk==="word"&&ai&&ai.phonetic)||""),mean,note:noteTxt,kind:kk,pos:posTxt,online:1,tag:want,ctxEn:ex0?ex0.en:"",ctxZh:ex0?ex0.zh:"",pid:"quick",uid:"",aid:"",ex:exTxt,ts:Date.now()});
         en.u=Date.now();vocab.unshift(en);saveVocab();afterVocabChanged();
         toast(`已加入「${VTAG_LABEL[want]}」（${VTAG_COLOR[want]}高亮）${exTxt?" · 含 AI 例句":""} · 共 ${vocab.length} 条`);
@@ -9278,7 +9375,7 @@ function aiLookupParse(text){
 function aiLookupTrans(raw,kind){
   const kd=kind==="dict"?"dict":"sent";
   const lab=kd==="sent"?"英文句子":"英文单词或短语";
-  const sys='把'+lab+'译成准确自然的简体中文，只输出严格 JSON（无代码块、无解释）：{"head":"'+(kd==="sent"?"留空":"单词原形/短语原样")+'","phonetic":"'+(kd==="sent"?"留空":"音标，可空")+'","pos":"'+(kd==="sent"?"留空":"词性，短语可空")+'","mean":"中文释义或整句译文"}';
+  const sys='把'+lab+'译成准确自然的简体中文，只输出严格 JSON（无代码块、无解释）：{"head":"'+(kd==="sent"?"留空":"单词原形/短语原样")+'","phonetic":"'+(kd==="sent"?"留空":"音标，可空")+'","pos":"'+(kd==="sent"?"留空":"词性英文缩写，只给 n./v./adj./adv./prep./pron. 等，短语可空")+'","mean":"中文释义或整句译文（释义里不要用中文词性词）"}';
   return aiAskJson(sys,raw,{temperature:0.2,maxTokens:800,timeout:45000},c=>{
     /* 注意：head/phonetic/pos/mean 都是字符串字段，必须用 aiJsonExtract 取原始对象；
        aiJsonParse 只用于「数组 + 对象」结构（如 insight 的 collocations/phrases/grammar），
@@ -9300,7 +9397,7 @@ function aiLookupDetail(raw,kind){
   const isSent=kd==="sent";
   const sys='只输出严格 JSON（无代码块、无解释），键：'
     +'"base":"'+(isSent?"留空":"原形（如 went→go），本身原形可空")+'","formNote":"'+(isSent?"留空":"词形说明，原形可空")+'",'
-    +'"forms":['+(isSent?"":"{\"word\":\"其它词性/不规则变形/同根派生词\",\"pos\":\"词性\",\"mean\":\"简体中文释义\",\"note\":\"说明，可空\"}")+'],'
+    +'"forms":['+(isSent?"":"{\"word\":\"其它词性/不规则变形/同根派生词\",\"pos\":\"词性英文缩写，如 n./v./adj./adv./prep./pron.\",\"mean\":\"简体中文释义\",\"note\":\"说明，可空\"}")+'],'
     +'"usage":"用法提示，可空","chunks":[{"text":"固定搭配或意群（可整块背）","mean":"中文意思","eg":"简短英文例句","egZh":"中文翻译"}],'
     +'"examples":[{"en":"英文例句","zh":"中文翻译","phrases":[{"text":"例句中重点短语","mean":"中文意思"}]}]}。'
     +'约束：例句 1 条，须含该词或其变形，带 1~3 个重点短语；forms 最多 6 条，只收相关词形/词性/同根词（句子留空）；chunks 3~5 个固定高频搭配，宁缺毋滥、最多 6 个，排除 look at / go to / a lot of 等普通组合，每个带中文意思与 1 条例句+译文。';
@@ -10190,15 +10287,30 @@ function aiSysPrompt(){
   if(typeof agentSysPrompt==="function")base+=agentSysPrompt();
   return base+"\n\n【应用实时状态】\n"+dyn;
 }
-function aiApiHistory(){
+function aiApiHistory(opts){
+  opts=opts||{};
   const out=[{role:"system",content:aiSysPrompt()}];
   let lastU=-1;for(let i=aiMsgs.length-1;i>=0;i--){if(aiMsgs[i].role==="user"){lastU=i;break;}}
-  aiMsgs.forEach((m,i)=>{
+  /* 最近 10 轮 + 字符预算：大文件以摘要引用留在历史里，不再每轮回放全文 */
+  const start=Math.max(0,lastU-19);
+  let budget=(typeof AGENT_CTX_BUDGET==="number"?AGENT_CTX_BUDGET:32000);
+  let cut=aiMsgs.length;
+  for(let i=aiMsgs.length-1;i>=start;i--){
+    const m=aiMsgs[i];
+    const cost=String(typeof m.content==="string"?m.content:"").length+(m.ctx?m.ctx.length*80:0)+(m.imgs?m.imgs.length*200:0);
+    if(cut-i>=4&&budget-cost<0)break;
+    cut=i;budget-=Math.max(0,cost);
+  }
+  /* 丢弃截断点可能残留的孤立 tool 消息（不能出现在第一条） */
+  while(cut<aiMsgs.length&&aiMsgs[cut]&&aiMsgs[cut].role==="tool")cut++;
+  aiMsgs.slice(cut).forEach((m,k)=>{
+    const i=cut+k;
     if(m.role==="user"){
       let t=String(m.content||"");
       if(m.ctx&&m.ctx.length){
         t="【用户附带的上下文】\n"+m.ctx.map(c=>"- "+(({word:"单词",phrase:"短语",sentence:"句子"})[c.type]||"内容")+"："+c.text+(c.mean?"（释义 / 译文："+c.mean+"）":"")).join("\n")+"\n\n【用户的问题】\n"+t;
       }
+      if(m.docId)t+="\n（文档已挂载："+String(m.docName||"文件")+" · ID "+m.docId+"；如需逐页原文请调用 read_file 并传 docId / page / query）";
       const imgN=(m.imgs&&m.imgs.length)||0;
       let parts=null;
       if(imgN){
@@ -10216,12 +10328,13 @@ function aiApiHistory(){
       out.push({role:"assistant",content:a});
     }
   });
+  if(opts.extraDocText)out.push({role:"user",content:String(opts.extraDocText)});
   return out;
 }
 function aiBuildMsgs(msgs,from,to){return msgs.map((m,i)=>i>=from&&i<=to?m:null).filter(Boolean);}
 function aiSaveChat(){
   try{
-    const list=aiMsgs.slice(-80).map(m=>({role:m.role,content:m.content||"",ctx:m.ctx||undefined,tools:(m.tools||[]).map(t=>({name:t.name,label:t.label,brief:t.brief,ok:t.ok})),err:m.err||"",imgN:m.imgs?m.imgs.length:(m.imgN||0),files:m.files?m.files.map(f=>({name:f.name,kind:f.kind,size:f.size})):undefined,t:m.t||Date.now()}));
+    const list=aiMsgs.slice(-80).map(m=>({role:m.role,content:String(m.content||"").slice(0,20000),ctx:m.ctx||undefined,docId:m.docId||undefined,docName:m.docName||undefined,tools:(m.tools||[]).map(t=>({name:t.name,label:t.label,brief:t.brief,ok:t.ok})),err:m.err||"",imgN:m.imgs?m.imgs.length:(m.imgN||0),files:m.files?m.files.map(f=>({name:f.name,kind:f.kind,size:f.size})):undefined,t:m.t||Date.now()}));
     const payload={v:1,msgs:list};
     localStorage.setItem(KV_AICHAT,JSON.stringify(payload));IDB.set(KV_AICHAT,payload);
   }catch(e){}
@@ -10235,7 +10348,8 @@ function aiMd(src){
     x=x.replace(/`([^`\n]+)`/g,"<code>$1</code>");
     x=x.replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>");
     x=x.replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
-    x=x.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+      x=x.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+      x=x.replace(/【p\.(\d+)】/g,'<button type="button" class="ai-pg-ref" data-ai-pg="$1" title="点击核对原页">p.$1</button>');
     return x;
   };
   const splitTblRow=r=>{
@@ -10308,7 +10422,7 @@ function aiMsgHtml(m,i){
 }
 function aiEmptyHtml(){
   if(!aiReady()){
-    return '<div class="ai-empty"><div class="ai-empty-t">AI 助手 · 智能体</div><p>还没有配置大模型。配置任意 <b>OpenAI Chat Completions 兼容</b>的接口后，就可以：</p><ul><li>在右侧直接对话，翻译单词 / 句子，或把顶部「翻译数据源」切换为「AI 大模型」</li><li>让我把单词、短语、谚语、整句加入生词积累，并生成英文例句 + 中文翻译</li><li>框选句子时自动做 AI 精读：识别短语搭配 / 优秀表达 / 谚语，一键加入生词</li><li>直接把图片发给我，识别成文字并显示到主界面</li><li>点「文件」或拖入 PDF / 表格 / Word / PPT / TXT，优先用大模型原生 file 接口直传，不支持时自动本地解析；还能联网搜索、后台抓取网页</li><li>查看 / 顺延复习计划，修改 Webhook 提醒设置</li></ul><p>API Key 只保存在本机（浏览器或桌面版数据目录），不会上传到别处。</p><button class="primary-btn ai-empty-btn" data-ai-cfg="1">配置大模型…</button></div>';
+    return '<div class="ai-empty"><div class="ai-empty-t">AI 助手 · 智能体</div><p>还没有配置大模型。配置任意 <b>OpenAI Chat Completions 兼容</b>的接口后，就可以：</p><ul><li>在右侧直接对话，翻译单词 / 句子，或把顶部「翻译数据源」切换为「AI 大模型」</li><li>让我把单词、短语、谚语、整句加入生词积累，并生成英文例句 + 中文翻译</li><li>框选句子时自动做 AI 精读：识别短语搭配 / 优秀表达 / 谚语，一键加入生词</li><li>直接把图片发给我，识别成文字并显示到主界面</li><li>点「文件」或拖入 PDF / 表格 / Word / PPT / TXT / ZIP：小文件直传，大文件先体检、按页解析并缓存、只把命中页送进上下文；还能联网搜索、后台抓取网页</li><li>查看 / 顺延复习计划，修改 Webhook 提醒设置</li></ul><p>API Key 只保存在本机（浏览器或桌面版数据目录），不会上传到别处。</p><button class="primary-btn ai-empty-btn" data-ai-cfg="1">配置大模型…</button></div>';
   }
   const ex=["用一句话总结这篇文章，并列出 3 个最值得背的表达","把这句话里的短语搭配识别出来并加入会看：There's something about French women.","给今天要复习的单词各生成一个英文例句 + 中文翻译","把今天没复习完的单词都顺延 2 天","（先点下方「图片」上传）把图片里的文字识别出来并显示到主界面"];
   return '<div class="ai-empty"><div class="ai-empty-t">AI 助手 · 智能体</div><p class="ai-empty-sub">当前模型：<b>'+esc(aiModelName())+"</b>"+(aiUsesTools()?" · 已开启工具调用（可直接操作生词 / 复习 / 提醒 / 识图）":" · 纯对话模式（未开启工具调用）")+'</p><div class="ai-sugs">'+ex.map(t=>'<button class="ai-sug" data-ai-fill="'+esc(t)+'">'+esc(t)+"</button>").join("")+'</div><p class="ai-empty-tip">也可以框选任意单词 / 句子 → 弹窗里点「加入 AI 对话」把内容带进来提问；或点顶部「快速查询」查词。</p></div>';
@@ -10387,6 +10501,36 @@ function aiCloseImgView(){
   const v=document.getElementById("aiImgView");if(!v||!v.classList.contains("open"))return;
   v.classList.remove("open");
   const img=v.querySelector("#aiImgViewImg");if(img)img.removeAttribute("src");
+}
+/* 页码引用回跳：打开原页缩略图 + OCR 原文并高亮命中词，方便肉眼核对扫描件 */
+function aiDocPageView(docId,page){
+  if(!docId)return;
+  let v=document.getElementById("aiDocView");
+  if(!v){
+    v=document.createElement("div");v.id="aiDocView";v.className="ai-doc-view";v.setAttribute("role","dialog");
+    v.innerHTML='<div class="ai-doc-view-in"><div class="ai-doc-view-h"><span id="aiDocViewTitle"></span><button type="button" class="ai-doc-view-x" id="aiDocViewX" title="关闭（Esc）">×</button></div><div class="ai-doc-view-b" id="aiDocViewBody"></div></div>';
+    document.body.appendChild(v);
+    v.querySelector("#aiDocViewX").onclick=()=>v.classList.remove("open");
+    v.addEventListener("click",e=>{if(e.target===v)v.classList.remove("open");});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&v.classList.contains("open")){e.preventDefault();v.classList.remove("open");}},true);
+  }
+  v.classList.add("open");
+  const title=v.querySelector("#aiDocViewTitle"),body=v.querySelector("#aiDocViewBody");
+  title.textContent="文档原页 · 第 "+page+" 页";body.innerHTML="正在载入原页…";
+  const doc=(typeof agentDocStore!=="undefined"&&agentDocStore[docId])||null;
+  const detail=doc&&(doc.pagesDetail||[]).find(d=>d.page===page);
+  const cp=(typeof agentDocCacheGet==="function")?agentDocCacheGet(docId,page):Promise.resolve(null);
+  Promise.resolve(cp).then(c=>{
+    const text=String((detail&&detail.text)||(c&&c.text)||"该页暂无识别文本。");
+    const img=(detail&&detail.thumb)||(c&&c.thumb)||"";
+    const q=(aiMsgs||[]).slice().reverse().find(m=>m&&m.role==="user"&&typeof m.content==="string");
+    const keys=String(q?q.content:"").toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fa5]{2}/g)||[];
+    let h=img?'<img src="'+img+'" alt="第 '+page+' 页缩略图">':"";
+    let safe=esc(text);
+    [...new Set(keys)].slice(0,12).forEach(k=>{try{safe=safe.replace(new RegExp("("+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>");}catch(e){}});
+    h+='<div class="ai-doc-view-txt">'+safe+(detail&&detail.scanned?"\n\n⚠ 该页为扫描页，请对照原图核对识别结果":"")+"</div>";
+    body.innerHTML=h;
+  }).catch(()=>{body.textContent="载入失败";});
 }
 function aiBindImgView(){
   const v=aiImgViewEl();
@@ -10544,7 +10688,7 @@ async function aiSendNow(){
   const inp=$("#aiInput");const text=String(inp?inp.value:"").trim();
   const quotes=aiAtt.filter(a=>a.type!=="image"&&a.type!=="file");
   const imgs=aiAtt.filter(a=>a.type==="image").map(a=>({name:a.name,dataUrl:a.dataUrl}));
-  const files=aiAtt.filter(a=>a.type==="file").map(a=>({name:a.name,size:a.size,mime:a.mime,dataUrl:a.dataUrl}));
+  const files=aiAtt.filter(a=>a.type==="file").map(a=>({name:a.name,size:a.size,mime:a.mime,dataUrl:a.dataUrl,file:a.file,prep:a.prep,_ab:a._ab}));
   if(!text&&!imgs.length&&!files.length){toast("先输入问题，或把选中的词句 / 图片 / 文件添加进来");if(inp)try{inp.focus();}catch(e){}return;}
   if(!aiReady()){toast("请先配置大模型：Base URL 与模型名称");openAiCfg();return;}
   if(files.length&&typeof agentSendFilesTurn==="function"){await agentSendFilesTurn(files,text,quotes,imgs,inp);return;}
@@ -10644,7 +10788,7 @@ function aiBindUi(){
     const aimg=e.target&&e.target.closest?e.target.closest(".ai-att-chip.img img"):null;
     if(aimg){e.preventDefault();e.stopPropagation();const chip=aimg.closest(".ai-att-chip");aiOpenImgView(aimg.getAttribute("src"),chip?(chip.getAttribute("title")||""):(aimg.getAttribute("alt")||""));return;}
     const b=e.target&&e.target.closest?e.target.closest("[data-ai-att-x]"):null;if(!b)return;
-    const i=parseInt(b.dataset.aiAttX,10);if(i>=0&&i<aiAtt.length){aiAtt.splice(i,1);aiRenderAtt();}
+    const i=parseInt(b.dataset.aiAttX,10);if(i>=0&&i<aiAtt.length){const rm=aiAtt.splice(i,1)[0];if(rm&&rm._ab)rm._ab=null;aiRenderAtt();if(typeof agentRenderPrep==="function")agentRenderPrep();}
   };
   aiBindImgView();
   const msgs=$("#aiMsgs");if(msgs)msgs.addEventListener("click",e=>{
@@ -10655,6 +10799,8 @@ function aiBindUi(){
     if(cp){const i=parseInt(cp.dataset.aiCopy,10),m=aiMsgs[i];if(m){const txt=m.role==="assistant"?m.content:(m.content+"\n"+(m.ctx||[]).map(c=>c.text).join("\n"));clipCopy(txt,()=>toast("已复制"));}return;}
     const q=t.closest("[data-ai-fill]");
     if(q){const i2=$("#aiInput");if(i2){i2.value=q.dataset.aiFill||"";try{i2.focus();}catch(er){}}return;}
+    const pg=t.closest("[data-ai-pg]");
+    if(pg){const dm=(aiMsgs||[]).slice().reverse().find(m=>m&&m.docId);if(dm&&typeof aiDocPageView==="function")aiDocPageView(dm.docId,parseInt(pg.dataset.aiPg,10)||1);else toast("原页来自已结束的会话，请重新上传该文档");return;}
     if(t.closest("[data-ai-cfg]")){openAiCfg();return;}
   });
   const mc=$("#setDlg");
@@ -10900,20 +11046,37 @@ function mcpBindUi(){
 
 /* =====================================================================
    文章精读 · Agent 文档能力（内联进主 IIFE，共享 aiCfgState / aiReq / AI_TOOLS 等）
-   1) DocKit：纯前端解析 TXT / MD / CSV / JSON / DOCX / XLSX / PPTX / PDF / 图片
-   2) 原生 API file 上传优先：OpenAI 兼容 chat/completions content[type=file]
-      （filename + file_data base64）；模型不支持时自动探测并降级本地解析 + 视觉模型 OCR
-   3) 独立视觉模型（Base URL / Key / 模型）与可选本地 OCR 兜底
-   4) AI_TOOLS 追加 read_file；设置弹窗「文档解析」页
+   1) DocKit：纯前端解析 TXT / MD / CSV / JSON / DOCX / XLSX / PPTX / PDF / 图片 / ZIP
+   2) 分层上限：小文件原生 API file 直传；大文件先预检、按需逐页解析、增量缓存
+   3) 上下文保护：文件作为「外部挂载」，对话历史只留摘要引用 + 命中页，按需取页
+   4) 独立视觉模型（Base URL / Key / 模型）与可选本地 OCR 兜底
+   5) AI_TOOLS 追加 read_file（path / url / text / docId / page / query）
    ===================================================================== */
-const AGENT_MAX_FILE = 30 * 1024 * 1024;
-const AGENT_MAX_TEXT = 120000;
-const AGENT_TOOL_TEXT = 26000;
+const AGENT_DIRECT_MAX = 8 * 1024 * 1024;        /* 原生 file 直传上限：8MB（避免 40MB base64 撑爆网关） */
+const AGENT_PARSE_MAX = 100 * 1024 * 1024;       /* 桌面端本地解析上限：100MB */
+const AGENT_BROWSER_MAX = 30 * 1024 * 1024;      /* 浏览器本地解析上限：30MB */
+const AGENT_MAX_FILE = AGENT_PARSE_MAX;          /* 兼容旧引用 */
+const AGENT_MAX_TEXT = 24000;                    /* 单次注入正文上限 */
+const AGENT_TOOL_TEXT = 12000;                   /* 工具单次返回上限 */
+const AGENT_CTX_BUDGET = 32000;                  /* 对话历史总字符预算 */
+const AGENT_PAGE_SCALE = 2.78;                   /* 200 DPI，OCR 甜点区 */
+const AGENT_THUMB_SCALE = 0.45;                  /* 缩略图墙 / 回跳预览 */
+const AGENT_SCAN_MIN_WORDS = 20;                 /* 每页 ≥20 词视为有文本层 */
+const AGENT_TEXT_MAX_PAGES = 200;                /* 文字型 PDF 单次最多 200 页 */
+const AGENT_SCAN_MAX_PAGES = 30;                 /* 扫描型 PDF 单次默认最多 30 页 */
+const AGENT_PAGE_MAX_BYTES = 400 * 1024;         /* 单页图像 ≤400KB */
+const AGENT_PREVIEW_PAGES = 3;                   /* 预检抽样页数 */
+const AGENT_ZIP_MAX_UNCOMP = 200 * 1024 * 1024;  /* zip 解压总大小上限 */
+const AGENT_ZIP_MAX_FILES = 20;                  /* zip 单次最多解析文件数 */
+const AGENT_ZIP_MAX_RATIO = 100;                 /* zip 压缩比上限，防 zip bomb */
+const AGENT_OCR_TIMEOUT = 20000;                 /* 单页 OCR 超时 */
+const AGENT_OCR_CONCURRENCY = 2;                 /* OCR 并发度 */
 const AGENT_EXTS = {
   pdf: "PDF 文档", docx: "Word 文档", doc: "Word 文档", xlsx: "Excel 表格", xls: "Excel 表格",
   pptx: "PowerPoint", ppt: "PowerPoint", txt: "文本", md: "Markdown", csv: "CSV 表格",
-  json: "JSON", log: "文本", xml: "文本", rtf: "富文本"
+  json: "JSON", log: "文本", xml: "文本", rtf: "富文本", zip: "ZIP 压缩包"
 };
+const AGENT_ZIP_ALLOW = /^(pdf|docx|xlsx|xlsm|pptx|txt|md|csv|tsv|json|log|xml|rtf|png|jpe?g|gif|webp|bmp)$/i;
 function agentExt(name) {
   return String(name || "").split(".").pop().toLowerCase();
 }
@@ -10923,6 +11086,9 @@ function agentFileKind(name, mime) {
   if (/^image\//.test(String(mime || ""))) return "图片";
   if (/^text\//.test(String(mime || ""))) return "文本";
   return e ? e.toUpperCase() + " 文件" : "文件";
+}
+function agentParseLimit() {
+  return window.artDesktop ? AGENT_PARSE_MAX : AGENT_BROWSER_MAX;
 }
 function agentAb(buf) {
   if (buf instanceof ArrayBuffer) return buf;
@@ -10943,7 +11109,13 @@ function agentDecodeText(buf) {
 function agentClamp(t, max) {
   const s = String(t || "");
   const lim = max || AGENT_MAX_TEXT;
-  return s.length > lim ? s.slice(0, lim) + "\n…（内容过长，已截断）" : s;
+  return s.length > lim ? s.slice(0, lim) + "\n…（内容过长，已截断；可让我按页读取指定范围）" : s;
+}
+function agentWordCount(s) {
+  const t = String(s || "");
+  const en = (t.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []).length;
+  const zh = (t.match(/[\u4e00-\u9fa5]/g) || []).length;
+  return en + zh;
 }
 function agentCsvToMd(text) {
   const rows = [];
@@ -10974,17 +11146,256 @@ function agentCsvToMd(text) {
   return out.join("\n");
 }
 
+/* ===== 文档注册表与按页缓存（IndexedDB，不进启动恢复键，避免全量载入内存） ===== */
+const agentDocStore = {};
+let agentDocSeq = 0;
+function agentDocId(name, size, pages) {
+  const s = String(name || "") + "|" + (size || 0) + "|" + (pages || 0) + "|" + (++agentDocSeq);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "doc_" + (h >>> 0).toString(36) + "_" + Date.now().toString(36);
+}
+function agentDocCacheKey(id, page) { return "art_docpage_v1:" + id + ":" + page; }
+function agentDocCacheGet(id, page) {
+  if (typeof IDB === "undefined" || !id) return Promise.resolve(null);
+  return IDB.get(agentDocCacheKey(id, page)).catch(() => null);
+}
+function agentDocCacheSet(id, page, val) {
+  if (typeof IDB === "undefined" || !id) return Promise.resolve(false);
+  return IDB.set(agentDocCacheKey(id, page), val).catch(() => false);
+}
+function agentDocSaveMeta(doc) {
+  agentDocStore[doc.id] = doc;
+  if (typeof IDB !== "undefined") IDB.set("art_docmeta_v1:" + doc.id, doc).catch(() => false);
+}
+function agentDocGet(id) {
+  if (!id) return Promise.resolve(null);
+  if (agentDocStore[id]) return Promise.resolve(agentDocStore[id]);
+  if (typeof IDB === "undefined") return Promise.resolve(null);
+  return IDB.get("art_docmeta_v1:" + id).then(d => { if (d) agentDocStore[id] = d; return d || null; }).catch(() => null);
+}
+function agentDocSummary(doc) {
+  if (!doc) return "";
+  const p = doc.pages || doc.totalPages || 0;
+  return "【已挂载文档】" + (doc.name || "文件") + " · " + (doc.kind || "文档")
+    + " · ID " + doc.id + " · 共 " + p + " 页（文本层 " + (doc.textPages || 0)
+    + " 页 / 扫描页 " + (doc.scannedPages || 0) + " 页，本次解析 " + (doc.parsedPages || p) + " 页）"
+    + "\n正文已建立按页索引，可直接问具体内容；需要逐页原文时请调用 read_file 并传 docId 与 page / from / to / query。";
+}
+function agentDocSearch(doc, query, limit) {
+  const parts = String(query || "").toLowerCase().match(/[a-z0-9]+|[\u4e00-\u9fa5]{1,2}/g) || [];
+  const detail = (doc && doc.pagesDetail) || [];
+  if (!parts.length || !detail.length) return detail.slice(0, limit || 3);
+  const scored = detail.map(d => {
+    const low = String(d.text || "").toLowerCase();
+    let score = 0;
+    parts.forEach(k => { if (low.includes(k)) score += k.length > 2 ? 3 : 1; });
+    return { d, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  return (scored.length ? scored.slice(0, limit || 3).map(x => x.d) : detail.slice(0, limit || 3));
+}
+
+/* ===== 预检：只抽样少数页 + 生成缩略图墙，大文件不整份渲染 ===== */
+function agentSamplePages(total, n) {
+  const k = Math.min(total, Math.max(1, n));
+  const out = [];
+  for (let i = 0; i < k; i++) out.push(Math.max(1, Math.min(total, Math.round(1 + i * (total - 1) / Math.max(1, k - 1)))));
+  return [...new Set(out)];
+}
+async function agentPrecheckFile(att) {
+  const f = att.file;
+  if (!f) return { type: "other", size: att.size || 0 };
+  const name = att.name || f.name || "文件";
+  const ext = agentExt(name);
+  const ab = await f.arrayBuffer();
+  att._ab = ab;
+  if (ext === "pdf" || att.mime === "application/pdf") {
+    const D = window.__DocLibs;
+    if (!D || !D.pdfjs) return { type: "pdf", pages: 0, error: "PDF 解析库未加载" };
+    D.ensurePdfWorker();
+    const doc = await D.pdfjs.getDocument({ data: new Uint8Array(ab), useWorkerFetch: false, isEvalSupported: false, disableFontFace: true }).promise;
+    const total = doc.numPages || 0;
+    if (total > 1000) { try { doc.destroy(); } catch (e) { } return { type: "pdf", pages: total, error: "PDF 超过 1000 页，请拆分为多个文件" }; }
+    const sample = agentSamplePages(total, AGENT_PREVIEW_PAGES);
+    const thumbs = [], words = [];
+    try {
+      for (const p of sample) {
+        const pg = await doc.getPage(p);
+        const tc = await pg.getTextContent();
+        let line = "";
+        (tc.items || []).forEach(it => { if (it && it.str) line += it.str + " "; });
+        words.push(agentWordCount(line));
+        try {
+          thumbs.push({ page: p, dataUrl: await agentRenderPdfPage(pg, AGENT_THUMB_SCALE, 60 * 1024) });
+        } catch (e) { }
+        try { pg.cleanup(); } catch (e) { }
+      }
+    } finally { try { doc.destroy(); } catch (e) { } }
+    const avg = words.reduce((a, b) => a + b, 0) / Math.max(1, words.length);
+    const scannedEstimate = avg < AGENT_SCAN_MIN_WORDS ? total : Math.round(total * words.filter(w => w < AGENT_SCAN_MIN_WORDS).length / Math.max(1, words.length));
+    return { type: "pdf", pages: total, samplePages: sample, sampleWords: words, avgWords: Math.round(avg),
+      textEstimate: Math.max(0, total - scannedEstimate), scannedEstimate, thumbs, size: ab.byteLength,
+      scanLimited: scannedEstimate > AGENT_SCAN_MAX_PAGES };
+  }
+  if (ext === "zip") {
+    if (!DZip()) return { type: "zip", size: ab.byteLength, error: "ZIP 解析库未加载" };
+    const z = await DZip().loadAsync(ab);
+    const entries = [], names = Object.keys(z.files || {});
+    let uncomp = 0;
+    names.forEach(n => {
+      const ent = z.files[n];
+      if (!ent || ent.dir) return;
+      const bad = /(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(n);
+      const e = agentExt(n);
+      const ok = !bad && AGENT_ZIP_ALLOW.test(e) && uncomp + (ent._data ? (ent._data.uncompressedSize || 0) : 0) <= AGENT_ZIP_MAX_UNCOMP;
+      uncomp += ent._data ? (ent._data.uncompressedSize || 0) : 0;
+      entries.push({ name: n, size: ent._data ? (ent._data.uncompressedSize || 0) : 0, ext: e,
+        accepted: ok, reason: bad ? "路径不安全" : (!AGENT_ZIP_ALLOW.test(e) ? "不支持的格式" : (uncomp > AGENT_ZIP_MAX_UNCOMP ? "解压超限" : "")) });
+    });
+    return { type: "zip", size: ab.byteLength, entries, accepted: entries.filter(x => x.accepted).slice(0, AGENT_ZIP_MAX_FILES), totalEntries: entries.length };
+  }
+  return { type: "other", size: ab.byteLength };
+}
+function DZip() { return window.__DocLibs && window.__DocLibs.JSZip; }
+async function agentRenderPdfPage(pg, scale, maxBytes) {
+  const D = window.__DocLibs;
+  const vp = pg.getViewport({ scale: scale || AGENT_PAGE_SCALE });
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(1, Math.round(vp.width)); cv.height = Math.max(1, Math.round(vp.height));
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+  await pg.render({ canvasContext: cx, viewport: vp }).promise;
+  let q = 0.82, url = cv.toDataURL("image/jpeg", q);
+  while (url.length > (maxBytes || AGENT_PAGE_MAX_BYTES) * 1.34 && q > 0.4) {
+    q -= 0.14; url = cv.toDataURL("image/jpeg", q);
+  }
+  return url;
+}
+function agentDocEstimate(prep, selectedPages) {
+  if (!prep) return "";
+  if (prep.type === "pdf") {
+    const n = selectedPages ? selectedPages.size : Math.min(prep.pages || 0, prep.scannedEstimate > AGENT_SCAN_MAX_PAGES ? AGENT_SCAN_MAX_PAGES : (prep.pages || 0));
+    const scanN = selectedPages ? n : Math.min(prep.scannedEstimate || 0, prep.scanLimited ? AGENT_SCAN_MAX_PAGES : (prep.scannedEstimate || 0));
+    const mins = Math.max(1, Math.ceil(scanN * 0.12 + (n - scanN) * 0.01));
+    return "本次约解析 " + n + " 页（其中扫描页约 " + scanN + " 页，约 " + scanN + " 次视觉模型调用 · 预计 " + mins + " 分钟，会产生 API 费用）；已完成页会缓存，中断可续跑。";
+  }
+  if (prep.type === "zip") return "本次将解析勾选的 " + (prep.accepted || []).length + " 个文件（解压总量 ≤" + (AGENT_ZIP_MAX_UNCOMP / 1048576) + "MB，超过部分自动跳过）。";
+  return "";
+}
+
+/* ===== 体检卡 UI：预检报告 + 缩略图选页 + 进度 + 取消 ===== */
+let agentDocCancel = false;
+function agentPrepEl() {
+  let box = document.getElementById("aiDocPrep");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "aiDocPrep"; box.className = "ai-doc-prep";
+    const att = document.getElementById("aiAtt");
+    if (att && att.parentNode) att.parentNode.insertBefore(box, att.nextSibling);
+    else document.body.appendChild(box);
+  }
+  return box;
+}
+function agentDocProg(info) {
+  const box = agentPrepEl();
+  let p = box.querySelector(".ai-doc-prog");
+  if (!info) { if (p) p.remove(); return; }
+  if (!p) {
+    box.innerHTML = "";
+    p = document.createElement("div"); p.className = "ai-doc-prog";
+    box.appendChild(p);
+  }
+  const pct = info.total ? Math.max(0, Math.min(100, Math.round(info.done * 100 / info.total))) : 0;
+  p.innerHTML = '<div class="ai-doc-prog-t">' + esc(info.label || ("已解析 " + info.done + " / " + info.total + " 页")) + "</div>"
+    + '<div class="ai-doc-prog-bar"><i style="width:' + pct + '%"></i></div>'
+    + (info.active ? '<button type="button" class="ai-doc-stop" data-ai-doc-act="stop">停止解析</button>' : "");
+}
+function agentRenderPrep() {
+  const box = agentPrepEl();
+  const items = (aiAtt || []).filter(a => a.type === "file");
+  if (!items.length) { box.innerHTML = ""; box.style.display = "none"; return; }
+  const cur = items[items.length - 1];
+  box.style.display = "";
+  if (cur.status === "checking") {
+    box.innerHTML = '<div class="ai-doc-prep-h">正在预检「' + esc(cur.name) + '」…</div><div class="ai-doc-prep-s">只抽样少数页判断文本层与清晰度，不整份渲染</div>';
+    return;
+  }
+  if (cur.status === "error" || !cur.prep || cur.prep.error) {
+    box.innerHTML = '<div class="ai-doc-prep-h">「' + esc(cur.name) + '」预检失败</div><div class="ai-doc-prep-s">' + esc((cur.prep && cur.prep.error) || cur.prepError || "无法读取") + "</div>";
+    return;
+  }
+  const prep = cur.prep;
+  let h = '<div class="ai-doc-prep-h">文档体检 · ' + esc(cur.name) + '</div>';
+  if (prep.type === "pdf") {
+    h += '<div class="ai-doc-prep-s">共 <b>' + prep.pages + '</b> 页 · 文本层约 <b>' + prep.textEstimate + '</b> 页 · 扫描页约 <b>' + prep.scannedEstimate + '</b> 页 · ' + (prep.size / 1048576).toFixed(1) + 'MB</div>';
+    if (prep.scanLimited) h += '<div class="ai-doc-prep-warn">扫描页超过单次默认 ' + AGENT_SCAN_MAX_PAGES + ' 页；建议点下方缩略图只挑要问的页，或分多次解析。</div>';
+    const thumbs = prep.thumbs || [];
+    if (thumbs.length) {
+      h += '<div class="ai-doc-thumbs-tip">点缩略图可只解析选中页（不选则按默认策略）：</div><div class="ai-doc-thumbs">'
+        + thumbs.map(t => '<button type="button" class="ai-doc-thumb" data-ai-doc-page="' + t.page + '" title="第 ' + t.page + ' 页：约 ' + ((prep.sampleWords || [])[prep.samplePages.indexOf(t.page)] || 0) + ' 词"><img src="' + t.dataUrl + '" alt="第 ' + t.page + ' 页"><span>p.' + t.page + '</span></button>').join("")
+        + "</div>";
+    }
+    h += '<div class="ai-doc-prep-est">' + esc(agentDocEstimate(prep, null)) + '</div>';
+    h += '<div class="ai-doc-acts"><button type="button" class="ai-doc-act primary" data-ai-doc-act="all">按默认策略解析并提问</button><button type="button" class="ai-doc-act" data-ai-doc-act="selected">只解析选中页</button><button type="button" class="ai-doc-act ghost" data-ai-doc-act="cancel">稍后</button></div>';
+  } else if (prep.type === "zip") {
+    h += '<div class="ai-doc-prep-s">压缩包共 ' + prep.totalEntries + ' 个条目，可解析 ' + (prep.accepted || []).length + ' 个（限 ' + AGENT_ZIP_MAX_FILES + ' 个 / ' + (AGENT_ZIP_MAX_UNCOMP / 1048576) + 'MB）</div>';
+    h += '<div class="ai-doc-zip-list">' + (prep.entries || []).slice(0, 80).map((e, i) =>
+      '<label class="ai-doc-zip-row' + (e.accepted ? "" : " off") + '"><input type="checkbox" data-ai-doc-zip="' + esc(e.name) + '"' + (e.accepted ? " checked" : " disabled") + '><span>' + esc(e.name) + '</span><small>' + (e.accepted ? (e.size / 1024).toFixed(0) + 'KB' : esc(e.reason)) + '</small></label>').join("") + "</div>";
+    h += '<div class="ai-doc-acts"><button type="button" class="ai-doc-act primary" data-ai-doc-act="zip">解析勾选文件并提问</button><button type="button" class="ai-doc-act ghost" data-ai-doc-act="cancel">稍后</button></div>';
+  } else {
+    h += '<div class="ai-doc-prep-s">' + (prep.size / 1048576).toFixed(2) + 'MB · 可直接发送</div>';
+  }
+  box.innerHTML = h;
+}
+function agentPrepSelection() {
+  const box = document.getElementById("aiDocPrep");
+  if (!box) return { pages: null, zip: null };
+  const ps = [...box.querySelectorAll(".ai-doc-thumb.on")].map(b => parseInt(b.dataset.aiDocPage, 10)).filter(n => n > 0);
+  const zs = [...box.querySelectorAll("[data-ai-doc-zip]:checked")].map(b => b.dataset.aiDocZip);
+  return { pages: ps.length ? new Set(ps) : null, zip: zs.length ? zs : null };
+}
+function agentDocBindPrep() {
+  const box = agentPrepEl();
+  if (box._bound) return;
+  box._bound = true;
+  box.addEventListener("click", e => {
+    const th = e.target && e.target.closest ? e.target.closest(".ai-doc-thumb") : null;
+    if (th) { th.classList.toggle("on"); const est = box.querySelector(".ai-doc-prep-est"); if (est) est.textContent = agentDocEstimate((aiAtt.filter(a => a.type === "file").pop() || {}).prep, agentPrepSelection().pages); return; }
+    const b = e.target && e.target.closest ? e.target.closest("[data-ai-doc-act]") : null;
+    if (!b) return;
+    const act = b.dataset.aiDocAct;
+    if (act === "stop") { agentDocCancel = true; toast("正在停止解析，已完成页会保留缓存"); return; }
+    if (act === "cancel") { box.style.display = "none"; return; }
+    const sel = agentPrepSelection();
+    if (act === "selected" && !sel.pages) { toast("请先点上方缩略图选择要解析的页"); return; }
+    if (act === "zip" && !sel.zip) { toast("请至少勾选一个可解析的文件"); return; }
+    const inp = document.getElementById("aiInput");
+    const text = inp ? String(inp.value || "").trim() : "";
+    if (!text) { toast("先输入你的问题，再点解析并提问"); if (inp) try { inp.focus(); } catch (er) { } return; }
+    const files = (aiAtt || []).filter(a => a.type === "file").map(a => ({ name: a.name, size: a.size, mime: a.mime, dataUrl: a.dataUrl, file: a.file }));
+    if (!files.length) return;
+    box.style.display = "none";
+    const quotes = (aiAtt || []).filter(a => a.type !== "image" && a.type !== "file");
+    const imgs = (aiAtt || []).filter(a => a.type === "image").map(a => ({ name: a.name, dataUrl: a.dataUrl }));
+    if (typeof agentSendFilesTurn === "function") agentSendFilesTurn(files, text, quotes, imgs, inp, { pages: sel.pages, zip: sel.zip });
+  });
+}
+
 const DocKit = {
-  /* 统一入口：接受 {name,mime,size,dataUrl} 或 File */
-  async parse(file) {
+  /* 统一入口：接受 {name,mime,size,dataUrl,file,arrayBuffer,buffer} 或 File；opt：pages/onPage/signal/maxPages/keepImages */
+  async parse(file, opt) {
+    opt = opt || {};
     const name = String((file && file.name) || "未命名文件");
     const mime = String((file && file.mime) || (file && file.type) || "");
     const size = (file && file.size) || 0;
     try {
-      if (size > AGENT_MAX_FILE) return { ok: false, name, error: "文件超过 30MB 上限" };
+      const lim = agentParseLimit();
+      if (size > lim) return { ok: false, name, error: "文件超过 " + Math.round(lim / 1048576) + "MB 上限" };
       let ab = null, dataUrl = file && file.dataUrl || "";
       if (file && typeof file.arrayBuffer === "function") {
-        ab = await file.arrayBuffer();
+        ab = file._ab || (opt.ab || await file.arrayBuffer());
+      } else if (opt.ab) {
+        ab = opt.ab;
       } else if (dataUrl) {
         ab = agentDataUrlToAb(dataUrl);
       } else if (file && file.buffer) {
@@ -10999,7 +11410,7 @@ const DocKit = {
         if (!dataUrl) dataUrl = agentAbToDataUrl(ab, mime || ("image/" + (ext === "jpg" ? "jpeg" : ext)));
         return Object.assign(base, { text: "", images: [{ page: 1, dataUrl }], meta: { image: true } });
       }
-      if (ext === "pdf" || mime === "application/pdf") return Object.assign(base, await this.parsePdf(ab));
+      if (ext === "pdf" || mime === "application/pdf") return Object.assign(base, await this.parsePdf(ab, opt));
       if (ext === "docx" || mime.includes("wordprocessingml")) return Object.assign(base, await this.parseDocx(ab));
       if (ext === "doc") return { ok: false, name, kind, error: "旧版 .doc 请先另存为 .docx 或 PDF 后上传" };
       if (ext === "xlsx" || ext === "xlsm" || mime.includes("spreadsheetml")) return Object.assign(base, await this.parseXlsx(ab));
@@ -11007,7 +11418,6 @@ const DocKit = {
       if (ext === "pptx" || mime.includes("presentationml")) return Object.assign(base, await this.parsePptx(ab));
       if (ext === "csv" || ext === "tsv") {
         const d = agentDecodeText(new Uint8Array(ab));
-        const sep = ext === "tsv" ? "\t" : ",";
         const text = ext === "tsv" ? d.text.replace(/\t/g, ",") : d.text;
         return Object.assign(base, { text: agentClamp(agentCsvToMd(text)), meta: { enc: d.enc, table: true } });
       }
@@ -11023,43 +11433,54 @@ const DocKit = {
       return { ok: false, name, error: String((e && e.message) || e) };
     }
   },
-  async parsePdf(ab) {
+  /* 逐页流式解析：不设 60 页 / 8 张图上限；每页回调后可立即释放图像 */
+  async parsePdf(ab, opt) {
+    opt = opt || {};
     const D = window.__DocLibs;
     if (!D || !D.pdfjs) return { ok: false, error: "PDF 解析库未加载" };
     D.ensurePdfWorker();
     const doc = await D.pdfjs.getDocument({ data: new Uint8Array(ab), useWorkerFetch: false, isEvalSupported: false, disableFontFace: true }).promise;
-    const pages = [], images = [];
-    let scanned = 0;
-    const total = Math.min(doc.numPages || 0, 60);
-    for (let i = 1; i <= total; i++) {
-      const pg = await doc.getPage(i);
-      const tc = await pg.getTextContent();
-      let line = "", lastY = null;
-      (tc.items || []).forEach(it => {
-        if (!it || !it.str) return;
-        const y = (it.transform && it.transform[5]) || 0;
-        if (lastY !== null && Math.abs(y - lastY) > 3) line += "\n";
-        line += it.str; lastY = y;
-      });
-      const t = String(line).replace(/[ \t]+/g, " ").trim();
-      if (t.length >= 8) {
-        pages.push("【第 " + i + " 页】\n" + t);
-      } else if (images.length < 8) {
-        try {
-          const vp = pg.getViewport({ scale: 1.5 });
-          const cv = document.createElement("canvas");
-          cv.width = Math.max(1, Math.round(vp.width)); cv.height = Math.max(1, Math.round(vp.height));
-          const cx = cv.getContext("2d");
-          cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
-          await pg.render({ canvasContext: cx, viewport: vp }).promise;
-          images.push({ page: i, dataUrl: cv.toDataURL("image/jpeg", 0.85) });
+    const total = doc.numPages || 0;
+    const pagesSet = opt.pages instanceof Set ? opt.pages : (Array.isArray(opt.pages) ? new Set(opt.pages.map(Number)) : null);
+    const pageTexts = [], pagesDetail = [], thumbs = [];
+    let scanned = 0, parsed = 0;
+    try {
+      for (let i = 1; i <= total; i++) {
+        if (opt.signal && opt.signal.aborted) break;
+        if (agentDocCancel) break;
+        if (pagesSet && !pagesSet.has(i)) continue;
+        if (opt.maxPages && parsed >= opt.maxPages) break;
+        const pg = await doc.getPage(i);
+        const tc = await pg.getTextContent();
+        let line = "", lastY = null;
+        (tc.items || []).forEach(it => {
+          if (!it || !it.str) return;
+          const y = (it.transform && it.transform[5]) || 0;
+          if (lastY !== null && Math.abs(y - lastY) > 3) line += "\n";
+          line += it.str; lastY = y;
+        });
+        const t = String(line).replace(/[ \t]+/g, " ").trim();
+        const words = agentWordCount(t);
+        const isScan = words < AGENT_SCAN_MIN_WORDS;
+        let image = null, thumb = null;
+        if (isScan || opt.thumbnails) {
+          try { thumb = await agentRenderPdfPage(pg, AGENT_THUMB_SCALE, 60 * 1024); thumbs.push({ page: i, dataUrl: thumb }); } catch (e) { }
+        }
+        if (isScan) {
           scanned++;
-        } catch (e) { }
+          try { image = await agentRenderPdfPage(pg, opt.scale || AGENT_PAGE_SCALE, AGENT_PAGE_MAX_BYTES); } catch (e) { }
+        }
+        const item = { page: i, text: isScan ? "" : t, scanned: isScan, words, image, thumb };
+        if (opt.onPage) await opt.onPage(item);
+        if (!isScan) pageTexts.push("【第 " + i + " 页】\n" + t);
+        pagesDetail.push({ page: i, text: isScan ? "" : t, scanned: isScan, words, thumb });
+        parsed++;
+        try { pg.cleanup(); } catch (e) { }
       }
-      try { pg.cleanup(); } catch (e) { }
-    }
-    try { doc.destroy(); } catch (e) { }
-    return { text: agentClamp(pages.join("\n\n")), images, scannedPages: scanned, meta: { pages: doc.numPages, textPages: pages.length, scannedPages: scanned } };
+    } finally { try { doc.destroy(); } catch (e) { } }
+    return { text: agentClamp(pageTexts.join("\n\n")), images: [], scannedPages: scanned,
+      meta: { pages: total, textPages: pageTexts.length, scannedPages: scanned, parsedPages: parsed },
+      pagesDetail, thumbs };
   },
   async parseDocx(ab) {
     const D = window.__DocLibs;
@@ -11162,49 +11583,167 @@ async function agentLocalOcr(dataUrl, lang) {
   const r = await T.recognize(dataUrl, lang || "chi_sim+eng");
   return String((r && r.data && r.data.text) || "").trim();
 }
-async function agentOcrOne(dataUrl, pageNo) {
+async function agentOcrOne(dataUrl, pageNo, signal) {
+  const to = (p, ms) => Promise.race([p, new Promise((_, rej) => {
+    const t = setTimeout(() => rej(new Error("单页 OCR 超时")), ms || AGENT_OCR_TIMEOUT);
+    if (signal && signal.addEventListener) signal.addEventListener("abort", () => { clearTimeout(t); rej(new Error("已停止")); }, { once: true });
+  })]);
   let err = "";
   if (aiReady()) {
-    const r = await aiOcrImage(dataUrl, "请识别这一页的全部文字，保留段落与换行，只输出原文。");
-    if (r && r.ok) return { ok: true, text: r.text, engine: "vision:" + aiVisionName() };
-    err = String((r && r.error) || "视觉模型识别失败");
+    try {
+      const r = await to(aiOcrImage(dataUrl, "请识别这一页的全部文字，保留段落与换行，只输出原文。"));
+      if (r && r.ok) return { ok: true, text: r.text, engine: "vision:" + aiVisionName(), lowConf: agentWordCount(r.text) < 8 };
+      err = String((r && r.error) || "视觉模型识别失败");
+    } catch (e) { err = String((e && e.message) || e); }
   }
   if (aiCfgState.ocrLocal) {
     try {
-      const t = await agentLocalOcr(dataUrl);
-      if (t) return { ok: true, text: t, engine: "tesseract" };
+      const t = await to(agentLocalOcr(dataUrl));
+      if (t) return { ok: true, text: t, engine: "tesseract", lowConf: agentWordCount(t) < 8 };
       err = "本地 OCR 未识别出文字";
     } catch (e) { err = String((e && e.message) || e); }
   }
   try { appLog("文档解析", "OCR 失败：" + err + (pageNo ? "（第 " + pageNo + " 页）" : ""), { source: "OCR", code: "ocr-fail" }); } catch (e) { }
   return { ok: false, error: err || "未配置视觉模型 / 本地 OCR" };
 }
-async function agentParseAndOcrFiles(files) {
-  const blocks = [], notes = [];
-  for (const f of files) {
-    const p = await DocKit.parse(f);
-    if (!p.ok) { notes.push("「" + (f.name || "文件") + "」本地解析失败：" + (p.error || "未知原因")); continue; }
-    let body = String(p.text || "").trim();
+
+/* ===== 逐页解析 + OCR + 按页缓存 + 进度 ===== */
+async function agentParseOnePage(item, ctx) {
+  const { docId, name, prefix, notes, signal } = ctx;
+  const cacheId = ctx.cacheId || docId;
+  if (!item.scanned) {
+    await agentDocCacheSet(cacheId, item.page, { page: item.page, text: item.text, scanned: false, engine: "text" });
+    return "【第 " + item.page + " 页】\n" + item.text;
+  }
+  const cached = await agentDocCacheGet(cacheId, item.page);
+  if (cached && cached.text) {
+    const mark = cached.lowConf ? "\n⚠ 置信度低，请核对原页" : "";
+    return "【第 " + item.page + " 页 OCR · 缓存】【p." + item.page + "】\n" + cached.text + mark;
+  }
+  const r = await agentOcrOne(item.image, item.page, signal);
+  if (!r.ok) {
+    notes.push((prefix || name) + " 第 " + item.page + " 页 OCR 未成功：" + r.error);
+    return "";
+  }
+  const mark = r.lowConf ? "\n⚠ 置信度低，请核对原页" : "";
+  await agentDocCacheSet(cacheId, item.page, { page: item.page, text: r.text, scanned: true, engine: r.engine, lowConf: r.lowConf });
+  return "【第 " + item.page + " 页 OCR】【p." + item.page + "】\n" + r.text + mark;
+}
+async function agentParseZipEntries(z, selected, ctx) {
+  const names = selected && selected.length ? selected : (ctx.prepAccepted || []);
+  const blocks = [], notes = [], pagesDetail = [], thumbs = [];
+  let total = 0, uncomp = 0;
+  for (const n of names) {
+    if (ctx.signal && ctx.signal.aborted) break;
+    if (total >= AGENT_ZIP_MAX_FILES) { notes.push("压缩包文件数超过 " + AGENT_ZIP_MAX_FILES + " 个，其余已跳过"); break; }
+    const ent = z.file(n);
+    if (!ent) continue;
+    const buf = await ent.async("arraybuffer");
+    uncomp += buf.byteLength;
+    if (uncomp > AGENT_ZIP_MAX_UNCOMP || buf.byteLength > AGENT_PARSE_MAX) { notes.push("「" + n + "」解压后超限，已跳过"); continue; }
+    const sub = { name: n.split("/").pop(), size: buf.byteLength, mime: "", _ab: buf };
+    const subParts = [];
+    const p = await DocKit.parse(sub, { ab: buf, signal: ctx.signal, onPage: ctx.onPage ? async item => {
+      const t = await ctx.onPage(item, n);
+      if (t) subParts.push(t);
+      item.image = null; item.thumb = null;
+    } : undefined });
+    if (!p.ok) { notes.push("「" + n + "」解析失败：" + p.error); continue; }
+    if (p.text) subParts.unshift(String(p.text).trim());
     if (p.images && p.images.length) {
-      const ocrParts = [];
-      for (let i = 0; i < p.images.length; i++) {
-        const im = p.images[i];
-        const r = await agentOcrOne(im.dataUrl, im.page);
-        if (r.ok) ocrParts.push((im.page ? "【第 " + im.page + " 页 OCR】\n" : "【图片 OCR】\n") + r.text);
-        else notes.push((f.name || "文件") + (im.page ? " 第 " + im.page + " 页" : "") + " OCR 未成功：" + r.error);
+      for (const im of p.images) {
+        const r = await agentOcrOne(im.dataUrl, im.page, ctx.signal);
+        if (r.ok) subParts.push("【第 " + im.page + " 页 OCR】\n" + r.text);
+        else notes.push("「" + n + "」第 " + im.page + " 页 OCR 未成功：" + r.error);
       }
-      if (ocrParts.length) body = (body ? body + "\n\n" : "") + ocrParts.join("\n\n");
     }
-    if (body) blocks.push("--- 文件：" + p.name + "（" + p.kind + "，" + body.length + " 字符）---\n" + body);
-    else notes.push("「" + p.name + "」没有可提取的文字内容");
+    if (subParts.length) {
+      blocks.push("--- 压缩包内：" + n + " ---\n" + agentClamp(subParts.join("\n\n"), AGENT_MAX_TEXT));
+      (p.pagesDetail || []).forEach(d => pagesDetail.push({ page: pagesDetail.length + 1,
+        text: "【" + n + " · p." + d.page + "】\n" + (d.text || ""), scanned: !!d.scanned, words: d.words,
+        thumb: d.thumb || "", origin: n, originPage: d.page }));
+      (p.thumbs || []).forEach(t => thumbs.push({ page: t.page, dataUrl: t.dataUrl, origin: n }));
+      total++;
+    }
+  }
+  return { blocks, notes, count: total, pagesDetail, thumbs };
+}
+async function agentParseAndOcrFiles(files, opt) {
+  opt = opt || {};
+  const blocks = [], notes = [], docs = [];
+  const docId = opt.docId || agentDocId((files[0] && files[0].name) || "文档", (files[0] && files[0].size) || 0, 0);
+  const signal = opt.signal || null;
+  const pagesSet = opt.pages instanceof Set ? opt.pages : null;
+  let progressDone = 0, progressTotal = 0;
+  const prog = (label) => { try { if (opt.onProgress) opt.onProgress({ done: progressDone, total: progressTotal, label }); } catch (e) { } };
+  for (const f of files) {
+    if (signal && signal.aborted) break;
+    const name = (f && f.name) || "文件";
+    const ext = agentExt(name);
+    const ab = (f && f._ab) || (f && typeof f.arrayBuffer === "function" ? await f.arrayBuffer() : null);
+    if (ext === "zip") {
+      const Z = DZip();
+      if (!Z || !ab) { notes.push("「" + name + "」ZIP 解析库未加载"); continue; }
+      const z = await Z.loadAsync(ab);
+      const prep = (f && f.prep) || null;
+      const r = await agentParseZipEntries(z, opt.zip, {
+        prepAccepted: prep ? (prep.accepted || []).map(x => x.name) : [], signal,
+        onPage: async (item, subName) => {
+          progressTotal++;
+          const t = await agentParseOnePage(item, { docId, cacheId: docId + "@" + subName, name: name + " / " + subName,
+            prefix: name + " / " + subName, notes, signal });
+          progressDone++; prog();
+          return t ? "【" + subName + "】" + t : "";
+        }
+      });
+      notes.push(...r.notes);
+      if (r.blocks.length) {
+        blocks.push("--- 文件：" + name + "（ZIP 压缩包，" + r.count + " 个文件）---\n" + agentClamp(r.blocks.join("\n\n"), AGENT_MAX_TEXT));
+        docs.push({ docId, name, kind: "ZIP 压缩包", size: ab.byteLength, pages: r.pagesDetail.length,
+          totalPages: r.pagesDetail.length, textPages: r.pagesDetail.filter(d => !d.scanned).length,
+          scannedPages: r.pagesDetail.filter(d => d.scanned).length, parsedPages: r.count,
+          pagesDetail: r.pagesDetail, thumbs: r.thumbs });
+      }
+      continue;
+    }
+    const parts = [];
+    const p = await DocKit.parse(f, { ab, pages: pagesSet, maxPages: opt.maxPages, signal, onPage: async (item) => {
+      progressTotal++;
+      const t = await agentParseOnePage(item, { docId, name, prefix: name, notes, signal });
+      if (t) parts.push(t);
+      progressDone++; prog();
+      item.image = null; item.thumb = null;
+    } });
+    if (!p.ok) { notes.push("「" + name + "」本地解析失败：" + (p.error || "未知原因")); continue; }
+    if (p.images && p.images.length) {
+      for (const im of p.images) {
+        progressTotal++;
+        const r = await agentOcrOne(im.dataUrl, im.page, signal);
+        if (r.ok) parts.push("【第 " + im.page + " 页 OCR】\n" + r.text);
+        else notes.push(name + (im.page ? " 第 " + im.page + " 页" : "") + " OCR 未成功：" + r.error);
+        progressDone++; prog();
+      }
+    }
+    /* PDF 逐页回调时已产出全部正文，这里只对非 PDF（文本/Office/CSV 等）补一次 unshift，避免重复 */
+    if (p.text && !(p.meta && p.meta.parsedPages)) parts.unshift(String(p.text).trim());
+    if (parts.length) {
+      const body = agentClamp(parts.join("\n\n"), AGENT_MAX_TEXT);
+      blocks.push("--- 文件：" + p.name + "（" + p.kind + "，" + body.length + " 字符）---\n" + body);
+      const meta = p.meta || {};
+      const detail = (p.pagesDetail && p.pagesDetail.length) ? p.pagesDetail
+        : [{ page: 1, text: body, scanned: false, words: agentWordCount(body), thumb: "" }];
+      docs.push({ docId, name: p.name, kind: p.kind, size: p.size || 0, pages: meta.pages || detail.length,
+        totalPages: meta.pages || detail.length, textPages: meta.textPages || detail.length, scannedPages: meta.scannedPages || 0,
+        parsedPages: meta.parsedPages || detail.length, pagesDetail: detail, thumbs: p.thumbs || [] });
+    } else notes.push("「" + p.name + "」没有可提取的文字内容");
   }
   if (notes.length) {
     try { appLog("文档解析", notes.join("；"), { source: "文档解析", code: "parse-note" }); } catch (e) { }
   }
-  return { blocks, notes };
+  return { blocks, notes, docs, docId };
 }
 
-/* ===== 原生 API file 上传（优先）与不支持时的自动降级 ===== */
+/* ===== 原生 API file 上传（仅小文件）与不支持时的自动降级 ===== */
 function agentNativeFileParts(files) {
   return (files || []).map(f => ({
     type: "file",
@@ -11221,26 +11760,32 @@ function agentFileUnsupported(r) {
 function agentAddDocFiles(files) {
   const arr = [...files].filter(f => f && !/^image\//.test(f.type || "")).slice(0, 6);
   if (!arr.length) return;
-  let left = arr.length, added = 0;
-  const fin = () => {
-    if (--left > 0) return;
-    if (added) {
-      aiRenderAtt();
-      if (!aiOpen) aiToggle(true);
-      toast("已添加 " + added + " 个文件：发送后优先走大模型原生 file 接口，不支持则自动本地解析");
-      setTimeout(() => { const i = $("#aiInput"); if (i) try { i.focus(); } catch (e) { } }, 60);
-    }
-  };
+  const lim = agentParseLimit();
+  let added = 0;
   arr.forEach(f => {
-    if (f.size > AGENT_MAX_FILE) { toast("「" + (f.name || "文件") + "」超过 30MB，已跳过"); fin(); return; }
-    agentReadAsDataUrl(f).then(url => {
-      aiAtt.push({ type: "file", name: f.name || "文件", size: f.size || 0, mime: f.type || "", dataUrl: url });
-      added++; fin();
-    }).catch(() => { toast("「" + (f.name || "文件") + "」读取失败"); fin(); });
+    const name = f.name || "文件";
+    if (f.size > lim) { toast("「" + name + "」超过 " + Math.round(lim / 1048576) + "MB 上限，已跳过；可先拆分或只挑需要的页"); return; }
+    const att = { type: "file", name, size: f.size || 0, mime: f.type || "", file: f, status: "checking", prep: null };
+    aiAtt.push(att); added++;
+    Promise.resolve().then(() => agentPrecheckFile(att)).then(prep => {
+      att.prep = prep; att.status = prep && prep.error ? "error" : "ready";
+      aiRenderAtt(); agentRenderPrep();
+    }).catch(e => {
+      att.status = "error"; att.prepError = String((e && e.message) || e);
+      aiRenderAtt(); agentRenderPrep();
+    });
   });
+  if (added) {
+    aiRenderAtt(); agentRenderPrep(); agentDocBindPrep();
+    if (!aiOpen) aiToggle(true);
+    toast("已添加 " + added + " 个文件，正在预检（不上传、不占上下文）");
+    setTimeout(() => { const i = $("#aiInput"); if (i) try { i.focus(); } catch (e) { } }, 60);
+  }
 }
-async function agentSendFilesTurn(files, text, quotes, imgs, inp) {
-  const metas = files.map(f => ({ name: f.name || "文件", size: f.size || 0, mime: f.mime || "", kind: agentFileKind(f.name, f.mime), dataUrl: f.dataUrl }));
+async function agentSendFilesTurn(files, text, quotes, imgs, inp, opt) {
+  opt = opt || {};
+  const metas = files.map(f => ({ name: f.name || "文件", size: f.size || 0, mime: f.mime || "", kind: agentFileKind(f.name, f.mime),
+    dataUrl: f.dataUrl, file: f.file, prep: f.prep, _ab: f._ab }));
   const prompt = text || (imgs.length ? "（请识别图片里的文字并显示到主界面）" : "（请阅读我上传的文件并回答）");
   const msg = {
     role: "user", content: prompt,
@@ -11250,26 +11795,30 @@ async function agentSendFilesTurn(files, text, quotes, imgs, inp) {
     t: Date.now()
   };
   aiMsgs.push(msg); if (imgs && imgs.length) aiLastImgs = imgs;
-  aiAtt = []; aiRenderAtt(); if (inp) inp.value = ""; aiRender();
+  aiAtt = []; aiRenderAtt(); agentRenderPrep(); if (inp) inp.value = ""; aiRender();
   const asst = { role: "assistant", content: "", tools: [], pending: true, t: Date.now() };
   aiMsgs.push(asst); aiRender();
   aiSetBusyUi(true); aiAbort = new AbortController();
   const ctrl = aiAbort;
+  agentDocCancel = false;
   try {
-    const useNative = aiCfgState.fileApi !== false && !aiCfgState.fileApiUnsupported && !String(aiCfgState.extDocUrl || "").trim();
-    if (useNative) {
+    const canDirect = aiCfgState.fileApi !== false && !aiCfgState.fileApiUnsupported && !String(aiCfgState.extDocUrl || "").trim()
+      && metas.length === 1 && metas[0].size <= AGENT_DIRECT_MAX && agentExt(metas[0].name) !== "zip"
+      && !(metas[0].prep && metas[0].prep.scannedEstimate > 0);
+    if (canDirect) {
+      if (!metas[0].dataUrl) metas[0].dataUrl = await agentReadAsDataUrl(metas[0].file || metas[0]);
       const msgs = aiApiHistory();
       let last = null;
       for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i] && msgs[i].role === "user") { last = msgs[i]; break; }
       if (last) {
         const t = typeof last.content === "string" ? last.content : "";
-        const parts = [{ type: "text", text: t || "（请阅读附件）" }].concat(agentNativeFileParts(files));
+        const parts = [{ type: "text", text: t || "（请阅读附件）" }].concat(agentNativeFileParts([metas[0]]));
         if (imgs && imgs.length && aiCfgState.visionSend !== false) {
           imgs.forEach(im => parts.push({ type: "image_url", image_url: { url: im.dataUrl } }));
         }
         last.content = parts;
       }
-        const r = await aiReq(msgs, { tools: aiUsesTools() ? AI_TOOLS : undefined, tool_choice: "auto", signal: ctrl.signal });
+      const r = await aiReq(msgs, { tools: aiUsesTools() ? AI_TOOLS : undefined, tool_choice: "auto", signal: ctrl.signal });
       if (r.ok) {
         if (r.toolCalls && r.toolCalls.length) {
           msgs.push({ role: "assistant", content: r.content || "", tool_calls: r.toolCalls.map(tc => ({ id: tc.id, type: "function", function: { name: tc.name, arguments: tc.argsRaw || "{}" } })) });
@@ -11292,30 +11841,64 @@ async function agentSendFilesTurn(files, text, quotes, imgs, inp) {
         return;
       }
     }
-    const parsed = await agentParseAndOcrFiles(files);
-    const extDoc = String(aiCfgState.extDocUrl || "").trim();
-    if (extDoc && parsed.blocks.length) {
-      /* 可选：外部解析服务增强（docling-serve / MinerU） */
-      try { appLog("文档解析", "已配置外部解析服务：" + extDoc.slice(0, 80), { source: "文档解析", code: "ext-doc" }); } catch (e) { }
+    /* 本地解析：预检 → 估算 → 逐页流式 OCR + 缓存 → 外部挂载 + 命中页注入 */
+    const prep = metas[0] && metas[0].prep;
+    const est = agentDocEstimate(prep, opt.pages);
+    if (est) agentDocProg({ done: 0, total: prep && prep.type === "pdf" ? (opt.pages ? opt.pages.size : Math.min(prep.pages || 0, prep.scanLimited ? AGENT_SCAN_MAX_PAGES : (prep.pages || 0))) : 0, label: est, active: true });
+    agentDocBindPrep();
+    const defaultMaxPages = (!opt.pages && prep && prep.type === "pdf" && prep.scanLimited) ? AGENT_SCAN_MAX_PAGES : undefined;
+    const parsed = await agentParseAndOcrFiles(metas, {
+      pages: opt.pages, zip: opt.zip, maxPages: defaultMaxPages, signal: ctrl.signal,
+      onProgress: info => { if (info.total) agentDocProg({ done: info.done, total: info.total, label: info.label || ("已解析 " + info.done + " / " + info.total + " 页 · 进度自动缓存"), active: true }); else if (info.label) agentDocProg({ done: 0, total: 0, label: info.label, active: true }); }
+    });
+    agentDocProg(null);
+    const d0 = parsed.docs[0] || null;
+    const docId = d0 ? d0.docId : parsed.docId;
+    let doc = d0 ? Object.assign({}, d0, { docId }) : { docId, name: (metas[0] && metas[0].name) || "文件", kind: (metas[0] && metas[0].kind) || "文档", pages: 1, textPages: parsed.blocks.length ? 1 : 0, scannedPages: 0, parsedPages: 1, pagesDetail: [], thumbs: [] };
+    if (parsed.docs.length > 1) {
+      const detail = [], thumbs = [];
+      parsed.docs.forEach((d, k) => {
+        (d.pagesDetail || []).forEach(p => detail.push({ page: detail.length + 1, text: "【" + d.name + " · p." + p.page + "】\n" + (p.text || ""), scanned: !!p.scanned, words: p.words, thumb: p.thumb || "" }));
+        (d.thumbs || []).forEach(t => thumbs.push({ page: t.page, dataUrl: t.dataUrl }));
+      });
+      doc = Object.assign({}, doc, { name: (metas[0] && metas[0].name) + " 等 " + metas.length + " 个文件",
+        pages: detail.length, totalPages: detail.length, parsedPages: detail.length, pagesDetail: detail, thumbs });
     }
-    const block = parsed.blocks.length ? "\n\n【上传的文件内容】\n" + parsed.blocks.join("\n\n") : "";
-    msg.content = prompt + block;
-    if (parsed.notes.length) msg.content += "\n\n【解析提示】\n" + parsed.notes.join("；");
-    const msgs2 = aiApiHistory();
-    if (aiUsesTools()) {
-      const r = await aiAgentLoop(asst, ctrl.signal, msgs2);
-      if (r.content) asst.content = r.content;
-      if (r.error && !asst.content) asst.err = AI_GENERIC_ERR;
+    agentDocSaveMeta(doc);
+    if (parsed.blocks.length) {
+      const summary = agentDocSummary(doc);
+      msg.content = prompt + "\n\n" + summary;
+      msg.docId = docId; msg.docName = doc.name;
+      /* 只注入目录 + 命中页（≤8000 字），全文留在文档存储里由 read_file 按需取页 */
+      const block = "\n\n【本次文档上下文（仅命中页，全文已挂载，可用 read_file 按页读取）】\n"
+        + agentClamp(parsed.blocks.join("\n\n"), 8000);
+      if (parsed.notes.length) msg.content += "\n\n【解析提示】\n" + parsed.notes.join("；");
+      aiRender();
+      const msgs2 = aiApiHistory({ extraDocText: block });
+      if (aiUsesTools()) {
+        const r = await aiAgentLoop(asst, ctrl.signal, msgs2);
+        if (r.content) asst.content = r.content;
+        if (r.error && !asst.content) asst.err = AI_GENERIC_ERR;
+      } else {
+        const r = await aiReqStream(msgs2, d => { asst.content += d; aiLiveStream(asst); }, { signal: ctrl.signal });
+        if (r.ok) { if (!asst.content && r.content) asst.content = r.content; }
+        else if (r.aborted) asst.content = asst.content || "（已停止）";
+        else asst.err = AI_GENERIC_ERR;
+      }
     } else {
-      const r = await aiReqStream(msgs2, d => { asst.content += d; aiLiveStream(asst); }, { signal: ctrl.signal });
-      if (r.ok) { if (!asst.content && r.content) asst.content = r.content; }
-      else if (r.aborted) asst.content = asst.content || "（已停止）";
+      msg.content = prompt + "\n\n【解析提示】未提取到可用文字：" + (parsed.notes.join("；") || "空文件");
+      const msgs2 = aiApiHistory();
+      const r = await aiReq(msgs2, { signal: ctrl.signal });
+      if (r.ok) asst.content = String(r.content || "").trim();
+      else if (r.aborted) asst.content = "（已停止）";
       else asst.err = AI_GENERIC_ERR;
     }
   } catch (e) {
     try { appLog("文档解析", String((e && e.stack) || e), { source: "文档解析", code: "exception" }); } catch (e2) { }
     asst.err = AI_GENERIC_ERR;
   } finally {
+    agentDocProg(null);
+    (aiAtt || []).forEach(a => { if (a && a._ab) a._ab = null; });
     asst.pending = false; aiAbort = null; aiSetBusyUi(false); aiSaveChat(); aiRender();
   }
 }
@@ -11324,7 +11907,7 @@ async function agentSendFilesTurn(files, text, quotes, imgs, inp) {
 function agentFileApiStateText() {
   if (aiCfgState.fileApi === false) return '<span class="ql-dot off"></span><span>已关闭：始终使用本地解析 + 视觉模型 OCR。</span>';
   if (aiCfgState.fileApiUnsupported) return '<span class="ql-dot off"></span><span>当前模型已探测为<b>不支持原生 file 上传</b>，自动使用本地解析 + 视觉模型 OCR。更换支持 file 的模型后可点下方按钮重新探测。</span>';
-  return '<span class="ql-dot on"></span><span>原生文件上传已启用：发送时优先以 <code>content[type=file]</code> 直传原文件；若接口不支持会自动降级，无需手动切换。</span>';
+  return '<span class="ql-dot on"></span><span>原生文件上传已启用：<b>≤8MB 且非扫描 PDF / ZIP</b> 时直传原文件；大文件自动走预检 + 逐页解析 + 按页缓存，不撑爆上下文。</span>';
 }
 function renderSetDoc() {
   const f = $("#setFileApi"); if (f) f.checked = aiCfgState.fileApi !== false;
@@ -11346,7 +11929,7 @@ function agentDocBind() {
   const rst = $("#setFileApiReset");
   if (rst) rst.onclick = () => {
     aiCfgState.fileApiUnsupported = false; aiCfgState.fileApi = true; saveAiCfg(); renderSetDoc();
-    toast("已恢复原生文件上传探测：下次发文件时先尝试 API file 接口");
+    toast("已恢复原生文件上传探测：小文件（≤8MB）会先尝试 API file 接口");
   };
   const cancel = $("#setDocCancel"); if (cancel) cancel.onclick = () => closeSettings();
   const save = $("#setDocSave");
@@ -11356,20 +11939,25 @@ function agentDocBind() {
     if (typeof renderSetAiForm === "function") renderSetAiForm();
     renderSetDoc();
     closeSettings();
-    toast("文档解析设置已保存（视觉模型：" + aiVisionName() + " · 原生上传：" + (aiCfgState.fileApi === false ? "关闭" : (aiCfgState.fileApiUnsupported ? "自动降级" : "优先")) + "）");
+    toast("文档解析设置已保存（视觉模型：" + aiVisionName() + " · 原生上传：" + (aiCfgState.fileApi === false ? "关闭" : (aiCfgState.fileApiUnsupported ? "自动降级" : "小文件优先")) + "）");
   };
 }
 
-/* ===== AI_TOOLS 追加：read_file（本地路径 / URL / 内联文本） ===== */
+/* ===== AI_TOOLS 追加：read_file（本地路径 / URL / 内联文本 / 已挂载文档按页取） ===== */
 AI_TOOLS.push({
   type: "function",
   function: {
     name: "read_file",
-    description: "读取并解析文档内容：支持本地绝对路径（path，仅桌面版）、网页地址（url）或直接给出的文本（text）。可处理 PDF（文字型 / 图片扫描型）、DOCX、XLSX、PPTX、TXT、CSV、MD、JSON 与图片；扫描页会调用视觉模型或本地 OCR 识别。用户说『读一下这个 PDF / 表格 / 文档 / 文件 / 识别这段文本』时调用，不要只回答『我看不到文件』。",
+    description: "读取并解析文档内容：支持已挂载文档的按页/关键词读取（docId + page / from / to / query）、本地绝对路径（path，仅桌面版）、网页地址（url）或直接给出的文本（text）。可处理 PDF（文字型 / 图片扫描型）、DOCX、XLSX、PPTX、TXT、CSV、MD、JSON、ZIP 与图片；扫描页会调用视觉模型或本地 OCR 识别并缓存。用户说『读一下这个 PDF / 表格 / 文档 / 文件 / 第几页 / 识别这段文本』时调用，不要只回答『我看不到文件』。",
     parameters: {
       type: "object",
       properties: {
-        path: { type: "string", description: "本机文件绝对路径（仅桌面版可用），如 C:\\Users\\me\\Desktop\\notes.pdf" },
+        docId: { type: "string", description: "已挂载文档的 ID，形如 doc_xxx；由上传文件时的【已挂载文档】提供" },
+        page: { type: "integer", description: "读取指定页码（从 1 开始）" },
+        from: { type: "integer", description: "起始页码，与 to 合用读取连续范围" },
+        to: { type: "integer", description: "结束页码，与 from 合用" },
+        query: { type: "string", description: "关键词检索：返回最相关的 3~5 页原文，适合大文档精准定位" },
+        path: { type: "string", description: "本机文件绝对路径（仅桌面版可用，≤30MB），如 C:\\Users\\me\\Desktop\\notes.pdf" },
         url: { type: "string", description: "http/https 文件地址或网页地址" },
         text: { type: "string", description: "用户直接粘贴的文本内容（各种文本识别，无需文件）" },
         prompt: { type: "string", description: "可选：读完后的处理要求，如『总结要点并加入生词』" }
@@ -11383,6 +11971,28 @@ async function agentToolReadFile(args) {
   if (args.text) {
     const t = String(args.text);
     return { ok: true, name: "内联文本", kind: "文本", chars: t.length, text: agentClamp(t, AGENT_TOOL_TEXT) };
+  }
+  if (args.docId) {
+    const doc = await agentDocGet(String(args.docId));
+    if (!doc) return { error: "未找到该文档（ID " + args.docId + "）；请重新上传文件" };
+    const detail = (doc.pagesDetail || []).slice();
+    if (!detail.length) {
+      const cached = await agentDocCacheGet(doc.docId, parseInt(args.page, 10) || 1);
+      if (cached && cached.text) return { ok: true, docId: doc.docId, name: doc.name, page: cached.page, chars: cached.text.length, text: agentClamp(cached.text, AGENT_TOOL_TEXT) };
+      return { error: "该文档没有按页索引，请重新上传并解析" };
+    }
+    const q = String(args.query || "").trim();
+    let picked;
+    if (q) picked = agentDocSearch(doc, q, 5);
+    else if (args.page) picked = detail.filter(d => d.page === parseInt(args.page, 10));
+    else if (args.from || args.to) {
+      const a = Math.max(1, parseInt(args.from, 10) || 1), b = Math.min(detail.length, parseInt(args.to, 10) || a);
+      picked = detail.filter(d => d.page >= a && d.page <= b);
+    } else picked = detail.slice(0, 3);
+    if (!picked.length) return { error: "没有匹配的页面（共 " + detail.length + " 页）" };
+    const body = picked.map(d => "【第 " + d.page + " 页】【p." + d.page + "】\n" + (d.text || "（扫描页，需重新 OCR 或查看原图）")).join("\n\n");
+    return { ok: true, docId: doc.docId, name: doc.name, pages: picked.map(d => d.page), chars: body.length,
+      text: agentClamp(body, AGENT_TOOL_TEXT), totalPages: doc.totalPages || detail.length };
   }
   if (args.url) {
     const r = await agentWebFetch(String(args.url), { maxChars: AGENT_TOOL_TEXT });
@@ -11398,9 +12008,11 @@ async function agentToolReadFile(args) {
     const parsed = await agentParseAndOcrFiles([fd]);
     if (!parsed.blocks.length) return { error: "未能从文件中提取文字：" + (parsed.notes.join("；") || "空文件") };
     const text = parsed.blocks.join("\n\n");
-    return { ok: true, name: fd.name || p, kind: agentFileKind(fd.name, fd.mime), chars: text.length, text: agentClamp(text, AGENT_TOOL_TEXT), notes: parsed.notes };
+    const docId = agentDocId(fd.name, fd.size, 0);
+    if (parsed.docs && parsed.docs[0]) { const dd = Object.assign({}, parsed.docs[0], { docId }); agentDocSaveMeta(dd); }
+    return { ok: true, docId, name: fd.name || p, kind: agentFileKind(fd.name, fd.mime), chars: text.length, text: agentClamp(text, AGENT_TOOL_TEXT), notes: parsed.notes };
   }
-  return { error: "请提供 path（本地文件路径）、url（网页地址）或 text（文本内容）；也可以直接在对话里点「文件」上传。" };
+  return { error: "请提供 docId（已挂载文档）、path（本地文件路径）、url（网页地址）或 text（文本内容）；也可以直接在对话里点「文件」上传。" };
 }
 function agentRunTool(name, args) {
   if (name === "read_file") return agentToolReadFile(args);
@@ -11409,14 +12021,14 @@ function agentRunTool(name, args) {
 }
 function agentToolMeta(name, args, out) {
   const err = out && out.error;
-  if (name === "read_file") return { label: "读取文档", brief: err ? String(err).slice(0, 70) : String((out && out.name) || "文件") + " · " + ((out && out.chars) || 0) + " 字" };
+  if (name === "read_file") return { label: "读取文档", brief: err ? String(err).slice(0, 70) : String((out && out.name) || "文件") + " · " + ((out && out.chars) || 0) + " 字" + (out && out.pages ? "（p." + out.pages.join(",") + "）" : "") };
   if (name === "web_search") return { label: "联网搜索", brief: err ? String(err).slice(0, 70) : "「" + String((args && args.query) || "").slice(0, 30) + "」找到 " + ((out && out.results || []).length) + " 条" };
   if (name === "web_open") return { label: "后台浏览器抓取", brief: err ? String(err).slice(0, 70) : String((out && out.url) || "").slice(0, 50) + " · " + ((out && out.chars) || 0) + " 字" };
   return null;
 }
 function agentSysPrompt() {
-  return "\n9. 文件与联网：用户发来文件（PDF/表格/Word/PPT/TXT/图片）或给出路径/网址/文本时，先用 read_file 读实际内容再答，勿猜测（扫描件可走视觉模型或本地 OCR）；查最新资料用 web_search，再用 web_open 读正文并附来源链接。"
-    + "\n10. 对话附件优先由程序经原生 API file 接口直传；不支持时自动降级为本地解析 + OCR，你直接基于解析内容回答。";
+  return "\n9. 文件与联网：用户发来文件（PDF/表格/Word/PPT/TXT/ZIP/图片）或给出路径/网址/文本时，先用 read_file 读实际内容再答，勿猜测（扫描件可走视觉模型或本地 OCR）；查最新资料用 web_search，再用 web_open 读正文并附来源链接。"
+    + "\n10. 大文件以【已挂载文档】形式提供，对话里只放摘要与命中页；回答具体问题时务必用 read_file(docId, query/page/from/to) 核对原文，并附【p.页码】出处。找不到证据就明确说未找到并说明已查页码，不要编造。";
 }
 function agentInit() {
   window.__artAgentKit = {
@@ -11425,10 +12037,10 @@ function agentInit() {
     agentWebSearch, agentWebFetch, agentHtmlToMd, agentFileKind,
     aiVisionCfg, aiCfgState, aiOcrImage, agentToolMeta, agentRunTool,
     sendFiles: agentSendFilesTurn, sendNow: aiSendNow,
-    setAtt: (x) => { aiAtt = x; aiRenderAtt(); }, getAtt: () => aiAtt,
-    getMsgs: () => aiMsgs
+    setAtt: (x) => { aiAtt = x; aiRenderAtt(); agentRenderPrep(); }, getAtt: () => aiAtt,
+    getMsgs: () => aiMsgs, agentDocStore, agentDocGet, agentDocSearch
   };
-  try { agentDocBind(); } catch (e) { }
+  try { agentDocBind(); agentDocBindPrep(); } catch (e) { }
   try { if (typeof agentWebInit === "function") agentWebInit(); } catch (e) { }
 }
 
