@@ -1,10 +1,10 @@
-# 文章精读 · 点击查词（v1.2.27）
+# 文章精读 · 点击查词（v1.2.28）
 
 > **在线体验（GitHub Pages）**：<https://bubu-lzy.github.io/ArticleJingdu/>
 >
 > 在线版是纯静态单文件页面，文章、生词、复习进度、备注、AI 配置等**全部只保存在当前浏览器本地（localStorage / IndexedDB）**，不上传任何服务器、无需注册登录；清理浏览器站点数据即清除。查词 / 翻译 / AI 请求由浏览器直接发往对应公开服务或你自行填写的模型接口。
 >
-> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.27.exe`（安装版）、`ArticleJingdu-Portable-1.2.27.exe`（便携版）与 `article-jingdu-1.2.27-source.zip`（完整源码）。
+> **Windows 桌面版下载**：GitHub 仓库 [Releases](https://github.com/bubu-LZY/ArticleJingdu/releases) 提供 `ArticleJingdu-Setup-1.2.28.exe`（安装版）、`ArticleJingdu-Portable-1.2.28.exe`（便携版）与 `article-jingdu-1.2.28-source.zip`（完整源码）。
 
 ## 界面预览
 
@@ -40,9 +40,9 @@
 ## 目录结构
 
 ```
-article-jingdu-1.2.27/
+article-jingdu-1.2.28/
 ├─ README.md
-├─ CHANGELOG.md                 1.0.0 → 1.2.27 变更说明
+├─ CHANGELOG.md                 1.0.0 → 1.2.28 变更说明
 ├─ LICENSE                      MIT 许可
 ├─ docs/screenshots/            界面预览截图 + 记忆复习逻辑流程图预览（README 引用）
 ├─ desktop/                     ← Electron 桌面壳（可直接打包）
@@ -79,8 +79,8 @@ npm install
 
 npm start                 # 开发运行（直接开窗口）
 
-npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.27.exe
-npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.27.exe
+npm run dist:portable     # 便携版 exe（单文件，无需安装） → dist/ArticleJingdu-Portable-1.2.28.exe
+npm run dist:nsis         # 安装版（NSIS，可选安装目录、建桌面/开始菜单快捷方式） → dist/ArticleJingdu-Setup-1.2.28.exe
 npm run dist              # 两个一起打
 ```
 
@@ -140,12 +140,12 @@ AI 智能体同样支持这种格式：工具 `add_vocab` 新增 `lines` 参数�
 
 解析共用同一个 `parseVocabBatch()`；有格式错误的行会在工具结果里回报「格式有误 N 行」。
 
-## 生词表编辑与例句（v1.1.1 起，v1.2.27 例句仅 AI 生成）
+## 生词表编辑与例句（v1.1.1 起，v1.2.28 例句仅 AI 生成）
 
 - 行内编辑：生词表里点任意**译文**或**备注**即可直接改（Enter 保存、Esc 取消、Shift+Enter 换行），无备注时提供「＋ 备注」按钮；**例句不支持人工编辑**，仅由 AI 生成（严格只 1 句，可用「AI 换例句」重新生成并写回）。
 - 原文回填：打开生词表 / 解析新文章后，会自动把当前（或历史）文章中包含该词 / 短语的原句 + 中文译文写进独立的「原文」字段（不写进例句列）；加入带原文的单词后，后台还会让 AI 结合原句校准「该词在原句中的唯一词性 + 贴近原句语义的释义」。
 - 批量添加可混合分类：每行行首加 `[会看]` / `[会写]`（例：`[会写] hesitate,v.,犹豫；踌躇`），也可以点「从原文补原文」手动触发。
-- **AI 生成例句（v1.2.0，v1.2.27 收敛为单句）**：配置大模型后，生词表 / 日期复习卡 / 快速复习答案卡都会出现 **「AI 例句 / AI 换例句」** 按钮；AI 按该词在原句中的词性与含义生成 **严格 1 句** 12~26 词的地道英文例句 + 中文译文，并直接写回该词条、原位刷新（复习判定态不被打断）；程序侧校验例句真实包含该词或其常见变形，剔除非 JSON / 无译文 / 重复项。例句中当前生词及常见变形自动主色高亮，短语按完整词组匹配并允许首尾实词变形（如 `engage in` → `engaged in`）。未配置大模型时不显示该按钮；生成中按钮禁用显示「生成中…」，失败时以红色显示原因，可再次点击重试。
+- **AI 生成例句（v1.2.0，v1.2.28 收敛为单句）**：配置大模型后，生词表 / 日期复习卡 / 快速复习答案卡都会出现 **「AI 例句 / AI 换例句」** 按钮；AI 按该词在原句中的词性与含义生成 **严格 1 句** 10~20 词、以简单句为主的地道英文例句 + 中文译文（禁止倒装、嵌套从句与拗口表达），并直接写回该词条、原位刷新（复习判定态不被打断；失败 / 返回空时保留原例句不覆盖）；程序侧校验例句真实包含该词或其常见变形，剔除非 JSON / 无译文 / 重复项。例句中当前生词及常见变形自动主色高亮，短语按完整词组匹配并允许首尾实词变形（如 `engage in` → `engaged in`）。未配置大模型时不显示该按钮；生成中按钮禁用显示「生成中…」，失败时以红色显示原因，可再次点击重试。
 
 ## 大模型与 AI 智能体（v1.1.0）
 

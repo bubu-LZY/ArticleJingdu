@@ -951,6 +951,9 @@ body.note-open #notePanel{display:flex}
 
 /* ===== Toast ===== */
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,8px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-pill);font-size:13px;font-weight:500;line-height:1.4;z-index:99;opacity:0;transition:opacity var(--dur-2) var(--ease),transform var(--dur-2) var(--ease);pointer-events:none;box-shadow:var(--sh-2);max-width:calc(100vw - 32px);text-align:center}
+.toast.err{background:var(--danger);font-weight:700}
+.toast.show.err{transform:translate(-50%,0);animation:toastShake .34s ease}
+@keyframes toastShake{0%,100%{margin-left:0}25%{margin-left:-7px}55%{margin-left:7px}80%{margin-left:-4px}}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ===== 响应式（1440 / 1280 / 1100 / 1000 / 900 / 768 / 600 / 375） ===== */
@@ -1124,7 +1127,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .25s var(--ease)}
 #quickRev .qr-x{flex:none;width:32px;height:32px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;font-size:20px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
 #quickRev .qr-x:hover{color:var(--danger);border-color:var(--danger-line);background:var(--danger-bg)}
-#quickRev .qr-stage{flex:1;min-height:0;overflow:auto;padding:20px 20px 16px;scrollbar-width:thin}
+#quickRev .qr-stage{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:20px 20px 16px;scrollbar-width:thin}
 #quickRev .qr-card-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:11px}
 #quickRev .qr-sec-banner{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;letter-spacing:.3px}
 #quickRev .qr-phase{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;line-height:1.65}
@@ -1152,6 +1155,7 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 #quickRev .qr-reveal-ex .qr-ex-none{font-size:12px;color:var(--muted)}
 #quickRev .qr-pos-pick{display:flex;align-items:flex-start;gap:8px;margin-top:12px;flex-wrap:wrap}
 #quickRev .qr-pos-pick-lab{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface-3);border-radius:5px;padding:3px 7px;line-height:1.7}
+#quickRev .qr-pos-pick-tip{flex:none;font-size:10.5px;color:var(--muted);line-height:2.4;margin-left:2px}
 #quickRev .qr-pos-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
 #quickRev .qr-pos-chip{border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);border-radius:7px;padding:0 10px;min-height:30px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1.4;transition:background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
 #quickRev .qr-pos-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
@@ -1228,9 +1232,17 @@ body.temp-mode #content .cell.orig{font-family:var(--font-read);font-size:16.5px
 
 /* 快速复习：忘记 / 答错后的正确答案卡（顶部答案 → 词性 → 英美发音） */
 #quickRev .qr-reveal{border:1px solid var(--danger-line);background:#fff9f8;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+/* 答案卡布局冻结：判定按钮 + 反馈钉在卡片底部，中间答案 / 例句 / 备注区域内部滚动 */
+#quickRev .qr-card[data-qr-judge-card],#quickRev .qr-card[data-qr-reveal]{display:flex;flex-direction:column;flex:1;min-height:0}
+#quickRev .qr-card-top{flex:none}
+#quickRev .qr-card[data-qr-judge-card]>.qr-reveal,#quickRev .qr-card[data-qr-reveal]>.qr-reveal{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:14px}
+#quickRev .qr-card[data-qr-judge-card]>.qr-judge-row,#quickRev .qr-card[data-qr-reveal]>.qr-judge-row,#quickRev .qr-card[data-qr-judge-card]>.qr-feedback,#quickRev .qr-card[data-qr-reveal]>.qr-feedback{flex:none}
+#quickRev .qr-card[data-qr-judge-card]>.qr-reveal::-webkit-scrollbar,#quickRev .qr-card[data-qr-reveal]>.qr-reveal::-webkit-scrollbar{width:6px}
+#quickRev .qr-card[data-qr-judge-card]>.qr-reveal::-webkit-scrollbar-thumb,#quickRev .qr-card[data-qr-reveal]>.qr-reveal::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:3px}
 #quickRev .qr-reveal-top{display:flex;flex-direction:column;gap:4px;min-width:0}
 #quickRev .qr-reveal-lab{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
 #quickRev .qr-reveal-en{font-family:var(--font-read);font-size:28px;font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word}
+#quickRev .qr-reveal-en .ph{font-family:var(--font-ui,"Segoe UI",system-ui,sans-serif);font-size:13px;font-weight:400;color:var(--muted);margin-left:8px;letter-spacing:.2px}
 #quickRev .qr-reveal-zh{font-size:15px;color:var(--ink-2);line-height:1.6;word-break:break-word;white-space:pre-wrap}
 #quickRev .qr-reveal-pos{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px dashed var(--line-2);min-width:0;flex-wrap:wrap}
 #quickRev .qr-reveal-pos-lab{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;flex:none}
@@ -1850,7 +1862,7 @@ body.temp-mode #editArtBtn{display:none}
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(m,act){
+function toast(m,act,ms){
   const t=$("#toast");t.innerHTML="";
   t.appendChild(document.createTextNode(m));
   if(act&&act.label&&typeof act.onClick==="function"){
@@ -1859,7 +1871,14 @@ function toast(m,act){
     t.appendChild(b);t.style.pointerEvents="auto";
   }else t.style.pointerEvents="";
   t.classList.add("show");clearTimeout(toast._t);
-  toast._t=setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents="";},act?5000:1800);
+  toast._t=setTimeout(()=>{t.classList.remove("show");t.style.pointerEvents="";},ms||((act)?5000:1800));
+}
+/* 红色醒目提示（复习卡未选词性 / 未作答时用）：默认 2 秒后消失 */
+function toastErr(m,ms){
+  const t=$("#toast");
+  t.classList.add("err");clearTimeout(toast._e);
+  toast._e=setTimeout(()=>t.classList.remove("err"),(ms||2000)+80);
+  toast(m,null,ms||2000);
 }
 const glossary={};
 const KV_ART="art_article_v1",KV_VOCAB="art_vocab_v1",KV_PREFS="art_ui_prefs_v1",OL_CACHE_KEY="art_online_cache_v1",KV_EXPORTED="art_vocab_exported_v1",KV_HIST="art_article_hist_v1",KV_REM="art_reminder_v1",KV_QUOTA="art_quota_v1",KV_QUOTA_ACCT="art_quota_acct_v1";
@@ -1888,6 +1907,16 @@ function askPersist(){
 const pad2=n=>String(n).padStart(2,"0");
 const dayOf=d=>{const x=d instanceof Date?d:new Date(d==null?Date.now():d);return `${x.getFullYear()}-${pad2(x.getMonth()+1)}-${pad2(x.getDate())}`;};
 const todayStr=()=>dayOf(new Date());
+/* 复习日宽限：00:00–02:00 之间仍算「前一个复习日」——
+   复习跨零点（23:40 开始、凌晨一两点结束）不算逾期、不额外顺延、这批复习完不会在第二天又被排进来一遍；
+   超过凌晨 02:00 才真正进入新的一天，逾期 / 顺延恢复正常规则 */
+const revTodayStr=()=>{
+  try{
+    const now=new Date();
+    if(now.getHours()<2)return addDays(dayOf(now),-1);
+  }catch(e){}
+  return todayStr();
+};
 const parseDay=s=>{const a=String(s||"").split("-").map(Number);return new Date(a[0]||1970,(a[1]||1)-1,a[2]||1);};
 const addDays=(s,n)=>{const d=parseDay(s);d.setDate(d.getDate()+n);return dayOf(d);};
 const diffDays=(a,b)=>Math.round((parseDay(a)-parseDay(b))/86400000);
@@ -1969,12 +1998,12 @@ const revDone=v=>{const rs=v.revs||[];return rs.length===REV_STEPS.length&&rs.ev
 function revInfo(v){
   const node=curNode(v);
   if(!node)return {state:"done",node:null,delta:0};
-  const n=diffDays(node.due,todayStr());
+  const n=diffDays(node.due,revTodayStr());
   return {state:n<0?"overdue":n===0?"today":"future",node,delta:n};
 }
 /* 判定 / 人工改标：ok=true 达标（本次通过）；ok=false 易错（本次复习自动延后 1 天）；manual=人工改标 */
 function gradeNode(v,node,ok,manual){
-  const t=todayStr();
+  const t=revTodayStr(); /* 复习日宽限：跨零点复习按前一个复习日记账 */
   if(ok){
     node.st="done";node.err=false;node.doneAt=t;node.manual=manual?1:0;
     if(manual)v.err=false;
@@ -2079,7 +2108,7 @@ function migrateVocab(){
     if(!v.revs||!Array.isArray(v.revs)||v.revs.length!==REV_STEPS.length){ensureRev(v,t);v.aid=v.aid||"";v.err=!!v.err;changed=true;}
     else if(ensureRev(v))changed=true;
     if(typeof v.ex!=="string"){v.ex="";changed=true;}
-    else{const nx=oneSentenceEx(v.ex);if(v.ex!==nx){v.ex=nx;changed=true;}} /* 历史多条例句统一收敛为 1 句 */
+    else{const nx=oneSentenceEx(v.ex);if(nx&&v.ex!==nx){v.ex=nx;changed=true;}} /* 历史多条例句统一收敛为 1 句；提不出有效句子时保留原值不覆盖 */
     /* 来源不再显示在界面上（改记运行日志）：旧版本写进备注的「释义来自 xxx / 译文来自 xxx」统一换成中性文字 */
     if(typeof v.note==="string"&&v.note){
       if(/^整句翻译来自/.test(v.note)){v.note="整句翻译";changed=true;}
@@ -2145,41 +2174,43 @@ function updateVocabBadge(){
 const quotaAcct=()=>{let o={};try{o=JSON.parse(localStorage.getItem(KV_QUOTA_ACCT)||"{}")||{};}catch(e){o={};}return o;};
 function quotaAcctBump(kind){
   try{
-    const o=quotaAcct(),t=todayStr();
+    const o=quotaAcct(),t=revTodayStr(); /* 跨零点复习计入前一个复习日的配额 */
     const day=o[t]||(o[t]={ok:0,bad:0});
     day[kind]=(day[kind]||0)+1;
     const keys=Object.keys(o).sort();while(keys.length>60)delete o[keys.shift()]; /* 只留最近 60 天 */
     localStorage.setItem(KV_QUOTA_ACCT,JSON.stringify(o));IDB.set(KV_QUOTA_ACCT,o);
   }catch(e){}
 }
-const quotaAcctToday=()=>{const d=quotaAcct()[todayStr()]||{};return (d.ok||0)+(d.bad||0);};
+const quotaAcctToday=()=>{const d=quotaAcct()[revTodayStr()]||{};return (d.ok||0)+(d.bad||0);};
 const qzSev=x=>{
   const off=(REV_STEPS.find(s=>s.id===x.node.d)||{off:1}).off||1;
-  const over=Math.max(0,-diffDays(x.node.due,todayStr()));
+  const over=Math.max(0,-diffDays(x.node.due,revTodayStr()));
   return {off,over,ratio:over/off,critical:over>off*1.5};
 };
 const qzLastDone=v=>{let last="";(v.revs||[]).forEach(r=>{if(r&&r.st==="done"&&r.doneAt&&r.doneAt>last)last=r.doneAt;});return last||v.learned||"";};
 function buildDailyQueue(){
-  const cfg=quotaCfg(),t=todayStr();
+  const cfg=quotaCfg(),t=revTodayStr();
   const due=[];
   activeVocab().forEach(v=>{
     const c=curNode(v);
     if(c&&c.due<=t)due.push({v,node:c});
   });
-  const p0=[],crit=[],fresh=[],rest=[];
+  const p0=[],fresh=[],todayArr=[],overArr=[];
   due.forEach(x=>{
     const s=qzSev(x);
-    if(x.v.err||x.node.err)p0.push({x,s});                       /* P0 错题回炉 */
-    else if(s.critical)crit.push({x,s});                          /* P1 逾期>1.5×间隔 强制插队 */
-    else if(x.node.d==="d1")fresh.push({x,s});                    /* P2 未首学新词 */
-    else rest.push({x,s});
+    if(x.v.err||x.node.err){p0.push({x,s});return;}                 /* P0 错题回炉（仍最前） */
+    if(x.node.due<t){overArr.push({x,s});return;}                   /* 逾期批次：排到当天批次之后 */
+    if(x.node.d==="d1"){fresh.push({x,s});return;}                  /* P2 未首学新词（当天到期） */
+    todayArr.push({x,s});                                           /* 当天到期的普通复习 */
   });
   const bySev=(a,b)=>b.s.ratio-a.s.ratio||a.x.node.due.localeCompare(b.x.node.due)||(a.x.v.learned||"").localeCompare(b.x.v.learned||"");
-  p0.sort(bySev);crit.sort(bySev);rest.sort(bySev);
+  p0.sort(bySev);todayArr.sort(bySev);
+  overArr.sort(bySev); /* 逾期批次内部：逾期越严重的越靠前 */
   fresh.sort((a,b)=>(a.x.v.learned||"").localeCompare(b.x.v.learned||"")||a.x.node.due.localeCompare(b.x.node.due));
   /* 新词限额：到期总数 ≤ 目标（有富余）时不限；有压力时每天最多进 cfg.new 个新词，超额新词当天不入队（due 不动，明天再排） */
   const freshLimit=due.length<=cfg.goal?fresh.length:cfg.new;
-  const ordered=[...p0,...crit,...fresh.slice(0,freshLimit),...rest].map(o=>o.x);
+  /* 队列顺序：错题回炉 → 当天到期（新词 + 普通）→ 逾期批次（加在后面，逾期越久越靠前） */
+  const ordered=[...p0,...fresh.slice(0,freshLimit),...todayArr,...overArr].map(o=>o.x);
   if(due.length<=cfg.goal)ordered.push(...fresh.slice(freshLimit).map(o=>o.x)); /* 无压力：超额新词垫在队尾 */
   const queue=ordered.slice(0,cfg.cap);
   const deferred=ordered.length-queue.length;
@@ -2746,7 +2777,7 @@ function vocabBackupImport(file){
 /* 日期分桶：今天 / 逾期 按「当前待复习轮次（curNode）」统计；未来日期按「所有未完成轮次」统计，
    这样后面每一天要复习哪些单词、各有几个（含 D+3 / D+8 / D+21 后续轮次）都能提前看到。 */
 function revBuckets(){
-  const t=todayStr(),byDay={},over=[],todayL=[];
+  const t=revTodayStr(),byDay={},over=[],todayL=[];
   activeVocab().forEach(v=>{
     if(!matchTagFilter(v))return;
     const cur=curNode(v);
@@ -2766,7 +2797,7 @@ function revBuckets(){
   return {t,byDay,over,todayL};
 }
 function revDoneToday(){
-  const t=todayStr(),out=[];
+  const t=revTodayStr(),out=[];
   vocab.forEach(v=>{if(!matchTagFilter(v))return;(v.revs||[]).forEach(r=>{if(r.st==="done"&&r.doneAt===t)out.push({v,node:r});});});
   return out;
 }
@@ -3068,6 +3099,8 @@ function qrPosLabel(pos){
   return raw||"未标注";
 }
 function qrPosChoiceLabel(k){const x=QR_POS_CHOICES.find(y=>y.k===k);return x?x.t:String(k||"");}
+/* 答案卡单词音标：有音标才显示，短语 / 整句不显示 */
+function qrPhHtml(v){return v&&v.kind==="word"&&v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"";}
 /* 答案展示区附例句（严格 1 句，ex 首行为英文、其后为中文翻译；整句卡不显示）+ AI 重新生成写回 */
 function qrExHtml(v){
   if(!v||v.kind==="sentence")return "";
@@ -3308,12 +3341,15 @@ function qrRenderCard(){
   const mean=qrMeanOf(v);
   const pos=posOf(v);
   const headHtml=esc(v.head)+(v.phonetic?`<span class="ph">/${esc(v.phonetic)}/</span>`:"");
-  const lkAttr=(v&&v.kind==="sentence")?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`;
+  /* 答题阶段不提供点击查词 / 划词弹卡：考核时弹卡等于直接给答案，仅答案卡开放 */
+  const lkAttr="";
+  const pp=$("#pop");if(pp)pp.style.display="none";
+  const kindHint=v.kind==="sentence"?"这是一个句子":v.kind==="phrase"?"这是一个短语":"";
   const prompt=phase==="en2zh"
-    ? `<div class="qr-prompt-lab">英文${v.kind==="word"?" · 选择词性并写出中文意思":""}</div><div class="qr-head"${lkAttr}>${headHtml}</div>`
-    : `<div class="qr-prompt-lab">中文${pos?" · 词性："+esc(qrPosLabel(pos)):""}</div><div class="qr-mean"${lkAttr}>${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
+    ? `<div class="qr-prompt-lab">英文${v.kind==="word"?" · 选择词性并写出中文意思":kindHint?" · "+kindHint+"，写出中文意思":""}</div><div class="qr-head"${lkAttr}>${headHtml}</div>`
+    : `<div class="qr-prompt-lab">中文${pos?" · 词性："+esc(qrPosLabel(pos)):kindHint?" · "+kindHint+"，写出英文":""}</div><div class="qr-mean"${lkAttr}>${pos?`<span class="pos">${esc(pos)}</span>`:""}${esc(mean||"（未收录释义）")}</div>`;
   const posPick=(phase==="en2zh"&&v.kind==="word")
-    ? `<div class="qr-pos-pick"><span class="qr-pos-pick-lab">词性</span><div class="qr-pos-chips">${QR_POS_CHOICES.map(x=>`<button type="button" class="qr-pos-chip" data-qr-pos="${x.k}" title="选择该词在原句中的词性：${x.t}">${x.t}</button>`).join("")}</div></div>`
+    ? `<div class="qr-pos-pick"><span class="qr-pos-pick-lab">词性</span><div class="qr-pos-chips">${QR_POS_CHOICES.map(x=>`<button type="button" class="qr-pos-chip" data-qr-pos="${x.k}" title="${x.k} = ${x.t}">${x.k}</button>`).join("")}</div><span class="qr-pos-pick-tip">n. 名词 · v. 动词 · adj. 形容词 · adv. 副词 · prep. 介词 · pron. 代词</span></div>`
     : "";
   const kindTag=v.kind==="sentence"?`<span class="qr-kind">整句</span>`:v.kind==="phrase"?`<span class="qr-kind">短语</span>`:"";
   const sec=cur.section||(cur.isRetry?"retry":"rec");
@@ -3332,7 +3368,7 @@ function qrRenderCard(){
     <div class="qr-prompt">${prompt}</div>
     ${posPick}
     <div class="qr-input-row">
-      <input id="qrInput" class="qr-in" type="text" placeholder="${phase==="en2zh"?(v.kind==="word"?"输入中文意思（先选词性）…":"输入中文意思…"):"输入英文拼写 / 句子…"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${phase==="en2zh"?"输入中文意思":"输入英文答案"}">
+      <input id="qrInput" class="qr-in" type="text" placeholder="${phase==="en2zh"?(v.kind==="word"?"输入中文意思（先选词性）…":"输入中文意思…"):"输入英文拼写 / 句子（英文键盘逐字输入）…"}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${phase==="en2zh"?"输入中文意思":"输入英文答案"}">
       <button type="button" class="primary-btn qr-check" id="qrCheck" title="显示参考答案（Enter），再自己判定词性与翻译对错">核对答案</button>
     </div>
     <div class="qr-feedback" id="qrFb" role="status" aria-live="polite"></div>
@@ -3346,10 +3382,16 @@ function qrRenderCard(){
   if(subB){subB.disabled=false;subB.style.display="";subB.textContent="核对答案（Enter）";}
   if(note)note.textContent=phase==="en2zh"
     ?(v.kind==="word"?"先快速点选词性，再写出中文意思；核对答案后由你自己判定词性与翻译是否正确（选错词性算错）；不会可按 Ctrl+X 或点「忘记了」。":"看英文写出中文意思；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。")
-    :"看中文写出英文拼写 / 句子（已给出词性提示）；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。";
+    :"看中文写出英文拼写 / 句子（输入框已自动切英文键盘，逐字输入，无需切换输入法）；按 Enter / 点「核对答案」显示参考答案，再按 Enter 视为答对；不会可按 Ctrl+X 或点「忘记了」——判错并展示正确答案。";
   qrHeader();
   const inp=$("#qrInput");
   if(inp){
+    if(phase!=="en2zh"){
+      /* 看中文写英文：锁定输入法为英文逐字模式（readonly 绕过输入法组合） */
+      inp.readOnly=true;
+      inp.addEventListener("keydown",qrImeKey);
+      inp.addEventListener("paste",qrImePaste);
+    }
     inp.addEventListener("keydown",e=>{
       if(e.key!=="Enter"||e.isComposing)return;
       e.preventDefault();e.stopPropagation();
@@ -3379,10 +3421,10 @@ function qrAskJudge(){
       <span class="vtag ${vTagClass(v)}">${VTAG_LABEL[vTagOf(v)]}</span>${kindTag}
     </div>
     <div class="qr-reveal qr-answer">
-      <div class="qr-your-ans"><span class="qr-your-lab">你的答案</span><span class="qr-your-val">${typed?esc(typed):"（未填写）"}</span>${phase==="en2zh"&&v.kind==="word"?`<span class="qr-your-pos">词性：${esc(qrPosChoiceLabel(qrPosSel)||"未选")}</span>`:""}</div>
+      <div class="qr-your-ans"><span class="qr-your-lab">你的答案</span><span class="qr-your-val">${typed?esc(typed):"（未填写）"}</span>${phase==="en2zh"&&v.kind==="word"?`<span class="qr-your-pos">词性：${esc(qrPosSel||"未选")}</span>`:""}</div>
       <div class="qr-reveal-top">
         <div class="qr-reveal-lab">正确答案</div>
-        <div class="qr-reveal-en"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(v.head)}</div>
+        <div class="qr-reveal-en"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(v.head)}${qrPhHtml(v)}</div>
         <div class="qr-reveal-zh"${v.kind==="sentence"?"":` data-qr-lookup="1" data-qr-word="${esc(v.head)}" title="点击查看该词的翻译 / 原形 / 词形变化 / 短语搭配 / 例句卡片"`}>${esc(mean)}</div>
       </div>
       <div class="qr-reveal-pos"><span class="qr-reveal-pos-lab">词性</span><span class="qr-reveal-pos-val">${esc(qrPosLabel(pos))}</span></div>
@@ -3405,15 +3447,49 @@ function qrAskJudge(){
   if(note)note.textContent="请对照正确答案：词性选错也算错；按 Enter（或点「✓ 我答对了」）判对并进入下一题；按 Ctrl+X（或点「✗ 我答错了」）判错；误判时也可在下面点「不需要加入易错」当场改判。";
   qrHeader();
 }
+/* 看中文写英文：绕过中文输入法逐字输入 —— readonly 输入框不会触发输入法组合（微软拼音等不参与），
+   keydown 逐字符手动插入，实现「只能一个字母一个字母打」的英文键盘效果 */
+function qrImeInsert(inp,ch){
+  const s=inp.selectionStart==null?inp.value.length:inp.selectionStart;
+  const e2=inp.selectionEnd==null?s:inp.selectionEnd;
+  inp.value=inp.value.slice(0,s)+ch+inp.value.slice(e2);
+  const c=s+ch.length;
+  try{inp.setSelectionRange(c,c);}catch(err){}
+}
+function qrImeKey(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return; /* 快捷键交给系统 / 全局处理（Ctrl+X 判错、Ctrl+A/C/V 等） */
+  if(e.key==="Enter"||e.key==="Escape"||e.key==="Tab")return; /* 原有 Enter / Esc 逻辑 */
+  const inp=e.target;
+  const selS=inp.selectionStart==null?inp.value.length:inp.selectionStart;
+  const selE=inp.selectionEnd==null?selS:inp.selectionEnd;
+  if(e.key==="Backspace"||e.key==="Delete"){
+    e.preventDefault();
+    if(selS===selE){
+      if(e.key==="Backspace"&&selS>0){inp.value=inp.value.slice(0,selS-1)+inp.value.slice(selE);try{inp.setSelectionRange(selS-1,selS-1);}catch(err){}}
+      else if(e.key==="Delete"&&selE<inp.value.length){inp.value=inp.value.slice(0,selS)+inp.value.slice(selE+1);try{inp.setSelectionRange(selS,selS);}catch(err){}}
+    }else{inp.value=inp.value.slice(0,selS)+inp.value.slice(selE);try{inp.setSelectionRange(selS,selS);}catch(err){}}
+    return;
+  }
+  if(e.key&&e.key.length===1){e.preventDefault();qrImeInsert(inp,e.key);return;}
+  /* 方向键 / Home / End 等不拦截：原生移动光标 */
+}
+function qrImePaste(e){
+  e.preventDefault();
+  const txt=String((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\r\n?/g,"\n");
+  if(txt)qrImeInsert(e.target,txt);
+}
 function qrCheck(){
   if(!qrOpen||qrLocked)return;
   const cur=qrDeck[qrIdx];if(!cur)return;
   const inp=$("#qrInput");if(!inp)return;
   const val=String(inp.value||"");
   if(qrCurPhase()==="en2zh"&&cur.v.kind==="word"&&!qrPosSel){
-    qrFb("请先快速点选词性，再写出中文意思，然后核对答案。","info");return;
+    toastErr("请先快速点选词性，再写出中文意思，然后核对答案");return;
   }
-  if(!val.trim()){qrFb("先输入答案，再按 Enter / 点「核对答案」显示参考答案；不会可直接点「忘记了」。","info");try{inp.focus();}catch(e){}return;}
+  if(!val.trim()){
+    toastErr(qrCurPhase()==="en2zh"&&cur.v.kind==="word"?"请先写出中文意思，再核对答案；不会可直接点「忘记了」":"请先输入答案，再核对；不会可直接点「忘记了」");
+    try{inp.focus();}catch(e){}return;
+  }
   qrAskJudge();
 }
 /* 返回上一题：判定时拍快照（排期 / 统计 / 队列），点「← 返回上一题」撤销刚才的判定并可重新判定 */
@@ -3579,7 +3655,7 @@ function qrOnWrong(reason){
       <div class="qr-reveal">
         <div class="qr-reveal-top">
           <div class="qr-reveal-lab">正确答案</div>
-          <div class="qr-reveal-en">${esc(v.head)}</div>
+          <div class="qr-reveal-en">${esc(v.head)}${qrPhHtml(v)}</div>
           <div class="qr-reveal-zh">${esc(mean)}</div>
         </div>
         <div class="qr-reveal-pos"><span class="qr-reveal-pos-lab">词性</span><span class="qr-reveal-pos-val">${esc(qrPosLabel(pos))}</span></div>
@@ -3668,9 +3744,15 @@ function qrShowSummary(){
   </div>`;
   qrRefreshPanel();
 }
+/* 仅「核对答案 / 查看正确答案」两类答案卡允许弹查词小卡片；答题阶段禁止 */
+function qrIsAnswerCard(){
+  if(!qrOpen)return false;
+  const st=$("#qrStage");
+  return !!(st&&(st.querySelector("[data-qr-judge-card]")||st.querySelector("[data-qr-reveal]")));
+}
 /* 复习卡：点击单词 / 中文答案 → 弹出查词卡片（释义 / 原形 / 词形变化 / 短语搭配 / 例句），卡片显示在复习弹层之上 */
 function qrShowWordCard(head,el){
-  if(!qrOpen)return;
+  if(!qrOpen||!qrIsAnswerCard())return;
   head=String(head||"").replace(/\s+/g," ").trim();
   if(!head)return;
   const isPhrase=/\s/.test(head);
@@ -7937,6 +8019,34 @@ document.addEventListener("mouseup",e=>{
   const pop=$("#pop");if(pop.contains(e.target))return;
   if(e.target&&e.target.closest&&e.target.closest(".retry"))return;
   const sel=window.getSelection();
+  /* 快速复习内框选（例句 / 原文 / 备注等文本）→ 弹同款翻译小卡片：单词/短语给释义，句子给整句翻译+难词 */
+  const inQr=e.target&&e.target.closest?e.target.closest("#quickRev"):null;
+  if(inQr&&!e.target.closest("button,input,textarea,select")){
+    if(typeof qrIsAnswerCard==="function"&&!qrIsAnswerCard()){
+      pop.style.display="none";return;
+    }
+    if(sel&&!sel.isCollapsed){
+      const text=sel.toString().trim();
+      if(/[A-Za-z]/.test(text)){
+        const range=sel.getRangeAt(0),rect=range.getBoundingClientRect();
+        const rawSel=text.replace(/[’]/g,"'").replace(/\s+/g," ").trim();
+        const pureWords=/^[A-Za-z][A-Za-z'\- ]*$/.test(rawSel)&&!/[.!?;:,。！？；：]/.test(rawSel)&&rawSel.length<=48;
+        const toks=rawSel.split(" ").filter(Boolean);
+        const singleTok=pureWords&&toks.length===1&&/^[A-Za-z][A-Za-z'\-]*$/.test(rawSel);
+        let termHit=null;
+        if(pureWords){
+          if(singleTok)termHit=lookupWord(rawSel);
+          else if(toks.length>=2&&toks.length<=4)termHit=lookupPhrase(toks.join(" "));
+        }
+        if(singleTok||termHit)showPop(rawSel,[],rect,termHit,0);
+        else showPopSentence(text,[],rect,{hards:hardWordsOf(text)});
+        const qp=$("#pop");if(qp)qp.classList.add("qr-ctx"); /* 压在复习弹层之上 */
+        return;
+      }
+    }
+    pop.style.display="none";
+    return;
+  }
   const inVp=e.target&&e.target.closest?e.target.closest("#vocabPanel"):null;
   if(inVp&&!e.target.closest("button,input,textarea,select")){
     if(sel&&!sel.isCollapsed){
@@ -8763,7 +8873,7 @@ async function aiAskJson(sys,user,opts,extract){
   const baseTokens=Math.max(4096,Number(opts.maxTokens)||0);
   const strictTip="\n\n上一次输出不是合法 JSON。这次只输出一个 JSON 对象：以 { 开头、} 结尾，不要代码块、解释或思考过程。";
   const req=(strict,extra)=>aiReq([{role:"system",content:sys+(strict?strictTip:"")},{role:"user",content:user}],
-    Object.assign({},opts,{noTools:true,maxTokens:baseTokens,forceNoThink:!!strict},extra||{},strict?{temperature:0,maxTokens:Math.max(baseTokens,Number((extra&&extra.maxTokens)||0))}:{}));
+    Object.assign({},opts,{noTools:true,maxTokens:baseTokens,forceNoThink:!!strict||!!opts.forceNoThink},extra||{},strict?{temperature:0,maxTokens:Math.max(baseTokens,Number((extra&&extra.maxTokens)||0))}:{}));
   const run=async(strict,extra)=>{
     const r=await req(strict,extra);
     if(!r||!r.ok){const em=(r&&r.error)||"AI 请求失败";if(!r)aiLogFail(em,"empty");return {error:em};}
@@ -9042,7 +9152,8 @@ function aiInsightRender(pop,box,raw,r){
     if(!items.length)return;
     const seen={};let chips="";
     items.slice(0,5).forEach(it=>{
-      const head=String((g.k==="collocations"?it.phrase:it.text)||"").replace(/\s+/g," ").trim();
+      const rawHead=String((g.k==="collocations"?it.phrase:it.text)||"").replace(/\s+/g," ").trim();
+      const head=g.kind==="phrase"?bePhraseText(rawHead):rawHead; /* 短语 be 动词原形化；谚语 / 整句保持原样 */
       if(!head||seen[head.toLowerCase()])return;seen[head.toLowerCase()]=1;
       const mean=String(it.mean||"").trim(),why=String(it.note||it.why||"").trim();
       const cur=findByKey(vocabKey(head));
@@ -9062,13 +9173,18 @@ function aiInsightRender(pop,box,raw,r){
   box.innerHTML=h;
 }
 /* ===== 短语搭配分区：只由 AI 生成（collocations）—— AI 返回后才渲染，发音 / 会看会写按钮都基于 AI 返回的短语 ===== */
+/* 被动语态短语的 be 动词统一写成原形 be（am/is/are/was/were/been/being → be），如 "is researched in" → "be researched in"；
+   不动连字符复合词（well-being）与谚语 / 整句 */
+function bePhraseText(s){
+  return String(s||"").replace(/(?<![\w-])(?:am|is|are|was|were|been|being)(?![\w-])/gi,"be").replace(/\s+/g," ").trim();
+}
 function aiCollocHost(pop){return pop&&pop.querySelector?pop.querySelector("[data-colloc-host]"):null;}
 function aiInsCollocHtml(d){
   const items=Array.isArray(d&&d.collocations)?d.collocations:[];
   let chips="";const seen={};
   items.forEach(it=>{
     if(!it)return;
-    const head=String(it.phrase||it.text||"").replace(/\s+/g," ").trim();
+    const head=bePhraseText(it.phrase||it.text);
     if(!head||seen[head.toLowerCase()])return;seen[head.toLowerCase()]=1;
     const mean=String(it.mean||"").trim(),why=String(it.note||it.why||"").trim();
     const cur=findByKey(vocabKey(head));
@@ -9239,7 +9355,8 @@ async function aiMakeExamples(head,opt){
   const mean=String(opt.mean||"").trim(),pos=String(opt.pos||"").trim();
   const unit=kind==="sentence"?"句子":kind==="phrase"?"短语":"单词";
   const sys='只输出严格 JSON（无代码块、无解释）：{"examples":[{"en":"英文例句","zh":"简体中文译文"}]}。'
-    +'约束：仅 1 条例句，12~26 词，语境具体地道；'
+    +'约束：仅 1 条例句，10~20 词，以简单句为主（主谓宾结构，最多带一个从句或短语修饰），用日常自然的表达，让人一眼就懂；'
+    +'避免倒装、多重嵌套从句、复杂时态、生僻搭配和拗口的长难句；'
     +(kind==="sentence"?"":"须真实连续包含该"+unit+"或其常见变形；")
     +'译文只译例句本身，英文用常规大小写标点，不加编号或引号。';
   const oldEx=String(opt.avoid||"").trim();
@@ -9247,7 +9364,8 @@ async function aiMakeExamples(head,opt){
     +(opt.ctxEn?"\n原句语境（按该词在此句中的词性与含义造句）："+String(opt.ctxEn).trim().slice(0,300):"")
     +(oldEx?"\n\n请换一条与下列已有例句完全不同的新例句（不要重复句型和用词）：\n"+oldEx.slice(0,600):"");
   let r=null;
-  try{r=await aiAskJson(sys,user,{temperature:0.85,maxTokens:700,timeout:60000},c=>aiJsonParse(c,["examples"]));}
+  /* 例句是单条简单 JSON 任务：默认关闭思考模式，避免思考过程吃掉几十秒等待 */
+  try{r=await aiAskJson(sys,user,{temperature:0.85,maxTokens:700,timeout:60000,forceNoThink:true},c=>aiJsonParse(c,["examples"]));}
   catch(e){r={error:String((e&&e.message)||e)};}
   if(!r||r.error)return {items:[],error:String((r&&r.error)||"AI 请求失败").slice(0,160)};
   const arr=r.data&&Array.isArray(r.data.examples)?r.data.examples:[];
@@ -9304,7 +9422,7 @@ async function aiGenExamples(key,opts){
   exAiBusy[key]=true;delete exAiErr[key];
   const refresh=()=>{try{if(typeof aiRefreshExViews==="function")aiRefreshExViews();}catch(e){}};
   refresh();
-  const res=await aiMakeExamples(v.head,{kind:v.kind,mean:v.mean,pos:posOf(v),avoid:opts.avoid||v.ex,ctxEn:v.ctxEn});
+  const res=await aiMakeExamples(v.head,{kind:v.kind,mean:v.mean,pos:posOf(v),avoid:opts.avoid||v.ex,ctxEn:v.ctxEn,forceNoThink:true});
   delete exAiBusy[key];
   if(res.error||!res.items.length){
     /* 具体原因已由 aiReq / aiAskJson 写入运行日志，界面只给通用提示 */
@@ -9312,8 +9430,15 @@ async function aiGenExamples(key,opts){
     refresh();toast("AI 生成例句失败，请稍后重试");
     return;
   }
+  const nx=oneSentenceEx(aiExTextOf(res.items));
+  if(!nx){
+    /* 只有成功拿到可用例句才替换；空结果绝不覆盖原有例句 */
+    exAiErr[key]="AI 返回的例句为空";
+    refresh();toast("AI 返回的例句为空，已保留原例句");
+    return;
+  }
   const v2=findByKey(key)||v;
-  v2.ex=oneSentenceEx(aiExTextOf(res.items));
+  v2.ex=nx;
   v2.u=Date.now();
   saveVocab();refresh();
   toast("AI 已重新生成 1 条新例句");
@@ -9324,7 +9449,9 @@ function aiRefreshExViews(){
   try{if(typeof renderDone==="function")renderDone();}catch(e){}
   try{
     if(typeof qrOpen!=="undefined"&&qrOpen){
-      if(typeof qrRefreshExtras==="function"&&qrLocked&&qrJudging)qrRefreshExtras();
+      /* 答案卡（核对答案 / 查看正确答案）都带 #qrExtras：只就地刷新该区域，
+         避免整卡重渲把判定态打回输入答案界面（bug：点 AI 换例句后跳回输入卡） */
+      if(typeof qrRefreshExtras==="function"&&((qrLocked&&qrJudging)||document.querySelector("#qrStage #qrExtras")))qrRefreshExtras();
       else if(typeof qrRenderCard==="function")qrRenderCard();
     }
   }catch(e){}
@@ -9534,7 +9661,9 @@ function aiToolAddExamples(args){
     if(!v){errors.push("生词积累里还没有「"+head+"」，请先调用 add_vocab 把它加入");return;}
     const ex=aiExText(it&&it.examples);
     if(!ex){errors.push("「"+head+"」的 examples 不能为空");return;}
-    v.ex=ex; /* 严格要求单句：新例句直接覆盖旧例句，不再追加多条 */
+    const nx=oneSentenceEx(ex);
+    if(!nx){errors.push("「"+head+"」的例句不是有效英文句子，已保留原例句");return;}
+    v.ex=nx; /* 严格要求单句：新例句直接覆盖旧例句，不再追加多条 */
     v.u=Date.now();saveVocab();afterVocabChanged();
     done.push({head:v.head,excerpt:String(v.ex).slice(0,400)});
   });
