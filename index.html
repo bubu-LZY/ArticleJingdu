@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>文章精读 · 点击查词与生词积累</title>
 <style>
 /* =====================================================================
@@ -34,10 +34,13 @@
   --h-header:64px;--w-aside:344px;--w-ai:404px;
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:var(--font-ui);font-size:var(--fs-md);line-height:1.6;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+html,body{height:100%;height:100dvh;margin:0}
+body{font-family:var(--font-ui);font-size:var(--fs-md);line-height:1.6;color:var(--ink);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
+button:active,.head-btn:active,.ghost-btn:active,.primary-btn:active,.vp-tab:active,.vocab-mini:active,.qr-pos-chip:active,.ai-mini:active{opacity:.78;transform:scale(.985)}
+#content,.vocab-list,#revPane,#donePane,#errPane,#remPane,.ai-msgs,.set-pane,.pop-toc,.pbody,#pop .pbody,.qk-res,.hist-pop,.lg-list,.set-nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:where(input,textarea,select){touch-action:manipulation}
 button:disabled{cursor:not-allowed}
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 mark{background:#ffe9a8;border-radius:3px;color:inherit}
@@ -1492,6 +1495,140 @@ body.temp-mode #editArtBtn{display:none}
 .rv-quota .qz-in:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,65,44,.14)}
 .rv-quota .qz-wk{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
 .rv-quota .rv-hint{color:var(--muted);font-size:11px}
+/* =====================================================================
+   v1.2.30 移动端 / 平板适配（局域网 / 组网浏览器访问：手机 + 平板）
+   ===================================================================== */
+.more-btn{display:none;position:relative}
+.more-pop{position:absolute;right:12px;top:calc(100% - 2px);z-index:65;min-width:148px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--sh-3)}
+.more-pop[hidden]{display:none}
+.more-pop button{display:flex;align-items:center;min-height:40px;width:100%;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font-size:14px;font-weight:600;text-align:left;white-space:nowrap;font-family:inherit}
+.more-pop button:active,.more-pop button.on{background:var(--accent-soft);color:var(--accent)}
+#content .u,#content .cell.orig,#content .cell.trans{-webkit-user-select:text;user-select:text;-webkit-touch-callout:none}
+
+/* 平板（721~1180px）：AI 助手与文章备注改为覆盖式抽屉，不把阅读区挤窄 */
+@media(min-width:721px) and (max-width:1180px){
+  :root{--w-aside:264px}
+  body.ai-open #app{padding-right:0}
+  #aiPanel{width:min(400px,82vw)}
+  body.note-open:not(.input-collapsed) #main,
+  body.note-open.input-collapsed #main{grid-template-columns:var(--w-aside) minmax(0,1fr)}
+  body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr)}
+  body.note-open #notePanel{display:flex;position:fixed;right:0;top:0;bottom:0;width:min(320px,72vw);z-index:56;box-shadow:var(--sh-4)}
+  .paper-bar{padding:10px 14px}
+  #content{padding:18px 20px calc(88px + env(safe-area-inset-bottom))}
+  .cell.orig{padding:14px 16px;font-size:17px;line-height:1.92}
+  body.dual-mode .box-grid>.cell.trans{padding:12px 16px 16px;font-size:15.5px}
+  .head-btn{min-height:40px}
+  .ghost-btn,.vp-tab,.vocab-mini{min-height:36px}
+}
+
+/* 平板与手机（<=1180px）：查词卡片统一改为底部抽屉，手指点按与滚动更稳 */
+@media(max-width:1180px){
+  #pop,#pop.wide,#pop.qr-ctx{
+    position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
+    width:100%;max-width:none;max-height:78dvh;z-index:84;
+    display:none;flex-direction:column;padding:0 12px calc(10px + env(safe-area-inset-bottom));
+    border:0;border-top:1px solid var(--line-2);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(28,24,18,.2)
+  }
+  #pop.open,#pop[style*="display: flex"]{display:flex}
+  #pop::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:999px;background:var(--line-2);margin:8px auto 6px}
+  #pop .pop-main{flex:1;min-height:0;display:flex;overflow:hidden}
+  #pop .pop-toc{width:74px;max-height:none;flex:none;overflow:auto}
+  #pop .pbody,#pop.wide .pbody{max-height:none;flex:1;min-height:0;overflow:auto}
+  #pop .acts{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  #pop .acts button{min-height:36px;padding:0 11px;font-size:12px}
+  #pop .tb-btn,#pop .say-inline button,#pop .mt-go,#pop .mt-clr,#pop button.ol-src,#pop .ol-cfg{min-height:30px;padding:0 9px;font-size:12px}
+  #pop .toc-btn{min-height:32px;font-size:11.5px}
+  #pop .sel{padding-top:2px}
+}
+
+/* 手机（<=720px）：顶栏双行 + 更多菜单 + 全屏面板 */
+@media(max-width:720px){
+  :root{--h-header:auto;--w-aside:100%}
+  header{min-height:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;row-gap:8px;column-gap:8px;flex-wrap:wrap}
+  .brand .b-txt{display:none}
+  .brand{flex:none}
+  .head-tools{gap:6px}
+  .head-btn{height:40px;min-width:40px;padding:0 10px;font-size:12.5px}
+  .head-btn svg{width:17px;height:17px}
+  .head-btn .badge{min-width:18px;height:18px;padding:0 5px;font-size:11px}
+  .more-btn{display:inline-flex}
+  .head-tools #tempModeBtn,.head-tools #logBtn,.head-tools #setBtn,.head-tools #toggleInput{display:none}
+  .qk{order:5;flex:1 1 100%;max-width:none;height:42px;margin:0;padding:0 4px 0 10px}
+  #qkInput{font-size:16px;height:36px}
+  #qkBtn{height:36px;min-width:48px}
+  .qk-x{width:34px;height:34px}
+  .qk-res{top:48px;left:0;width:100%;max-height:70dvh;padding:14px}
+  .paper-bar{padding:10px 12px;gap:8px}
+  .paper-bar h1{font-size:15px;max-width:100%}
+  .paper-bar .sub{order:2;width:100%;font-size:11.5px}
+  .paper-bar .ghost-btn{min-height:36px;padding:0 10px;font-size:12px}
+  .hist-wrap{order:3;width:100%;margin-left:0}
+  #histSel{height:36px;font-size:16px}
+  .hist-mng{min-height:36px}
+  #content{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+  .cell.orig{padding:14px 14px;font-size:17px;line-height:1.92}
+  body.dual-mode .box-grid>.cell.trans{padding:10px 14px 14px;font-size:15px}
+  body.input-mobile-open #main>aside{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  #srcText{font-size:16px;line-height:1.75}
+  .primary-btn{min-height:44px}
+  .ghost-btn,.vp-tab,.vocab-mini,.rv-btn{min-height:36px}
+  body.note-open #notePanel{width:100vw;z-index:58;padding-bottom:env(safe-area-inset-bottom)}
+  #noteText{font-size:16px}
+  .note-close{width:36px;height:36px}
+  #aiPanel{width:100vw;padding-top:0;padding-bottom:env(safe-area-inset-bottom)}
+  .ai-head{padding-top:calc(12px + env(safe-area-inset-top))}
+  .ai-ico{width:36px;height:36px}
+  #aiInput{font-size:16px;min-height:68px}
+  .ai-send,.ai-mini{min-height:38px}
+  .ai-compose{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .ai-hint{display:none}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+
+  /* 生词表 / 编辑 / 设置：全屏工作表，设置目录改顶部横向标签 */
+  #vocabPanel,#vEdit,#setDlg{padding:0;align-items:stretch}
+  .vocab-box,.ve-box,.ac-box,.set-box{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
+  .vocab-head{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+  .vocab-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .vocab-tools{margin-left:0;width:100%}
+  .vp-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .vp-tabs::-webkit-scrollbar{display:none}
+  .vp-tab{flex:none;min-height:38px;padding:0 12px}
+  #vocabFilter{flex:1 1 140px;width:auto;height:38px;font-size:16px}
+  .vocab-row,.done-row,.rem-li{font-size:13.5px}
+  .vocab-mini{min-height:32px;padding:0 9px}
+  .set-head{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+  .set-main{flex-direction:column}
+  .set-nav{width:100%;flex:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:6px 8px;gap:4px;scrollbar-width:none}
+  .set-nav::-webkit-scrollbar{display:none}
+  .set-nav .set-nav-h{display:none}
+  .set-nav button{width:auto;flex:none;border-left:0;border-bottom:2px solid transparent;border-radius:8px;padding:8px 12px;min-height:40px;white-space:nowrap}
+  .set-nav button.on{border-left-color:transparent;border-bottom-color:var(--accent)}
+  .set-pane{padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+  .ve-foot,.ac-foot{padding:12px calc(12px + env(safe-area-inset-bottom))}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{font-size:16px}
+
+  /* 快速复习：全屏卡片，中间滚动、底部判定栏冻结并留安全区 */
+  #quickRev{padding:0;align-items:stretch}
+  #quickRev .qr-box{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
+  #quickRev>.qr-box>.qr-head{padding:calc(12px + env(safe-area-inset-top)) 14px 10px;gap:8px}
+  #quickRev .qr-stage{padding:16px 14px 12px}
+  #quickRev .qr-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+  #quickRev .qr-prompt{padding:16px 14px;min-height:96px}
+  #quickRev .qr-pos-chip{min-height:38px;padding:0 12px;font-size:13px}
+  #quickRev .qr-judge-btn{min-height:46px}
+  #ctxDlg{padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+  .ctx-box{max-height:calc(100dvh - 24px)}
+}
+
+@media(max-width:420px){
+  .head-tools{gap:5px}
+  .head-btn{padding:0 8px;font-size:12px}
+  .head-btn .badge{margin-left:2px}
+  .paper-bar .sub{display:none}
+  #pop .pop-toc{width:66px}
+  #pop .pbody{padding-right:6px}
+}
 </style>
 </head>
 <body>
@@ -1517,6 +1654,13 @@ body.temp-mode #editArtBtn{display:none}
     <button class="head-btn log-btn" id="logBtn" type="button" title="运行日志：在线翻译 / 查词 / AI 失败的具体原因（仅保存在本机，保留最近 7 天，过期自动清除）" aria-label="打开运行日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h9l3 3v13.4H6z"/><path d="M14.6 3.8v3.4h3.4"/><path d="M9 11h6M9 14.2h6M9 17.4h3.6"/></svg>日志<span class="badge log-badge" id="logCount" style="display:none">0</span></button>
     <button class="head-btn set-btn" id="setBtn" type="button" title="设置：翻译与查词、AI 大模型、全局划词翻译、MCP 与 Web 服务、运行日志" aria-label="打开设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>设置</button>
     <button class="head-btn ai-btn" id="aiBtn" title="AI 助手（右侧侧边栏）：对话、翻译、AI 精读、识图并显示到主界面、操作生词 / 复习 / 提醒" aria-label="打开或关闭 AI 助手" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4-4.4-1.7 4.4-1.7z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI 助手</button>
+    <button class="head-btn more-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="morePop" title="更多功能" aria-label="更多功能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="more-pop" id="morePop" role="menu" aria-label="更多功能" hidden>
+      <button type="button" role="menuitem" data-more="toggleInput">展开输入</button>
+      <button type="button" role="menuitem" data-more="tempModeBtn">临时翻译</button>
+      <button type="button" role="menuitem" data-more="logBtn">运行日志</button>
+      <button type="button" role="menuitem" data-more="setBtn">设置</button>
+    </div>
   </div>
 </header>
 <div id="main">
@@ -1814,7 +1958,7 @@ body.temp-mode #editArtBtn{display:none}
       <div class="mc-sec" id="webSec">
         <div class="mc-sec-t">Web 界面（浏览器打开 · 与桌面端界面和能力完全一致）<span class="mc-sec-h" id="webBannerT">正在读取 Web 界面服务状态…</span></div>
         <div class="mc-opts" id="webOpts">
-          <label class="ac-chk"><input type="checkbox" id="webEnabled"><span><b>启用 Web 界面服务</b><small>桌面版启动时自动监听端口；在手机 / 其它电脑的浏览器打开下面的地址，看到的界面和桌面端一模一样：同一份数据（生词、历史文章、复习进度、AI 设置、聊天记录实时同步），AI 对话 / 翻译 / 智能体工具调用 / Webhook 提醒能力一致</small></span></label>
+          <label class="ac-chk"><input type="checkbox" id="webEnabled"><span><b>启用 Web 界面服务</b><small>桌面版启动时自动监听端口；在手机 / 平板 / 其它电脑的浏览器打开下面的地址，看到同一份数据（生词、历史文章、复习进度、AI 设置、聊天记录实时同步），AI 对话 / 翻译 / 智能体工具调用 / Webhook 提醒能力一致；手机与平板会自动切换触控布局：顶栏更多菜单、底部抽屉查词卡、触摸点词与长按划词、左右滑动切换历史文章、抽屉滑动收起</small></span></label>
           <label class="ac-chk"><input type="checkbox" id="webLan"><span><b>允许局域网与 EasyTier / Tailscale 组网访问</b><small>开启后监听 0.0.0.0，同一局域网或组网设备都能用浏览器打开；关闭后只监听 127.0.0.1，仅本机浏览器可访问</small></span></label>
         </div>
         <div class="ac-grid">
@@ -4986,10 +5130,12 @@ function applyPrefs(){
     tb.textContent=txt;tb.setAttribute("aria-expanded",exp);
   });
   const tb=$("#toggleInput");
-  if(tb)tb.style.display=narrow?"inline-flex":"none";
+  /* 窄屏顶栏只保留「生词 / AI / 更多」，展开输入收进「更多」菜单，避免小屏拥挤 */
+  if(tb)tb.style.display=narrow?"none":"inline-flex";
   const rail=$("#inputRail");
   if(rail)rail.style.display=narrow?"none":"inline-flex";
   try{renderSrcTabs();}catch(e){}
+  try{if(typeof window.__artSyncMore==="function")window.__artSyncMore();}catch(e){}
 }
 function isNarrow(){try{return window.innerWidth<=720;}catch(e){return false;}}
 function closeMobileInput(){
@@ -6646,14 +6792,22 @@ function updateVocabBtns(pop){
     b.classList.toggle("on",st.on);b.textContent=st.label;
   });
 }
-/* 卡片位置在首次显示时锁定：异步加载词典 / 译文 / AI 结果后不再重定位，避免弹跳换位 */
+/* 卡片位置在首次显示时锁定：异步加载词典 / 译文 / AI 结果后不再重定位，避免弹跳换位
+   平板与手机（<=1180px）改为贴底抽屉（由 CSS 控制位置），不再按选区坐标计算 left/top */
+function isDrawerLayout(){try{return window.matchMedia&&window.matchMedia("(max-width:1180px)").matches;}catch(e){return window.innerWidth<=1180;}}
 function positionPop(pop,rect,force){
   if(!force&&pop._posLocked&&pop._rect===rect)return;
+  if(isDrawerLayout()){
+    pop.style.left="";pop.style.top="";pop.style.display="flex";
+    pop._posLocked=true;pop._rect=rect;
+    return;
+  }
   const pw=pop.offsetWidth,ph=pop.offsetHeight;let x=rect.left+rect.width/2-pw/2,y=rect.bottom+10;
   x=Math.max(12,Math.min(x,innerWidth-pw-12));if(y+ph>innerHeight-12)y=Math.max(12,rect.top-ph-10);
   pop.style.left=x+"px";pop.style.top=y+"px";
   pop._posLocked=true;
 }
+window.__artPositionPop=positionPop;
 /* 弹窗内容采用「翻译卡片」形式（与试卷站 8788 卡片一致）：词头 + 在线释义 + 本地释义 + 分区内容，不再使用表格 */
 /* 把 AI 返回的 词形(data-aiword) / 意群词块(.ai-look-chunks) / 参考例句(.ai-look-exs) 从释义区
    分别搬到独立目录分区（词形 → data-forms-host，意群 → data-chunk-host，例句 → data-exs-host），
@@ -8355,7 +8509,8 @@ document.addEventListener("click",e=>{
     e.preventDefault();e.stopPropagation();vpPopGuard=false;
   }
 },true);
-document.addEventListener("mouseup",e=>{
+function onSelectEnd(e){
+  if(!e||!e.target)return;
   if(e.target&&e.target.closest&&e.target.closest("#aiPanel"))return; /* 在 AI 对话框里点：卡片保持 */
   const pop=$("#pop");if(pop.contains(e.target))return;
   if(e.target&&e.target.closest&&e.target.closest(".retry"))return;
@@ -8452,7 +8607,9 @@ document.addEventListener("mouseup",e=>{
   spans.forEach(s=>markItemActive(s));
   markUnits(spans);
   showPopSentence(text,units,rect,{hards:hardWordsOf(text)});
-});
+}
+document.addEventListener("mouseup",onSelectEnd);
+window.__artOnSelectEnd=onSelectEnd;
 
 /* 历史文章下拉切换 + 管理浮层（查看全部 / 删除） */
 (function(){
@@ -12596,6 +12753,186 @@ function restoreFromIdb(){
     return done;
   }).catch(()=>[]);
 }
+/* ===== v1.2.30 手机 / 平板触摸与布局交互层 ===== */
+(function(){
+  const $=s=>document.querySelector(s);
+  const hasTouch=()=>("ontouchstart" in window)||(navigator.maxTouchPoints>0);
+  const isPhone=()=>window.matchMedia("(max-width:720px)").matches;
+  const inEl=(el,sel)=>!!(el&&el.closest&&el.closest(sel));
+
+  /* 1) 手机顶栏「更多」菜单：把窄屏隐藏的顶栏按钮收进下拉 */
+  const moreBtn=$("#moreBtn"),morePop=$("#morePop");
+  const closeMore=()=>{if(morePop){morePop.hidden=true;moreBtn&&moreBtn.setAttribute("aria-expanded","false");}};
+  window.__artSyncMore=()=>{
+    if(!morePop)return;
+    const ti=morePop.querySelector('[data-more="toggleInput"]');
+    if(ti)ti.textContent=document.body.classList.contains("input-mobile-open")?"收起输入":"展开输入";
+    const tm=morePop.querySelector('[data-more="tempModeBtn"]');
+    if(tm)tm.classList.toggle("on",document.body.classList.contains("temp-mode"));
+    const lg=morePop.querySelector('[data-more="logBtn"]');
+    if(lg){const b=$("#logCount");lg.textContent=b&&b.style.display!=="none"?"运行日志 ("+b.textContent+")":"运行日志";}
+  };
+  if(moreBtn&&morePop){
+    moreBtn.addEventListener("click",e=>{
+      e.preventDefault();e.stopPropagation();
+      const open=morePop.hidden;
+      morePop.hidden=!open;
+      moreBtn.setAttribute("aria-expanded",String(open));
+      if(open)window.__artSyncMore();
+    });
+    morePop.addEventListener("click",e=>{
+      const b=e.target&&e.target.closest?e.target.closest("[data-more]"):null;
+      if(!b)return;
+      e.preventDefault();e.stopPropagation();closeMore();
+      const target=$("#"+b.dataset.more);
+      if(target&&typeof target.click==="function")target.click();
+    });
+    document.addEventListener("touchstart",e=>{
+      if(!morePop.hidden&&!inEl(e.target,"#morePop,#moreBtn"))closeMore();
+    },{passive:true});
+    document.addEventListener("mousedown",e=>{
+      if(!morePop.hidden&&!inEl(e.target,"#morePop,#moreBtn"))closeMore();
+    });
+  }
+
+  /* 2) 触摸点词 / 划词：补 touchend 与 selectionchange，抑制同一次触摸的合成 mouseup 重复触发 */
+  let lastTouch=null;
+  const markTouch=(x,y)=>{lastTouch={x,y,t:Date.now()};};
+  const nearLastTouch=e=>{
+    if(!lastTouch||Date.now()-lastTouch.t>420)return false;
+    const p=e&&((e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0]));
+    const x=p?p.clientX:(e&&e.clientX),y=p?p.clientY:(e&&e.clientY);
+    if(typeof x!=="number"||typeof y!=="number")return false;
+    return Math.abs(x-lastTouch.x)<14&&Math.abs(y-lastTouch.y)<14;
+  };
+  document.addEventListener("mouseup",e=>{
+    if(hasTouch()&&nearLastTouch(e))e.stopPropagation();
+  },true);
+
+  const fireSelectEnd=(target,x,y)=>{
+    if(typeof window.__artOnSelectEnd!=="function")return;
+    try{window.__artOnSelectEnd({target,clientX:x,clientY:y});}catch(err){}
+  };
+  document.addEventListener("touchend",e=>{
+    if(!hasTouch())return;
+    const p=e.changedTouches&&e.changedTouches[0];if(!p)return;
+    markTouch(p.clientX,p.clientY);
+    const t=e.target;
+    if(!t||!t.closest)return;
+    if(inEl(t,"#aiPanel,#pop,#qk,#setDlg,#morePop,button,input,textarea,select,#vocabPanel .vocab-mini"))return;
+    const sel=window.getSelection();
+    if(sel&&!sel.isCollapsed&&sel.rangeCount){
+      const r=sel.getRangeAt(0),rect=r.getBoundingClientRect?r.getBoundingClientRect():null;
+      const node=r.startContainer,el=node&&node.nodeType===3?node.parentElement:node;
+      if(el&&rect&&rect.width>0)fireSelectEnd(el,rect.left+rect.width/2,rect.top);
+      return;
+    }
+    fireSelectEnd(t,p.clientX,p.clientY);
+  },{passive:true});
+
+  let selTimer=null,selBusy=false;
+  document.addEventListener("selectionchange",()=>{
+    if(!hasTouch()||selBusy)return;
+    clearTimeout(selTimer);
+    selTimer=setTimeout(()=>{
+      const sel=window.getSelection();
+      if(!sel||sel.isCollapsed||!sel.rangeCount)return;
+      const txt=sel.toString().trim();
+      if(!/[A-Za-z]/.test(txt))return;
+      const r=sel.getRangeAt(0),node=r.startContainer;
+      const el=node&&node.nodeType===3?node.parentElement:node;
+      if(!el||!el.closest)return;
+      if(inEl(el,"#aiPanel,#pop,#qk,#setDlg,#quickRev button,input,textarea,select"))return;
+      const rect=r.getBoundingClientRect?r.getBoundingClientRect():null;
+      if(!rect||rect.width<2)return;
+      const pop=$("#pop");
+      if(pop&&pop._selText===txt&&pop.style.display==="flex")return;
+      if(pop)pop._selText=txt;
+      selBusy=true;
+      fireSelectEnd(el,rect.left+rect.width/2,rect.top);
+      setTimeout(()=>{selBusy=false;},80);
+    },260);
+  });
+
+  /* 3) 阅读区左右滑动切换历史文章（阈值 72px、明显水平方向、无选区时不误触） */
+  const content=$("#content");
+  let sw=null;
+  if(content){
+    content.addEventListener("touchstart",e=>{
+      if(e.touches.length!==1){sw=null;return;}
+      const t=e.touches[0];
+      sw={x:t.clientX,y:t.clientY,t:Date.now()};
+    },{passive:true});
+    content.addEventListener("touchend",e=>{
+      if(!sw)return;
+      const s=sw;sw=null;
+      const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+      const dx=t.clientX-s.x,dy=t.clientY-s.y;
+      if(Math.abs(dx)<72||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-s.t>700)return;
+      const sel=window.getSelection();if(sel&&!sel.isCollapsed)return;
+      if(inEl(e.target,"button,input,textarea,select,a"))return;
+      const hsel=$("#histSel");if(!hsel||hsel.disabled)return;
+      const opts=[...hsel.options].filter(o=>o.value);
+      if(opts.length<2)return;
+      const idx=opts.findIndex(o=>o.value===hsel.value);
+      const next=idx+(dx<0?1:-1);
+      if(next<0||next>=opts.length){try{toast(dx<0?"已经是最后一篇":"已经是第一篇");}catch(err){}return;}
+      hsel.value=opts[next].value;
+      hsel.dispatchEvent(new Event("change"));
+      try{toast((dx<0?"下一篇":"上一篇")+"："+opts[next].textContent);}catch(err){}
+    },{passive:true});
+  }
+
+  /* 4) 抽屉 / 查词卡滑动关闭（查词卡顶部把手下滑、AI 面板右滑、笔记 / 输入抽屉侧滑） */
+  const swipeClose=(el,opt)=>{
+    if(!el)return;
+    let s=null;
+    el.addEventListener("touchstart",e=>{
+      if(e.touches.length!==1){s=null;return;}
+      const t=e.touches[0];
+      if(opt.startGuard&&!opt.startGuard(t)){s=null;return;}
+      s={x:t.clientX,y:t.clientY,t:Date.now()};
+    },{passive:true});
+    el.addEventListener("touchend",e=>{
+      if(!s)return;
+      const st=s;s=null;
+      const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+      if(Date.now()-st.t>800)return;
+      const dx=t.clientX-st.x,dy=t.clientY-st.y;
+      if(opt.check(dx,dy)){e.preventDefault();opt.close();}
+    },{passive:false});
+  };
+  swipeClose($("#pop"),{
+    startGuard:t=>window.matchMedia("(max-width:1180px)").matches&&t.clientY<=($("#pop").getBoundingClientRect().top+34),
+    check:(dx,dy)=>dy>56&&dy>Math.abs(dx)*1.4,
+    close:()=>{const p=$("#pop");if(p)p.style.display="none";}
+  });
+  swipeClose($("#aiPanel"),{
+    startGuard:t=>t.clientX>=window.innerWidth-48,
+    check:(dx,dy)=>dx>72&&dx>Math.abs(dy)*1.4,
+    close:()=>{const b=$("#aiBtn");if(b)b.click();}
+  });
+  swipeClose($("#notePanel"),{
+    startGuard:t=>t.clientX>=window.innerWidth-48,
+    check:(dx,dy)=>dx>72&&dx>Math.abs(dy)*1.4,
+    close:()=>{const b=$("#noteClose");if(b)b.click();}
+  });
+  swipeClose($("#main>aside:first-child"),{
+    startGuard:t=>document.body.classList.contains("input-mobile-open")&&t.clientX<=48,
+    check:(dx,dy)=>dx<-72&&dx< -Math.abs(dy)*1.4,
+    close:()=>{const b=$("#sideClose");if(b)b.click();}
+  });
+
+  /* 5) 触摸浮层外部点击兜底关闭 */
+  document.addEventListener("touchstart",e=>{
+    const t=e.target;if(!t||!t.closest)return;
+    const qk=$("#qkRes");if(qk&&qk.classList.contains("open")&&!inEl(t,"#qk")){const x=$("#qkX");if(x&&x.style.display!=="none")x.click();else try{qkClose(false);}catch(err){}}
+    const hp=$("#histPop");if(hp&&!hp.hidden&&!inEl(t,"#histPop,#histMng")){try{histPopOpen(false);}catch(err){}}
+  },{passive:true});
+
+  window.__artTouch={hasTouch,isPhone,nearLastTouch,markTouch,closeMore};
+  window.addEventListener("resize",()=>{try{window.__artSyncMore();}catch(err){}});
+})();
 try{if(prefs.vFilter==="rec"||prefs.vFilter==="write"||prefs.vFilter==="all")vTagFilter=prefs.vFilter;}catch(e){}
 applyPrefs();
 migrateVocab();
