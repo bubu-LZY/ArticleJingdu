@@ -372,11 +372,12 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 #pop .mt-clr:disabled{opacity:.4;cursor:not-allowed}
 
 /* ===== 弹窗通用（生词积累 / 手动添加 / 设置） ===== */
-#vocabPanel,#vEdit,#setDlg{position:fixed;inset:0;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:44px 20px 24px}
+#vocabPanel,#vEdit,#setDlg,#batchDlg{position:fixed;inset:0;background:rgba(28,24,18,.44);display:none;align-items:flex-start;justify-content:center;padding:44px 20px 24px}
 #vocabPanel{z-index:60}
 #vEdit{z-index:70;padding:48px 18px 24px}
+#batchDlg{z-index:71;padding:48px 18px 24px}
 #setDlg{z-index:85;padding:44px 18px 24px}
-#vocabPanel.open,#vEdit.open,#setDlg.open{display:flex}
+#vocabPanel.open,#vEdit.open,#setDlg.open,#batchDlg.open{display:flex}
 
 /* 生词积累面板 */
 .vocab-box{width:min(1180px,100%);max-height:calc(100vh - 68px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3);display:flex;flex-direction:column;overflow:hidden}
@@ -635,6 +636,13 @@ body.note-open.input-collapsed #main{grid-template-columns:minmax(0,1fr) var(--w
 
 /* 手动添加 / 编辑词条弹窗 */
 .ve-box{width:min(680px,100%);max-height:calc(100vh - 80px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-3);display:flex;flex-direction:column}
+.batch-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.batch-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.batch-item .b-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.batch-item .b-label{font-weight:700;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-item .b-meta{font-size:11.5px;color:var(--ink-2)}
+.batch-item .b-meta .o{color:var(--accent)}
+.batch-item .ghost-btn{flex:none;min-height:30px}
 .ve-head{display:flex;align-items:center;justify-content:space-between;padding:14px var(--sp-5);border-bottom:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-xl) var(--r-xl) 0 0;font-size:15px;font-weight:700}
 .ve-x{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;border-radius:8px}
 .ve-x:hover{color:var(--danger);background:var(--danger-bg)}
@@ -1013,7 +1021,7 @@ body.note-open #notePanel{display:flex}
   .done-row{grid-template-columns:1fr 1fr;gap:6px 10px}
   .rem-li{grid-template-columns:84px 1fr}
   .rem-li .rem-c{display:none}
-  #vocabPanel,#vEdit,#setDlg{align-items:flex-start;padding:12px;padding-top:16px}
+  #vocabPanel,#vEdit,#setDlg,#batchDlg{align-items:flex-start;padding:12px;padding-top:16px}
   .vocab-box,.ve-box,.ac-box{max-height:calc(100vh - 32px)}
   .set-box{height:calc(100vh - 32px);max-height:calc(100vh - 32px)}
 }
@@ -1589,7 +1597,7 @@ body.temp-mode #editArtBtn{display:none}
   .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
 
   /* 生词表 / 编辑 / 设置：全屏工作表，设置目录改顶部横向标签 */
-  #vocabPanel,#vEdit,#setDlg{padding:0;align-items:stretch}
+  #vocabPanel,#vEdit,#setDlg,#batchDlg{padding:0;align-items:stretch}
   .vocab-box,.ve-box,.ac-box,.set-box{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
   .vocab-head{padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
   .vocab-foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
@@ -1724,6 +1732,7 @@ body.temp-mode #editArtBtn{display:none}
         <div class="rv-modes rv-modes-top" id="rvTopModes" title="日期复习显示模式（顶部固定，切换后立即生效）"></div>
         <span class="cnt" id="vpSegInfo"></span>
         <button class="ghost-btn" id="vocabAdd" title="不经过文章，直接手动添加一个单词 / 短语（自动调公开接口查词义与例句，可人工修改）">＋ 手动添加</button>
+        <button class="ghost-btn" id="vocabBatches" title="按批次查看导入记录：每次大批量导入（≥20 条）记为一个批次，可整批删除">批次管理</button>
         <button class="ghost-btn" id="vocabBackfill" title="从当前文章（找不到再看历史文章）里找出包含该词 / 短语的原句，把原句 + 中文译文写进「原文」列并关联文章与句子 ID（不写进例句列）">从原文补原文</button>
         <input id="vocabFilter" placeholder="筛选单词或译文…" autocomplete="off">
         <button class="ghost-btn" id="vocabCopy" title="复制当前生词表（英文 / 词性 / 译文 / 备注 / 标记，制表符分隔）">一键复制</button>
@@ -2039,6 +2048,15 @@ body.temp-mode #editArtBtn{display:none}
   </div>
 </div>
 
+<div id="batchDlg">
+  <div class="ve-box" role="dialog" aria-modal="true" aria-labelledby="batchTitle">
+    <div class="ve-head"><b id="batchTitle">导入批次管理</b><button class="ve-x" id="batchX" title="关闭" aria-label="关闭">×</button></div>
+    <div class="ve-body">
+      <div class="ve-batch-tip">每次大批量导入（单次 ≥20 条）记为一个批次。哪一批导入有问题，可以整批删掉重新导入——已复习过的进度会一并删除，删除前会再次确认。</div>
+      <div id="batchList" class="batch-list"></div>
+    </div>
+  </div>
+</div>
 <div id="pop"></div><div class="toast" id="toast"></div>
 <script>
 /* 文章精读 · 前端文档解析依赖（pdfjs-dist / mammoth / exceljs / jszip / turndown / readability）· 自动生成，勿手改 */
@@ -2680,6 +2698,41 @@ function vocabSpreadFresh(perDay,tag){
   return {count:list.length,perDay:n,days,start:t,end:addDays(t,days-1),tag:tag||"all",freshByTag:{rec:recN2,write:writeN2},note:"已把"+(tag==="write"?"「会写」":tag==="rec"?"「会看」":"")+" "+list.length+" 个新词的首学日均匀铺开：每天 "+n+" 个，从 "+t+" 到 "+addDays(t,days-1)+"；每个词按各自的 D+1/D+3/D+8/D+21 正常滚动，不再挤在同一天"+(tag&&tag!=="all"?"（两类分开铺：另一类还有 "+(tag==="write"?recN2:writeN2)+" 个未动）":"")};
 }
 const fmtTime=ts=>{const d=new Date(ts||Date.now());const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
+/* ===== 导入批次管理：大批量导入按批次记录，可整批删除 ===== */
+const BATCH_MIN=20; /* 单次加入 ≥20 条才记为批次 */
+function newBatchId(){return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function batchLabelManual(n){return "手动导入 "+fmtTime(Date.now())+" · "+n+" 条";}
+function vocabBatches(){
+  const map=new Map();
+  vocab.forEach(v=>{
+    if(!v.bid)return;
+    let b=map.get(v.bid);
+    if(!b){b={id:v.bid,label:v.bat||v.bid,count:0,rec:0,write:0,answered:0,ts:v.addedAt||v.ts||0};map.set(v.bid,b);}
+    b.count++;if(vTagOf(v)==="write")b.write++;else b.rec++;
+    if((v.revs||[]).some(r=>r&&(r.st==="done"||r.tries>0)))b.answered++;
+    const t0=v.addedAt||v.ts||0;if(t0&&t0<b.ts)b.ts=t0;
+  });
+  return [...map.values()].sort((a,b)=>b.ts-a.ts);
+}
+function deleteBatch(id){
+  const before=vocab.length;
+  vocab=vocab.filter(v=>v.bid!==id);
+  const n=before-vocab.length;
+  if(!n)return 0;
+  saveVocab();updateVocabBadge();
+  try{if(typeof vTab!=="undefined"){if(vTab==="rev")renderRev();else if(vTab==="done")renderDone();else if(vTab==="err")renderErrManage();}}catch(e){}
+  try{renderVocab();}catch(e){}
+  try{applyVocabMarks();}catch(e){}
+  return n;
+}
+function renderBatches(){
+  const box=$("#batchList");if(!box)return;
+  const list=vocabBatches();
+  if(!list.length){box.innerHTML='<div class="ve-batch-tip">还没有批次记录：单次导入 ≥20 条（手动批量粘贴或 AI 大批量加词）会自动记为一个批次。</div>';return;}
+  box.innerHTML=list.map(b=>`<div class="batch-item" data-batch="${esc(b.id)}"><div class="b-info"><span class="b-label">${esc(b.label)}</span><span class="b-meta">共 ${b.count} 条（会看 ${b.rec} / 会写 ${b.write}）${b.answered?` · <span class="o">已复习 ${b.answered} 条</span>`:" · 尚未复习"}</span></div><button class="ghost-btn b-del" data-bdel="${esc(b.id)}" type="button">整批删除</button></div>`).join("");
+}
+function openBatches(){renderBatches();const d=$("#batchDlg");if(d)d.classList.add("open");}
+function closeBatches(){const d=$("#batchDlg");if(d)d.classList.remove("open");}
 
 /* ===== 维度一：生词表（进行中；按单词表查看） ===== */
 function revNextText(v){
@@ -3016,7 +3069,7 @@ function setVocabTab(t){
   $("#remPane").classList.toggle("on",vTab==="remind");
   const showIn=(id,tabs)=>{const el=document.getElementById(id);if(el)el.style.display=tabs.indexOf(vTab)>=0?"":"none";};
   showIn("vocabFilter",["list","done","err"]);showIn("vocabAdd",["list"]);
-  showIn("vocabCopy",["list"]);showIn("vocabMd",["list"]);showIn("vocabCsv",["list"]);showIn("vocabBackfill",["list"]);
+  showIn("vocabCopy",["list"]);showIn("vocabMd",["list"]);showIn("vocabCsv",["list"]);showIn("vocabBackfill",["list"]);showIn("vocabBatches",["list"]);
   showIn("vpColTip",["list"]);showIn("vpSegInfo",[]);showIn("rvTopModes",["rev"]);
   const tools=$("#vocabTools");if(tools)tools.style.display=vTab==="remind"?"none":"";
   if(vTab==="rev")renderRev();else if(vTab==="done")renderDone();else if(vTab==="err")renderErrManage();else if(vTab==="remind")renderRemind();else renderVocab();
@@ -4501,11 +4554,13 @@ function vocabBatchAdd(text,opts){
     const kind=r.kind,pos=r.pos||extractPos(r.mean,kind)||"",rowTag=r.tag==="write"||r.tag==="rec"?r.tag:tag;
     added.push({key,head:r.head,phonetic:"",mean:r.mean,note:opts.note||"批量添加",kind,pos,online:0,tag:rowTag,ctxEn:"",ctxZh:"",pid:opts.pid||"manual",uid:"",aid:"",ex:opts.ex||"",ts:Date.now(),addedAt:Date.now(),learned:t,err:false,revs:makeRevs(t),u:Date.now()});
   });
+  let batch=null;
+  if(added.length>=BATCH_MIN){batch={id:newBatchId(),label:opts.batchLabel||batchLabelManual(added.length)};added.forEach(w=>{w.bid=batch.id;w.bat=batch.label;});}
   if(added.length){
     for(let i=added.length-1;i>=0;i--)vocab.unshift(added[i]);
     saveVocab();renderVocab();renderRev();renderDone();afterVocabChanged();
   }
-  return {added,dup,bad,total:rows.length};
+  return {added,dup,bad,total:rows.length,batch:batch?{id:batch.id,label:batch.label,count:added.length}:undefined};
 }
 let veAddMode="one";
 function veSetMode(m){
@@ -4972,6 +5027,21 @@ $("#vocabBackup").onclick=vocabBackupExport;
 $("#vocabRestore").onclick=()=>$("#vocabFile").click();
 $("#vocabFile").onchange=e=>{vocabBackupImport(e.target.files[0]);e.target.value="";};
 $("#vocabClear").onclick=()=>{if(!vocab.length)return;if(confirm(`确定清空全部生词积累吗？（含 ${vocab.length} 条进行中 / 已完成词条及复习进度，历史文章不受影响）`)){vocab=[];saveVocab();updateVocabBadge();renderVocab();renderRev();renderDone();applyVocabMarks();toast("已清空生词积累");}};
+$("#vocabBatches").onclick=()=>openBatches();
+$("#batchX").onclick=()=>closeBatches();
+$("#batchDlg").addEventListener("click",e=>{if(e.target.id==="batchDlg")closeBatches();});
+$("#batchList").addEventListener("click",e=>{
+  const btn=e.target&&e.target.closest?e.target.closest("[data-bdel]"):null;
+  if(!btn)return;
+  const id=btn.dataset.bdel,b=vocabBatches().find(x=>x.id===id);
+  if(!b)return;
+  const warn=b.answered?("其中 "+b.answered+" 条已经复习过，删除会连复习进度一起去掉。"):"该批次还没有复习过。";
+  if(confirm("确定整批删除「"+b.label+"」吗？\n共 "+b.count+" 条（会看 "+b.rec+" / 会写 "+b.write+"）。"+warn+"删除后无法撤销（建议先确认导入内容确实有问题）。")){
+    const n=deleteBatch(id);
+    renderBatches();
+    toast(n?"已删除批次「"+b.label+"」共 "+n+" 条":"批次已空");
+  }
+});
 document.querySelectorAll("#vpTabs .vp-tab").forEach(b=>b.onclick=()=>{if(b.dataset.vtab==="rev"&&rvSel==="overdue")rvSel="today";setVocabTab(b.dataset.vtab);});
 document.querySelectorAll("#vpSeg button").forEach(b=>b.onclick=()=>{
   vTagFilter=b.dataset.vf;
@@ -9852,7 +9922,7 @@ function aiAttach(item){
    ===================================================================== */
 const AI_TOOLS=[
   {type:"function",function:{name:"get_app_state",description:"查看当前应用状态：今天日期、当前文章标题与句子数、生词统计（进行中 / 已完成 / 今天待复习 / 逾期 / 易错）、翻译数据源、提醒是否开启、视觉模型。用户问『今天要复习什么』或需要上下文时先调用。",parameters:{type:"object",properties:{},required:[]}}},
-  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+8 / D+21）。【单次上限 60 条】一次调用最多写入 60 条，更多词条分多次连续调用；一次导入总量超过约 100 个时，加完后建议用户用 spread_new_words 铺开首学日。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的 1 句高质量英文例句 + 中文翻译（英文占一行、中文另起一行，严格只 1 句），没有合适例句可留空，之后可用生词表或快速复习的「AI 例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1 条英文例句 + 中文翻译，英文与中文各占一行；可省略"}},required:["head","mean"]}}},required:[]}}},
+  {type:"function",function:{name:"add_vocab",description:"把一个或多个单词 / 短语 / 句子加入「生词积累」，自动排好复习计划（D+1 / D+3 / D+8 / D+21）。【单次上限 60 条】一次调用最多写入 60 条，更多词条分多次连续调用；一次导入总量超过约 100 个时，加完后建议用户用 spread_new_words 铺开首学日。【必须先确认分类】如果用户没说明要「会看」还是「会写」，不要直接调用本工具，先问用户选哪种，等用户回答后再调用；用户明确说了（会写 / 默写 / 拼写 → write；会看 / 认识即可 / 看懂 → rec）就按对应分类写入。一次调用可以同时混合加入会看与会写：items 里每条带自己的 tag（rec / write）；lines 每行前可加 [会看] 或 [会写] 前缀（没加的行用外层 tag，外层 tag 缺省为 rec）。【字段语义必须分清】原文（文章里含该词的句子及译文）由程序自动匹配后独立写入「原文」字段（ctxEn/ctxZh，不再定位到文章位置），不要自己把文章原句塞进 ex；ex 只填写 AI 编写的 1 句高质量英文例句 + 中文翻译（英文占一行、中文另起一行，严格只 1 句），没有合适例句可留空，之后可用生词表或快速复习的「AI 例句」按钮生成。两种传参方式可任选其一或同时用：① items 数组（结构化，可带 kind / pos / note / ex，每条可带 tag）；② lines 多行文本，一行一个，英文逗号分隔「单词原文,词性,翻译」，行首可加 [会看]/[会写]（例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望）。",parameters:{type:"object",properties:{batch:{type:"string",description:"批次标签：大批量导入（>60 条分多次调用）时每次传相同标签（如「GRE3000-第一批」），同一批归入一个批次，用户可按批次查看 / 整批删除；小批量（<20 条）可省略"},tag:{type:"string",enum:["rec","write"],description:"外层默认分类，也是 lines 中未加 [会看]/[会写] 标记的行的分类：rec=会看（看到能认出即可，黄色高亮）；write=会写（需能拼写默写，红色高亮）。缺省 rec。"},lines:{type:"string",description:"批量添加文本：一行一个，英文逗号分隔「单词原文,词性,翻译」；行首可加 [会写] 或 [会看] 指定该行分类（可混合）。例：[会写] hesitate,v.,犹豫；踌躇\\n[会看] look forward to,短语,期待；盼望\\n[会看] Practice makes perfect.,句子,熟能生巧。词性可留空写成「单词原文,翻译」。与 items 等价，批量时优先用 lines 更省 token。"},items:{type:"array",items:{type:"object",properties:{head:{type:"string",description:"要背的英文：单词用原形；短语如 look forward to；整句 / 谚语写完整英文句子"},mean:{type:"string",description:"简体中文译文 / 释义（必填，不能为空）"},pos:{type:"string",description:"词性，如 n. / v. / adj. / 短语 / 句子，可省略"},kind:{type:"string",enum:["word","phrase","sentence"],description:"word 单词 / phrase 短语搭配 / sentence 整句、谚语、例句"},tag:{type:"string",enum:["rec","write"],description:"该条分类（会看 rec / 会写 write），可逐条不同，缺省用外层 tag"},note:{type:"string",description:"用法提示或备注（用户自定义说明），可省略"},ex:{type:"string",description:"例句（不是文章原句）：AI 编写的 1 条英文例句 + 中文翻译，英文与中文各占一行；可省略"}},required:["head","mean"]}}},required:[]}}},
   {type:"function",function:{name:"update_vocab",description:"批量修改或删除生词积累里已有的一条或多条内容（改译文 / 词性 / 分类 / 备注 / 例句，或删除）。一次改多条时用 items 数组，每条带 head 及要修改的字段，避免逐条调用。",parameters:{type:"object",properties:{head:{type:"string",description:"要修改的词条英文（单词 / 短语 / 句子）；用 items 批量时可省略"},tag:{type:"string",enum:["rec","write"],description:"改为 会看 / 会写"},mean:{type:"string",description:"新的中文释义或译文"},pos:{type:"string",description:"新的词性"},note:{type:"string",description:"新的备注 / 用法提示"},ex:{type:"string",description:"新的例句（英文、换行、中文翻译；不是文章原句）"},remove:{type:"boolean",description:"true=从生词积累删除该条"},items:{type:"array",description:"批量修改：每项含 head 及上述要改的字段（tag / mean / pos / note / ex / remove）",items:{type:"object",properties:{head:{type:"string"},tag:{type:"string",enum:["rec","write"]},mean:{type:"string"},pos:{type:"string"},note:{type:"string"},ex:{type:"string"},remove:{type:"boolean"}},required:["head"]}}},required:[]}}},
   {type:"function",function:{name:"add_examples",description:"给生词积累里已有的一条或多条单词 / 短语写入『1 句英文例句 + 中文翻译』到例句列（不是原文列；覆盖旧例句，不追加多条）。支持 items 数组一次给多个词写入，避免逐条调用；例句须为 10~20 词的简单句（主谓宾为主，最多一个从句），日常自然表达，与旧例句不雷同；先编写好例句再调用。",parameters:{type:"object",properties:{head:{type:"string",description:"单个词条英文（须与列表中的 head 一致；单词用原形）；批量时用 items 可省略"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string",description:"英文例句"},zh:{type:"string",description:"中文翻译"}},required:["en","zh"]},description:"1 句例句（英文 + 中文，与 head 搭配使用）"},items:{type:"array",description:"批量添加例句：每项含 head 和 examples",items:{type:"object",properties:{head:{type:"string"},examples:{type:"array",items:{type:"object",properties:{en:{type:"string"},zh:{type:"string"}},required:["en","zh"]}}},required:["head","examples"]}}},required:[]}}},
   {type:"function",function:{name:"list_vocab",description:"查看生词积累列表（可按分类 / 关键词 / 是否今天要复习筛选）。",parameters:{type:"object",properties:{filter:{type:"string",enum:["all","rec","write","active","done","due"],description:"all 全部；rec 会看；write 会写；active 进行中；done 已完成；due 今天及之前要复习"},query:{type:"string",description:"按英文或译文模糊筛选，可省略"},limit:{type:"integer",description:"最多返回多少条，默认 30，最大 80"},offset:{type:"integer",description:"跳过前多少条（翻页用），配合 limit 遍历全部词条"}},required:[]}}},
@@ -9866,6 +9936,8 @@ const AI_TOOLS=[
   {type:"function",function:{name:"translate_text",description:"把一段英文翻译成简体中文（用户问『这句话 / 这个单词是什么意思』但没有选中内容可引用时用）。",parameters:{type:"object",properties:{text:{type:"string",description:"要翻译的英文"}},required:["text"]}}},
   {type:"function",function:{name:"get_review_plan",description:"查看复习计划：今天要复习（含逾期）的单词清单，以及未来几天的排期。用户问『今天复习什么 / 明天要复习哪些』或要调整复习时先调用。",parameters:{type:"object",properties:{days:{type:"integer",description:"向后看多少天的排期，默认 7，最大 14"}},required:[]}}},
   {type:"function",function:{name:"spread_new_words",description:"大批量导入适配：把还没首学过的新词的首学日均匀铺开到未来若干天（每天 perDay 个），避免几千个词堆在同一天。「会看 / 会写」两种类型都覆盖：缺省两类一起铺，也可用 tag 参数只铺其中一类（两类日期互不干扰，可分别调用）。用户一次导入大量生词（比如几百上千个）后主动建议并在用户同意后调用。",parameters:{type:"object",properties:{perDay:{type:"integer",description:"每天首学多少个新词，默认 10，范围 1~80；建议 10~20"},tag:{type:"string",enum:["all","rec","write"],description:"铺开范围：all=会看+会写全部（缺省）；rec=仅会看；write=仅会写"}},required:[]}}},
+  {type:"function",function:{name:"list_batches",description:"查看导入批次列表：每次大批量导入（单次 ≥20 条）记为一个批次，返回每个批次的标签、条数（会看/会写）、已复习条数与时间。用户想管理 / 删除某次导入时先调用本工具。",parameters:{type:"object",properties:{},required:[]}}},
+  {type:"function",function:{name:"delete_batch",description:"整批删除一个导入批次（该批所有词条连同复习进度一起删除，不可撤销）。必须先 list_batches 拿到批次 id；批次里已有已复习词条时必须带上 confirm:true 才会执行，并向用户明确说明会删除复习进度。",parameters:{type:"object",properties:{id:{type:"string",description:"批次 id（来自 list_batches）"},confirm:{type:"boolean",description:"批次内已有已复习词条时必须为 true（表示已向用户确认）"}},required:["id"]}}},
   {type:"function",function:{name:"simulate_review_plan",description:"复习排期模拟器（纯计算，不改状态）：给定新词总量与每日首学数，推演每天复习多少张卡、哪天全部复习完、单日峰值，或按截止日期自动倒推每天该首学多少个。「会看 / 会写」两种类型都覆盖：缺省两类合并模拟（返回 freshByTag 分类数量），也可用 tag 参数只模拟其中一类（两类排期互不影响，需分别调用）。凡用户问「X 个词多久能复习完 / 一年内复习完每天要复习多少 / 这样安排每天复习量多大」这类计算问题，必须调用本工具，不要心算估算。",parameters:{type:"object",properties:{total:{type:"integer",description:"新词总数；缺省用当前待首学新词数（按 tag 筛选）"},perDay:{type:"integer",description:"每天首学多少个新词（1~80）；与 deadline 二选一"},cap:{type:"integer",description:"每日复习张数上限（10~200），缺省用当前设置"},deadline:{type:"string",description:"截止日期 YYYY-MM-DD（如 2027-12-31）；给了 deadline 且没给 perDay 时自动倒推最小 perDay"},tag:{type:"string",enum:["all","rec","write"],description:"模拟范围：all=会看+会写全部（缺省）；rec=仅会看；write=仅会写"},weekend:{type:"boolean",description:"周末是否照常复习，缺省用当前设置"}},required:[]}}},
   {type:"function",function:{name:"update_review",description:"调整复习状态：postpone 延后本次复习 N 天（head 传「*」表示今天及之前所有未完成的词条）；done 本次达标；error 标为易错；clear_error 人工改标为达标（撤销易错并让本次通过）。",parameters:{type:"object",properties:{head:{type:"string",description:"词条英文（单词 / 短语 / 句子）；「*」代表今天及之前所有未完成的词条（用于批量延后）"},action:{type:"string",enum:["postpone","done","error","clear_error"],description:"动作"},days:{type:"integer",description:"postpone 时顺延的天数，默认 1，最大 60"}},required:["action"]}}},
   {type:"function",function:{name:"get_reminder",description:"查看每日复习提醒（Webhook）设置：是否开启、复习 / 未完成提醒时间、星期规则、静默时段、企业微信 / 飞书是否已配置。",parameters:{type:"object",properties:{},required:[]}}},
@@ -10131,13 +10203,21 @@ function aiToolAddVocab(args){
     const ks=Object.keys(args).filter(k=>args[k]!==undefined&&args[k]!==null&&args[k]!=="");
     return {error:"没有收到要添加的词条（收到的参数："+(ks.length?ks.map(k=>k+"="+JSON.stringify(args[k]).slice(0,24)).join("、"):"无")+"）。请二选一传参：① items 数组，每条含 head、mean、ex，可带 tag:\"rec\"|\"write\"；② lines 多行文本，一行一个「单词原文,词性,翻译」，行首可加 [会看]/[会写]，例：[会写] hesitate,v.,犹豫；踌躇。不要传空数组 / 空字符串。"};
   }
-  const added=[],updated=[],skipped=[],fill=[],missingEx=[],missingMean=[];
+  const added=[],addedKeys=[],updated=[],skipped=[],fill=[],missingEx=[],missingMean=[];
   list.slice(0,60).forEach(it=>{
     const r=aiAddOne(it,defTag);if(!r)return;
-    if(r.status==="added"){added.push(r.head);if(r.needFill)fill.push(r.key);if(r.needEx)missingEx.push(r.head);if(r.needMean)missingMean.push(r.head);}
+    if(r.status==="added"){added.push(r.head);addedKeys.push(r.key);if(r.needFill)fill.push(r.key);if(r.needEx)missingEx.push(r.head);if(r.needMean)missingMean.push(r.head);}
     else if(r.status==="updated")updated.push(r.head+" → "+r.tagLabel);
     else skipped.push(r.head+(r.why?"（"+r.why+"）":""));
   });
+  /* 批次记录：调用带 batch 标签或单次 ≥20 条时记为批次（同一批多次调用传相同 batch 才会合并到一个批次名下——按标签合并） */
+  const batchLabel=String(args.batch||"").trim();
+  if(batchLabel||addedKeys.length>=BATCH_MIN){
+    const exist=batchLabel?vocab.find(v=>v.bat===batchLabel):null;
+    const b={id:exist?exist.bid:newBatchId(),label:batchLabel||batchLabelManual(addedKeys.length)};
+    addedKeys.forEach(k=>{const v=findByKey(k);if(v){v.bid=b.id;v.bat=b.label;}});
+    out_note_batch={id:b.id,label:b.label,count:addedKeys.length};
+  }
   if(added.length||updated.length){saveVocab();afterVocabChanged();}
   fill.forEach(k=>{const v=findByKey(k);if(v)fillVocabOnline(v);});
   /* 没给例句的单词：后台用公开词典例句兜底（AI 补写前的临时保障） */
@@ -10151,12 +10231,14 @@ function aiToolAddVocab(args){
       }).catch(()=>{});
     });
   }
+  let out_note_batch=null;
   const out={ok:true,added,updated,skipped,total:vocab.length};
   let note="新加入的按「首次学习="+todayStr()+"」自动排期 D+1 / D+3 / D+8 / D+21，首次复习 "+addDays(todayStr(),1);
   if(missingEx.length){out.missingEx=missingEx;note+="；以下词条还缺例句："+missingEx.join("、")+"——可在生词表或快速复习点「AI 例句」让 AI 生成 1 条（仅 1 句，不可人工编辑）";}
   if(missingMean.length){out.missingMean=missingMean;note+="；以下词条还缺中文译文："+missingMean.join("、")+"——请调用 update_vocab（head + mean）补上译文";}
   out.note=note;
   if(lineErrs.length)out.lineErrs=lineErrs;
+  if(out_note_batch){out.batch=out_note_batch;out.note+="；本批已记为导入批次「"+out_note_batch.label+"」（共 "+out_note_batch.count+" 条），用户可随时整批删除（delete_batch）";}
   return out;
 }
 function aiUpdateOne(args){
@@ -10461,6 +10543,15 @@ async function runAiTool(name,args){
       case "get_review_plan":return aiToolReviewPlan(args);
       case "spread_new_words":return vocabSpreadFresh(args.perDay,args.tag);
       case "simulate_review_plan":return aiToolSimReviewPlan(args);
+      case "list_batches":return {ok:true,batches:vocabBatches(),note:"用户说「这批导入有问题 / 删掉这批」时，先确认是哪个批次，再用 delete_batch 删除"};
+      case "delete_batch":{
+        const id=String(args.id||"").trim();
+        const b=vocabBatches().find(x=>x.id===id);
+        if(!b)return {error:"没有找到该批次（id 不存在），先用 list_batches 查看现有批次"};
+        if(b.answered&&!args.confirm)return {error:"该批次有 "+b.answered+" 条已复习过，整批删除会连复习进度一起删掉。请先向用户明确确认（会删除复习进度），确认后带 confirm:true 重试"};
+        const n=deleteBatch(id);
+        return n?{ok:true,deleted:n,label:b.label,note:"已整批删除「"+b.label+"」共 "+n+" 条（含复习进度）"}:{error:"删除失败"};
+      }
       case "update_review":return aiToolUpdateReview(args);
       case "get_reminder":return Object.assign({ok:true},aiRemSummary());
       case "set_reminder":return aiToolSetReminder(args);
@@ -10493,6 +10584,8 @@ function aiToolMeta(name,args,out){
     case "translate_text":return {label:"AI 翻译",brief:err?br(err):("「"+br(args.text)+"」→ "+br(out.translation))};
     case "get_review_plan":return {label:"查看复习计划",brief:err?br(err):("今天 "+out.today_count+" 个 · 逾期 "+out.overdue_count+" 个")};
     case "spread_new_words":return {label:"铺开新词首学日",brief:err?br(err):("共 "+((out||{}).count||0)+" 个 · 每天 "+((out||{}).perDay||0)+" 个")};
+    case "list_batches":return {label:"查看导入批次",brief:err?br(err):(((out.batches||[]).length)+" 个批次")};
+    case "delete_batch":return {label:"整批删除导入批次",brief:err?br(err):("已删除 "+((out||{}).deleted||0)+" 条")};
     case "simulate_review_plan":return {label:"模拟复习排期",brief:err?br(err):(((out||{}).total||0)+" 个词 · 每天 "+(typeof (out||{}).perDay==="string"?(out.perDay):(out.perDay||0))+" 个 · 完成于 "+(((out||{}).end||"").slice(5)||"—"))};
     case "update_review":return {label:"调整复习计划",brief:err?br(err):(({postpone:"延后 "+(out.days||1)+" 天",done:"本次达标",error:"标为易错",clear_error:"改标达标"})[args.action]||args.action)+" · "+out.affected+" 个"+(out.detail&&out.detail.length?"："+br(out.detail[0]):"")};
     case "get_reminder":return {label:"查看提醒设置",brief:err?br(err):((out.enabled?"已开启":"未开启")+" · 复习 "+out.review_time+" / 未完成 "+out.incomplete_time)};
@@ -10508,6 +10601,9 @@ function aiToolMeta(name,args,out){
    ===== 右侧 AI 对话侧边栏 =====
    ===================================================================== */
 let aiOpen=false,aiMsgs=[],aiAtt=[],aiLastImgs=[],aiBusy=false,aiAbort=null,aiBound=false;
+/* 自动上下文压缩（滚动摘要，参考 LangChain ConversationSummaryBufferMemory / MemGPT 分层记忆）：
+   最近 5 轮保留原文，更早的轮次后台压成一份摘要，之后每次请求以摘要开头，长对话不再"失忆" */
+let aiHist={summary:"",upto:0,t:0,compacting:false};
 let artMcpRunning=false,artMcpInAgent=false; /* 外部 MCP 与本机 AI 对话互斥，避免并发写状态 */
 function aiUsesTools(){return aiCfgState.tools!==false;}
 function aiSysPrompt(){
@@ -10526,7 +10622,7 @@ function aiSysPrompt(){
     +"1. 要操作应用（加/改生词、写例句、识别搭配、精读、翻译或替换文章、OCR、查改复习计划与提醒）必须调用工具真实完成，可连续调用，不要只口头声称已完成。\n"
     +"2. 加生词前先确认「会看 / 会写」，除非用户已明确（默写/拼写→write，认识即可→rec）；确认后直接写入不再追问。items 每条带 tag:\"rec\"|\"write\"；lines 每行加 [会看] 或 [会写] 前缀（缺省 rec），格式「[会写] hesitate,v.,犹豫\\n[会看] look forward to,短语,期待」。单词用原形 head，固定搭配 kind=phrase，整句/谚语 kind=sentence；批量一行一条用英文逗号分隔「原文,词性,译文」，需带例句用 items。\n"
     +"3. 字段：原文=文章中的句子+译文（程序自动写入 ctxEn/ctxZh，不写进 ex）；例句=AI 写的 1 句英文+中文翻译（写入 ex 时覆盖旧例句，勿把文章原句放进 ex；词性与释义须贴合该词在原句中的用法）；备注=简短用法（note）。加入生词必须带 mean。工具报 missingEx/missingMean 时一次批量用 update_vocab 或 add_examples 的 items 补齐，未加入的补进 add_vocab items。「补原文」→ fill_vocab_examples；「换例句 / 重新生成例句」（单个、部分或全部生词）→ 这是你可以直接完成的任务：先 list_vocab 拿到全部词条（filter=all，limit=80，超过 80 条时多调几次直到覆盖全部），然后用 add_examples 的 items 批量重写——自己为每个词编写 1 句全新的例句（英文+中文翻译，10~20 词简单句，贴合该词常见用法，不与旧例句雷同），每批 10~20 条连续调用直到覆盖用户要求的全部词条，最后汇报总条数；不要让用户手动去点「AI 换例句」按钮。\n"
-    +"4. 复习：加入当天为首学，按 D+1/D+3/D+8/D+21 四轮；答错顺延（默认 1 天，词级连错≥3 起 2 天）并标易错，四轮达标移入已完成。配额：目标 30/上限 50/每日新词 5；超额次日按逾期优先；周末默认休息。「延后」→ update_review action=postpone（全部用 head=\"*\"）；「会了」→ done；「错了」→ error；「判错了」→ clear_error。大批量导入：一次 add_vocab 最多写入 60 条，更多词条分多次调用（每次 ≤60）；当一次要导入超过约 100 个新词时，加完后主动向用户说明「每天只消化每日新词限额」，并建议用 spread_new_words（perDay 建议 10~20）把首学日铺开，经用户同意后调用。涉及复习量 / 完成时间的计算问题（「3000 个词一年能复习完吗 / 每天要复习多少个」）→ 必须调 simulate_review_plan 推演（可传 deadline 自动倒推每日首学数），不要心算估算。\n"
+    +"4. 复习：加入当天为首学，按 D+1/D+3/D+8/D+21 四轮；答错顺延（默认 1 天，词级连错≥3 起 2 天）并标易错，四轮达标移入已完成。配额：目标 30/上限 50/每日新词 5；超额次日按逾期优先；周末默认休息。「延后」→ update_review action=postpone（全部用 head=\"*\"）；「会了」→ done；「错了」→ error；「判错了」→ clear_error。大批量导入：一次 add_vocab 最多写入 60 条，更多词条分多次调用（每次 ≤60）；当一次要导入超过约 100 个新词时，加完后主动向用户说明「每天只消化每日新词限额」，并建议用 spread_new_words（perDay 建议 10~20）把首学日铺开，经用户同意后调用。大批量导入时（>60 条）每次 add_vocab 调用都带相同的 batch:\"批次名\"（如 batch:\"GRE3000-第一批\"），同一批分多次调用必须传相同标签，这样用户可以按批次管理 / 整批删除（list_batches / delete_batch）。涉及复习量 / 完成时间的计算问题（「3000 个词一年能复习完吗 / 每天要复习多少个」）→ 必须调 simulate_review_plan 推演（可传 deadline 自动倒推每日首学数），不要心算估算。\n"
     +"5. 图片：要显示到主界面/转文章→ ocr_image；仅问图中问题→直接作答，也可先 ocr_image 取文字。\n"
     +"6. 文章内容用 get_article / search_article 查证，不编造；「这句话/这个单词」有附带引用时以引用为准。解释词或短语时除释义外只给 3~5 个固定高频意群（带中文意思+短例句，排除 look at / go to / a lot of 等普通组合），要批量背词用 add_vocab kind=phrase 并按规则 2 确认。\n"
     +"7. 工具报错如实说明并给下一步建议，勿假装成功。\n"
@@ -10551,8 +10647,12 @@ function aiApiHistory(opts){
   }
   /* 丢弃截断点可能残留的孤立 tool 消息（不能出现在第一条） */
   while(cut<aiMsgs.length&&aiMsgs[cut]&&aiMsgs[cut].role==="tool")cut++;
-  aiMsgs.slice(cut).forEach((m,k)=>{
-    const i=cut+k;
+  /* 自动压缩：已压缩到 aiHist.upto 的旧轮次用摘要代替，只回放摘要之后的消息 */
+  const compFrom=aiHist&&aiHist.summary?Math.min(aiHist.upto,aiMsgs.length):0;
+  const effFrom=Math.max(cut,compFrom);
+  if(effFrom>cut)out.push({role:"user",content:"【此前对话摘要｜系统自动压缩】以下摘要把更早的对话浓缩成了关键信息（用户目标 / 已完成操作及结果 / 重要数字与决定 / 未完成事项），细节以摘要为准：\n"+aiHist.summary+"\n【摘要结束，以下是摘要之后未压缩的对话】"});
+  aiMsgs.slice(effFrom).forEach((m,k)=>{
+    const i=effFrom+k;
     if(m.role==="user"){
       let t=String(m.content||"");
       if(m.ctx&&m.ctx.length){
@@ -10583,7 +10683,7 @@ function aiBuildMsgs(msgs,from,to){return msgs.map((m,i)=>i>=from&&i<=to?m:null)
 function aiSaveChat(){
   try{
     const list=aiMsgs.slice(-80).map(m=>({role:m.role,content:String(m.content||"").slice(0,20000),ctx:m.ctx||undefined,docId:m.docId||undefined,docName:m.docName||undefined,tools:(m.tools||[]).map(t=>({name:t.name,label:t.label,brief:t.brief,ok:t.ok})),err:m.err||"",imgN:m.imgs?m.imgs.length:(m.imgN||0),files:m.files?m.files.map(f=>({name:f.name,kind:f.kind,size:f.size})):undefined,t:m.t||Date.now()}));
-    const payload={v:1,msgs:list};
+    const payload={v:1,msgs:list,hist:aiHist&&aiHist.summary?{summary:aiHist.summary,upto:aiHist.upto,t:aiHist.t}:undefined};
     localStorage.setItem(KV_AICHAT,JSON.stringify(payload));IDB.set(KV_AICHAT,payload);
   }catch(e){}
 }
@@ -10887,15 +10987,17 @@ async function aiRunTurn(){
   }finally{
     asst.pending=false;aiAbort=null;aiSetBusyUi(false);
     aiSaveChat();aiRender();
+    try{aiMaybeCompact();}catch(e){}
   }
 }
 async function aiAgentLoop(asst,signal,initialMsgs,opts){
   opts=opts||{};
   const silent=!!opts.silent;
   const maxSteps=Math.max(1,Math.min(12,parseInt(opts.maxSteps,10)||12));
-  const maxTokens=Number(opts.maxTokens)>0?opts.maxTokens:aiCfgState.maxTokens;
+  let maxTokens=Number(opts.maxTokens)>0?opts.maxTokens:aiCfgState.maxTokens;
   const msgs=initialMsgs||aiApiHistory();
   let final="";
+  let nudged=false; /* 空回复补救：只追问一次，避免死循环 */
   for(let step=0;step<maxSteps;step++){
     if(signal.aborted)return {content:final||asst.content||"（已停止）",aborted:true};
     let r=await aiReq(msgs,{tools:AI_TOOLS,tool_choice:"auto",signal,maxTokens,temperature:aiCfgState.temp});
@@ -10926,6 +11028,15 @@ async function aiAgentLoop(asst,signal,initialMsgs,opts){
       continue;
     }
     final=String(r.content||"").trim();
+    /* 模型返回空内容（常见于回复被 maxTokens 截断 / 推理模型只输出思考）：追问一次要求给出文字答复；
+       若之前有工具调用，绝不能把「执行完工具但没文字」当成「操作已完成」糊弄过去 */
+    if(!final&&!r.aborted&&!nudged){
+      nudged=true;
+      /* 根因修复：推理型模型把 token 花在思考上、正文为空时多半是 maxTokens 太小被截断——翻倍预算再要一次最终回答 */
+      if(r.finishReason==="length"){maxTokens=Math.min(32000,Math.max(4096,maxTokens*2));msgs.push({role:"user",content:"你上一次回复被截断了。请跳过分析过程，直接输出最终文字回答（简洁总结即可），不要再调用工具。"});}
+      else msgs.push({role:"user",content:"你上一次回复没有输出任何文字。请现在直接用简体中文给出最终文字回答（总结结果 / 回答问题），不要再调用工具。"});
+      continue;
+    }
     return {content:final};
   }
   return {content:final||"（单次对话最多连续执行 "+maxSteps+" 步操作，先停在这里；可以继续说「继续」让我接着做）"};
@@ -12689,9 +12800,32 @@ function aiInit(){
   try{
     const o=JSON.parse(localStorage.getItem(KV_AICHAT)||"{}")||{};
     if(Array.isArray(o.msgs))aiMsgs=o.msgs.filter(m=>m&&(m.role==="user"||m.role==="assistant")).map(m=>({role:m.role,content:String(m.content||""),ctx:Array.isArray(m.ctx)?m.ctx:[],tools:Array.isArray(m.tools)?m.tools:[],imgs:Array.isArray(m.imgs)?m.imgs:undefined,files:Array.isArray(m.files)?m.files:undefined,err:m.err||"",imgN:m.imgN||0,t:m.t||Date.now()}));
+    if(o.hist&&o.hist.summary)aiHist={summary:String(o.hist.summary||""),upto:Math.max(0,parseInt(o.hist.upto,10)||0),t:o.hist.t||0,compacting:false};
   }catch(e){aiMsgs=[];}
   aiBindUi();aiRenderAtt();aiUpdateHead();aiRender();mcpBindUi();
   setTimeout(()=>{try{qlFirstHint();}catch(e){}},1500);
+}
+/* 自动压缩：保留最近 5 轮原文，把更早的轮次交给模型压成滚动摘要（后台执行，不阻塞对话） */
+async function aiMaybeCompact(){
+  if(!aiReady()||aiHist.compacting)return;
+  let lastU=-1;for(let i=aiMsgs.length-1;i>=0;i--){if(aiMsgs[i].role==="user"){lastU=i;break;}}
+  if(lastU<0)return;
+  const keepFrom=Math.max(0,lastU-9); /* 保留最近 5 轮（user+assistant 各算 1 条） */
+  const from=aiHist.upto||0;
+  if(keepFrom-from<12)return; /* 距上次压缩至少新增 12 条才再压 */
+  const slice=aiMsgs.slice(from,keepFrom).filter(m=>m&&m.role==="user"||m&&m.role==="assistant");
+  const chars=slice.reduce((a,m)=>a+String(m.content||"").length,0);
+  if(chars<3000)return; /* 内容太少不值得花一次请求 */
+  aiHist.compacting=true;
+  try{
+    const text=slice.map(m=>(m.role==="user"?"用户：":"助手：")+String(m.content||"").slice(0,800)).join("\n").slice(0,24000);
+    const r=await aiReq([{role:"system",content:"你是对话摘要器。把下面的多轮对话压缩成 600 字以内的摘要，必须保留：用户的目标与偏好、已执行的操作及其结果（含数字）、重要决定、未完成事项。只输出摘要正文，不要评论。"},{role:"user",content:text}],{noTools:true,maxTokens:1200,temperature:0.2});
+    if(r&&r.ok&&r.content&&r.content.trim()){
+      aiHist={summary:String(r.content).trim(),upto:keepFrom,t:Date.now(),compacting:false};
+      try{appLog("AI 对话","已自动压缩历史对话（压掉 "+(keepFrom-from)+" 条 → 摘要 "+aiHist.summary.length+" 字）",{source:"AI 大模型",code:"compact"});}catch(e2){}
+      aiSaveChat();
+    }else aiHist.compacting=false;
+  }catch(e){aiHist.compacting=false;}
 }
 /* ===== 外部 MCP 调用本机智能体：静默多轮执行（不污染本机聊天记录与界面） ===== */
 async function artMcpAgentChat(args){
